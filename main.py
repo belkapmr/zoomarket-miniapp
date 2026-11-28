@@ -726,6 +726,14 @@ def _handle_bot_message(msg: Dict[str, Any]) -> None:
         )
         return
 
+    if cmd == "/id":
+        send_telegram_message(
+            chat_id,
+            f"🆔 Ваш Telegram ID: {user_id}\n"
+            f"Имя: {full_name}" + (f"\nUsername: @{username}" if username else ""),
+        )
+        return
+
     if cmd in ("/help", "/support"):
         help_text = (
             "ℹ️ Справка по ЗооМаркету:\n\n"
@@ -774,7 +782,28 @@ async def telegram_bot_webhook(update: Dict[str, Any] = Body(default_factory=dic
 
 @app.get("/")
 def root():
-    return {"status": "ok", "service": "ZooMarket API"}
+    return {"status": "ok", "service": "ZooMarket API", "bot_username": BOT_USERNAME}
+
+
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "ok",
+        "service": "ZooMarket API",
+        "timestamp": iso_now(),
+        "bot_username": BOT_USERNAME,
+    }
+
+
+@app.get("/api/config")
+def get_public_config():
+    return {
+        "bot_username": BOT_USERNAME,
+        "boost_plans": STAR_BOOST_PLANS,
+        "banner_plans": BANNER_PLANS,
+        "verified_badge_stars": VERIFIED_BADGE_STARS,
+        "verified_badge_days": VERIFIED_BADGE_DAYS,
+    }
 
 
 def infer_is_shop(data: Dict[str, Any]) -> bool:
