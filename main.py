@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from firebase_admin import credentials, firestore
 from pydantic import BaseModel, Field
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9022361491:AAEz6y0zvihhwkcZQOhm-1UXS_Q91Hmufzc")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9022361491:AAH_BGydHGOqt8l26fX62D8dp8og_07Qzu0")
 FIREBASE_CREDENTIALS_JSON = os.environ.get("FIREBASE_CREDENTIALS_JSON", "").strip()
 FIREBASE_CRED_PATH = os.environ.get(
     "FIREBASE_CRED_PATH", "zoomarket-121d2-firebase-adminsdk-fbsvc-ac9a0145b5.json"
