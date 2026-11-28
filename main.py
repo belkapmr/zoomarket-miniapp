@@ -242,10 +242,61 @@ class AdUpdate(BaseModel):
     vet_schedule_by_date: Optional[Dict[str, List[str]]] = None
 
 
+STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
+    "paid_24h": {"label": "24 часа", "hours": 24, "stars": 5},
+    "paid_72h": {"label": "3 дня", "hours": 72, "stars": 15},
+    "paid_168h": {"label": "7 дней", "hours": 168, "stars": 45},
+    "paid_336h": {"label": "14 дней", "hours": 336, "stars": 100},
+}
+
+
 class BoostRequest(BaseModel):
     hours: int = 24
+    is_paid: bool = False
+    plan_id: Optional[str] = None
+    stars_payment_charge_id: Optional[str] = None
     boosted_at: Optional[str] = None
     boosted_until: Optional[str] = None
+
+
+class StarsInvoiceRequest(BaseModel):
+    plan_id: str
+
+
+def create_stars_invoice_link(
+    title: str,
+    description: str,
+    payload: str,
+    stars_amount: int,
+) -> str:
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink"
+    body = {
+        "title": title[:32],
+        "description": description[:255],
+        "payload": payload[:128],
+        "provider_token": "",
+        "currency": "XTR",
+        "prices": [{"label": title[:32], "amount": int(stars_amount)}],
+    }
+    req = Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if not data.get("ok") or not data.get("result"):
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Не удалось создать счёт в Telegram Stars: {data.get('description', 'unknown error')}",
+                )
+            return str(data["result"])
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Ошибка Telegram API при создании счёта: {exc}")
 
 
 class ReviewCreate(BaseModel):
@@ -349,6 +400,26 @@ class NotificationDispatchBody(BaseModel):
 
 
 # --- Routes ---
+
+@app.post("/api/telegram/webhook")
+async def telegram_bot_webhook(update: Dict[str, Any] = Body(default_factory=dict)):
+    pre_checkout = update.get("pre_checkout_query")
+    if pre_checkout and pre_checkout.get("id"):
+        url = f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery"
+        body = {"pre_checkout_query_id": pre_checkout["id"], "ok": True}
+        try:
+            req = Request(
+                url,
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(req, timeout=8) as resp:
+                resp.read()
+        except Exception:
+            pass
+    return {"ok": True}
+
 
 @app.get("/")
 def root():
@@ -570,6 +641,56 @@ def update_ad(
     return {"id": ad_id, "item": updated | {"id": ad_id}}
 
 
+@app.post("/api/ads/{ad_id}/stars-invoice")
+def create_boost_stars_invoice(
+    ad_id: str,
+    req_data: StarsInvoiceRequest,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "")
+    uname = str(tg_user.get("username") or "").lstrip("@").strip().lower()
+
+    plan = STAR_BOOST_PLANS.get(req_data.plan_id)
+    if not plan:
+        raise HTTPException(status_code=400, detail="Неизвестный тариф поднятия")
+
+    doc_ref = db.collection("ads").document(ad_id)
+    snap = doc_ref.get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Ad not found")
+
+    ad_data = snap.to_dict() or {}
+    owner_ids = {
+        str(ad_data.get("author_id") or "").strip(),
+        str(ad_data.get("owner_id") or "").strip(),
+        str(ad_data.get("seller_id") or "").strip(),
+        str(ad_data.get("user_id") or "").strip(),
+    }
+    owner_unames = {
+        str(ad_data.get("author_username") or "").lstrip("@").strip().lower(),
+        str(ad_data.get("owner_username") or "").lstrip("@").strip().lower(),
+        str(ad_data.get("seller_username") or "").lstrip("@").strip().lower(),
+    }
+    if user_id not in owner_ids and (not uname or uname not in owner_unames):
+        raise HTTPException(status_code=403, detail="Forbidden: not the author")
+
+    invoice_payload = f"boost:{ad_id}:{req_data.plan_id}:{user_id}:{int(now_utc().timestamp())}"
+    invoice_link = create_stars_invoice_link(
+        title=f"Топ ({plan['label']})",
+        description=f"Поднятие объявления «{ad_data.get('title', 'Объявление')}» на {plan['label']}",
+        payload=invoice_payload,
+        stars_amount=int(plan["stars"]),
+    )
+
+    return {
+        "invoice_link": invoice_link,
+        "plan_id": req_data.plan_id,
+        "hours": int(plan["hours"]),
+        "stars": int(plan["stars"]),
+    }
+
+
 @app.post("/api/ads/{ad_id}/boost")
 def boost_ad(
     ad_id: str,
@@ -578,6 +699,7 @@ def boost_ad(
 ):
     tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
     user_id = str(tg_user.get("id") or "")
+    uname = str(tg_user.get("username") or "").lstrip("@").strip().lower()
 
     doc_ref = db.collection("ads").document(ad_id)
     snap = doc_ref.get()
@@ -585,27 +707,79 @@ def boost_ad(
         raise HTTPException(status_code=404, detail="Ad not found")
 
     data = snap.to_dict() or {}
-    if str(data.get("author_id", "")) != user_id:
+    owner_ids = {
+        str(data.get("author_id") or "").strip(),
+        str(data.get("owner_id") or "").strip(),
+        str(data.get("seller_id") or "").strip(),
+        str(data.get("user_id") or "").strip(),
+    }
+    owner_unames = {
+        str(data.get("author_username") or "").lstrip("@").strip().lower(),
+        str(data.get("owner_username") or "").lstrip("@").strip().lower(),
+        str(data.get("seller_username") or "").lstrip("@").strip().lower(),
+    }
+    if user_id not in owner_ids and (not uname or uname not in owner_unames):
         raise HTTPException(status_code=403, detail="Forbidden: not the author")
 
     current_dt = now_utc()
-    last_boost_dt = parse_iso_dt(data.get("boosted_at"))
-    if last_boost_dt and (current_dt - last_boost_dt) < timedelta(hours=24):
-        remaining = timedelta(hours=24) - (current_dt - last_boost_dt)
-        mins = max(1, int(remaining.total_seconds() // 60))
-        raise HTTPException(
-            status_code=429,
-            detail=f"Бесплатное поднятие доступно 1 раз в 24 часа (осталось ~{mins} мин.)",
-        )
+    updates: Dict[str, Any] = {}
 
-    hours = max(1, min(168, int(payload.hours or 24)))
-    boosted_at_dt = current_dt
-    boosted_until_dt = current_dt + timedelta(hours=hours)
+    if payload.is_paid:
+        plan = STAR_BOOST_PLANS.get(payload.plan_id or "")
+        if plan:
+            hours = int(plan["hours"])
+            stars_paid = int(plan["stars"])
+        else:
+            hours = max(1, min(720, int(payload.hours or 24)))
+            stars_paid = 0
 
-    updates = {
-        "boosted_at": boosted_at_dt.isoformat(),
-        "boosted_until": boosted_until_dt.isoformat(),
-    }
+        if not payload.stars_payment_charge_id:
+            raise HTTPException(status_code=400, detail="Missing stars_payment_charge_id")
+
+        existing_charges = data.get("boost_charges") or []
+        if payload.stars_payment_charge_id in existing_charges:
+            raise HTTPException(status_code=409, detail="Этот платёж уже был применён")
+
+        current_until = parse_iso_dt(data.get("boosted_until"))
+        base_dt = current_until if (current_until and current_until > current_dt) else current_dt
+        boosted_until_dt = base_dt + timedelta(hours=hours)
+
+        updates = {
+            "boosted_at": current_dt.isoformat(),
+            "boosted_until": boosted_until_dt.isoformat(),
+            "last_boost_paid": True,
+            "last_boost_plan": payload.plan_id or f"custom_{hours}h",
+            "last_boost_stars": stars_paid,
+            "boost_charges": (existing_charges + [payload.stars_payment_charge_id])[-50:],
+        }
+    else:
+        last_free_dt = parse_iso_dt(data.get("last_free_boost_at"))
+        free_cooldown = timedelta(days=30)
+        if last_free_dt and (current_dt - last_free_dt) < free_cooldown:
+            remaining = free_cooldown - (current_dt - last_free_dt)
+            days_left = remaining.days
+            hours_left = remaining.seconds // 3600
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Бесплатное поднятие доступно 1 раз в 30 дней "
+                    f"(осталось ~{days_left} дн. {hours_left} ч.). Выберите платный тариф в Stars."
+                ),
+            )
+
+        hours = 24
+        current_until = parse_iso_dt(data.get("boosted_until"))
+        base_dt = current_until if (current_until and current_until > current_dt) else current_dt
+        boosted_until_dt = base_dt + timedelta(hours=hours)
+
+        updates = {
+            "boosted_at": current_dt.isoformat(),
+            "boosted_until": boosted_until_dt.isoformat(),
+            "last_free_boost_at": current_dt.isoformat(),
+            "last_boost_paid": False,
+            "last_boost_plan": "free_24h",
+        }
+
     doc_ref.update(updates)
     updated = doc_ref.get().to_dict() or {}
     return {
@@ -1250,10 +1424,11 @@ def dispatch_notification(payload: NotificationDispatchBody):
             f"Город: {data.get('city', 'не указан')}",
         ]
     elif event == "ad_boosted":
+        stars_txt = f" ({data.get('stars')} ⭐)" if data.get("stars") else " (бесплатно)"
         lines = [
             "🚀 Объявление поднято в топ!",
             f"Объявление: {data.get('title', '')}",
-            f"Срок закрепления: {data.get('hours', 24)} ч.",
+            f"Срок закрепления: {data.get('hours', 24)} ч.{stars_txt}",
         ]
     elif event == "low_stock":
         lines = [
