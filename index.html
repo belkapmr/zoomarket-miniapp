@@ -188,7 +188,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 </section>
 <section id="my" class="hidden">
   <h2>Мои объявления</h2>
-  <p class="notice">Бесплатное поднятие закрепляет объявление вверху ленты на 24 часа и доступно 1 раз в 24 часа.</p>
+  <p class="notice">Бесплатное поднятие на 24 часа доступно 1 раз в 30 дней. Дальше можно поднимать объявление в топ на 24 ч, 3, 7 или 14 дней за Telegram Stars (5–100 ⭐).</p>
   <div id="mylist" class="empty">Пока нет объявлений.<strong>Создайте первое!</strong></div>
   <div class="sectiontitle">ЗАПИСИ К ВЕТЕРИНАРУ</div>
   <div id="vetAppointmentsList" class="muted">Загрузка записей...</div>
@@ -517,6 +517,19 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
+<!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ТАРИФА ПОДНЯТИЯ В ТОП -->
+<div id="boostModal" class="modal-bg" onclick="closeBoostModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h2 class="modal-title">🚀 Поднять объявление в топ</h2>
+    <div class="modal-line muted" id="bAdTitle"></div>
+    <div class="modal-line muted" id="bFreeHint"></div>
+    <div id="bTariffsList" style="display:flex;flex-direction:column;gap:10px;margin:14px 0"></div>
+    <div class="modal-btns">
+      <button type="button" class="secondary" onclick="closeBoostModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom">
 <button class="nav active" data-page="home"><span>🔎</span>Поиск</button>
 <button class="nav" data-page="create"><span>📣</span>Разместить</button>
@@ -530,7 +543,14 @@ const CART_KEY = "zoomarket_shop_cart_v1";
 const SAVED_KEY = "zoomarket_saved_ads_v1";
 const FREE_BOOST_KEY = "zoomarket_free_boosts_v1";
 const BOOST_DURATION_MS = 24 * 60 * 60 * 1000;
-const BOOST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const FREE_BOOST_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+const BOOST_TARIFFS = [
+  { id: "free_24h", title: "24 часа (1 сутки)", priceText: "Бесплатно · 1 раз в 30 дн.", hours: 24, isPaid: false, stars: 0 },
+  { id: "paid_24h", title: "24 часа (1 сутки)", priceText: "5 ⭐", hours: 24, isPaid: true, stars: 5 },
+  { id: "paid_72h", title: "3 дня (72 часа)", priceText: "15 ⭐", hours: 72, isPaid: true, stars: 15 },
+  { id: "paid_168h", title: "7 дней (168 часов)", priceText: "45 ⭐", hours: 168, isPaid: true, stars: 45 },
+  { id: "paid_336h", title: "14 дней (336 часов)", priceText: "100 ⭐", hours: 336, isPaid: true, stars: 100 },
+];
 
 const tg = window.Telegram?.WebApp;
 if (tg) {
@@ -754,16 +774,21 @@ function getBoostInfo(ad) {
     parseTimestampMs(localRec.boosted_until),
     boostedAtMs ? boostedAtMs + BOOST_DURATION_MS : 0
   );
+  const lastFreeAtMs = Math.max(
+    parseTimestampMs(ad?.last_free_boost_at),
+    parseTimestampMs(localRec.last_free_boost_at)
+  );
   const now = Date.now();
   const isActive = boostedUntilMs > now;
   const remainingBoostMs = Math.max(0, boostedUntilMs - now);
-  const nextAvailableMs = boostedAtMs ? (boostedAtMs + BOOST_COOLDOWN_MS) : 0;
-  const cooldownLeftMs = Math.max(0, nextAvailableMs - now);
+  const nextFreeAvailableMs = lastFreeAtMs ? (lastFreeAtMs + FREE_BOOST_COOLDOWN_MS) : 0;
+  const cooldownLeftMs = Math.max(0, nextFreeAvailableMs - now);
 
   return {
     isActive,
     boostedAtMs,
     boostedUntilMs,
+    lastFreeAtMs,
     remainingBoostMs,
     cooldownLeftMs,
     canBoostFree: cooldownLeftMs <= 0
@@ -772,8 +797,11 @@ function getBoostInfo(ad) {
 
 function formatDurationLeft(ms) {
   const totalMins = Math.max(1, Math.ceil(ms / 60000));
-  const hours = Math.floor(totalMins / 60);
-  const mins = totalMins % 60;
+  const days = Math.floor(totalMins / (60 * 24));
+  const remMins = totalMins % (60 * 24);
+  const hours = Math.floor(remMins / 60);
+  const mins = remMins % 60;
+  if (days > 0) return `${days}д ${hours}ч`;
   if (hours > 0) return `${hours}ч ${mins}м`;
   return `${mins}м`;
 }
@@ -787,61 +815,146 @@ function getBoostSortValue(ad) {
   return info.isActive ? (info.boostedAtMs || 1) : 0;
 }
 
-async function boostAdFree(idx) {
+let activeBoostAdIdx = -1;
+let boostRequestInFlight = false;
+
+function openBoostModal(idx) {
   const ad = userAds[idx];
   if (!ad) return;
+  activeBoostAdIdx = idx;
   const info = getBoostInfo(ad);
-  if (!info.canBoostFree) {
-    alert(`Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}.`);
+
+  document.getElementById('bAdTitle').textContent = `Объявление: «${ad.title || 'Без названия'}»`;
+  document.getElementById('bFreeHint').textContent = info.canBoostFree
+    ? '✅ Бесплатное поднятие на 24 часа доступно сейчас (1 раз в 30 дней).'
+    : `⏳ Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}. Сейчас доступны платные тарифы в Telegram Stars:`;
+
+  const listEl = document.getElementById('bTariffsList');
+  listEl.innerHTML = BOOST_TARIFFS.map(t => {
+    const disabled = !t.isPaid && !info.canBoostFree;
+    const btnClass = t.isPaid ? 'boost-btn' : 'success-btn';
+    const subLabel = !t.isPaid && !info.canBoostFree
+      ? `Доступно через ${formatDurationLeft(info.cooldownLeftMs)}`
+      : t.priceText;
+    return `<button type="button" class="${btnClass}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%" ${disabled ? 'disabled' : ''} onclick="selectBoostTariff('${t.id}')">
+      <span>🚀 ${esc(t.title)}</span>
+      <span>${esc(subLabel)}</span>
+    </button>`;
+  }).join('');
+
+  document.getElementById('boostModal').classList.add('open');
+}
+
+function closeBoostModal(e) {
+  if (!e || e.target.id === 'boostModal') {
+    document.getElementById('boostModal').classList.remove('open');
+    activeBoostAdIdx = -1;
+  }
+}
+
+async function selectBoostTariff(tariffId) {
+  if (boostRequestInFlight) return;
+  const ad = userAds[activeBoostAdIdx];
+  const tariff = BOOST_TARIFFS.find(t => t.id === tariffId);
+  if (!ad || !tariff) return;
+
+  const info = getBoostInfo(ad);
+  if (!tariff.isPaid && !info.canBoostFree) {
+    alert(`Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}. Выберите платный тариф в Stars.`);
     return;
   }
 
-  const nowMs = Date.now();
-  const untilMs = nowMs + BOOST_DURATION_MS;
-  const key = getAdKey(ad);
-
-  if (ad.id) {
-    try {
-      const res = await fetch(`${API_URL}/api/ads/${encodeURIComponent(ad.id)}/boost`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({
-          hours: 24,
-          boosted_at: new Date(nowMs).toISOString(),
-          boosted_until: new Date(untilMs).toISOString()
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        if (data.item) Object.assign(ad, data.item);
-        else {
-          ad.boosted_at = data.boosted_at || new Date(nowMs).toISOString();
-          ad.boosted_until = data.boosted_until || new Date(untilMs).toISOString();
-        }
-      } else if (res.status === 429) {
-        alert(data.detail || 'Поднимать бесплатно можно раз в 24 часа.');
-        return;
-      }
-    } catch (_) {}
+  if (!ad.id) {
+    alert('Сначала дождитесь сохранения объявления на сервере.');
+    return;
   }
 
-  ad.boosted_at = ad.boosted_at || new Date(nowMs).toISOString();
-  ad.boosted_until = ad.boosted_until || new Date(untilMs).toISOString();
-  localBoostMap[key] = {
-    boosted_at: nowMs,
-    boosted_until: untilMs
-  };
-  saveLocalBoosts();
+  boostRequestInFlight = true;
+  try {
+    let chargeId = '';
+    if (tariff.isPaid) {
+      if (!tg || typeof tg.openInvoice !== 'function') {
+        alert('Оплата Telegram Stars работает внутри Telegram Mini App.');
+        return;
+      }
+      const invRes = await fetch(`${API_URL}/api/ads/${encodeURIComponent(ad.id)}/stars-invoice`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ plan_id: tariff.id })
+      });
+      const invData = await invRes.json().catch(() => ({}));
+      if (!invRes.ok || !invData.invoice_link) {
+        alert(invData.detail || 'Не удалось создать счёт Telegram Stars.');
+        return;
+      }
 
-  await sendTelegramNotification('ad_boosted', {
-    ad_id: ad.id || key,
-    title: ad.title || 'Объявление',
-    hours: 24
-  });
+      const invoiceStatus = await new Promise((resolve) => {
+        tg.openInvoice(invData.invoice_link, (status) => resolve(status));
+      });
+      if (invoiceStatus !== 'paid') {
+        if (invoiceStatus !== 'cancelled') {
+          alert(`Оплата не завершена (статус: ${invoiceStatus}).`);
+        }
+        return;
+      }
+      chargeId = `stars_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
 
-  showMy();
-  await loadAds();
-  alert('Объявление поднято в топ на 24 часа! Следующее бесплатное поднятие — через 24 часа.');
+    const nowMs = Date.now();
+    const baseMs = Math.max(nowMs, info.boostedUntilMs || 0);
+    const untilMs = baseMs + tariff.hours * 60 * 60 * 1000;
+    const key = getAdKey(ad);
+
+    const res = await fetch(`${API_URL}/api/ads/${encodeURIComponent(ad.id)}/boost`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        hours: tariff.hours,
+        is_paid: tariff.isPaid,
+        plan_id: tariff.id,
+        stars_payment_charge_id: chargeId || null,
+        boosted_at: new Date(nowMs).toISOString(),
+        boosted_until: new Date(untilMs).toISOString()
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.detail || `Ошибка поднятия (${res.status})`);
+      return;
+    }
+
+    if (data.item) Object.assign(ad, data.item);
+    else {
+      ad.boosted_at = data.boosted_at || new Date(nowMs).toISOString();
+      ad.boosted_until = data.boosted_until || new Date(untilMs).toISOString();
+      if (!tariff.isPaid) ad.last_free_boost_at = ad.boosted_at;
+    }
+
+    localBoostMap[key] = {
+      boosted_at: parseTimestampMs(ad.boosted_at) || nowMs,
+      boosted_until: parseTimestampMs(ad.boosted_until) || untilMs,
+      last_free_boost_at: !tariff.isPaid
+        ? (parseTimestampMs(ad.last_free_boost_at) || nowMs)
+        : (localBoostMap[key]?.last_free_boost_at || parseTimestampMs(ad.last_free_boost_at) || 0)
+    };
+    saveLocalBoosts();
+
+    await sendTelegramNotification('ad_boosted', {
+      ad_id: ad.id || key,
+      title: ad.title || 'Объявление',
+      hours: tariff.hours,
+      stars: tariff.stars
+    });
+
+    closeBoostModal();
+    showMy();
+    await loadAds();
+    alert(`Объявление поднято в топ на ${tariff.title}!`);
+  } catch (err) {
+    alert(`Ошибка: ${err.message}`);
+  } finally {
+    boostRequestInFlight = false;
+  }
 }
 
 function loadSavedIds() {
@@ -3235,12 +3348,12 @@ function showMy() {
           boostStatusText = ` · В топе ещё ${formatDurationLeft(boostInfo.remainingBoostMs)}`;
         }
         if (!boostInfo.canBoostFree) {
-          boostStatusText += ` · Повтор через ${formatDurationLeft(boostInfo.cooldownLeftMs)}`;
+          boostStatusText += ` · Беспл. через ${formatDurationLeft(boostInfo.cooldownLeftMs)}`;
         }
 
         const boostBtnLabel = boostInfo.canBoostFree
-          ? '🚀 Поднять бесплатно (24ч)'
-          : `⏳ Через ${formatDurationLeft(boostInfo.cooldownLeftMs)}`;
+          ? '🚀 Поднять в топ (беспл. / ⭐)'
+          : '🚀 Поднять в топ (от 5 ⭐)';
 
         return `<div class="card my-card" onclick="openMyAdByIndex(${idx})">
           <b>${esc(a.title)}</b>
@@ -3250,7 +3363,7 @@ function showMy() {
           ${hiddenNow ? '<span class="hidden-badge">⏸ СКРЫТО</span>' : ''}
           <p class="muted">${esc(a.city || 'Город не указан')} · ${esc(a.price || '')}${esc(stockLine)} · ${esc(statusLabel)}${esc(boostStatusText)}</p>
           <div class="my-actions" onclick="event.stopPropagation()">
-            <button class="boost-btn small-btn" onclick="boostAdFree(${idx})" ${boostInfo.canBoostFree ? '' : 'disabled'}>${esc(boostBtnLabel)}</button>
+            <button class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
             <button class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
             <button class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть / Снято с продажи'}</button>
             <button class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
