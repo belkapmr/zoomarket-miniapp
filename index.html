@@ -864,7 +864,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <button class="nav" data-page="profile"><span>👤</span>Профиль</button>
 </nav>
 <script>
-const API_URL = "https://eventually-trace-parish-luxury.trycloudflare.com";
+const API_URL = "https://obligations-average-gcc-absence.trycloudflare.com";
 const VIP_FREE_BOOST_UID = "8286892848";
 const CART_KEY = "zoomarket_shop_cart_v1";
 const SAVED_KEY = "zoomarket_saved_ads_v1";
@@ -2618,8 +2618,15 @@ function openAdObj(ad, myIdx = -1) {
     mStock.classList.add('hidden');
   }
 
+  const extraLines = [];
+  if (ad.lost_found_area) extraLines.push(`📌 Район / ориентир: ${ad.lost_found_area}`);
+  if (ad.lost_found_marks) extraLines.push(`🔎 Приметы: ${ad.lost_found_marks}`);
+  if (ad.zoo_name) extraLines.push(`🦁 Зоопарк: ${ad.zoo_name}`);
+  if (ad.zoo_animals) extraLines.push(`🐾 Обитатели: ${ad.zoo_animals}`);
+  if (ad.zoo_hours) extraLines.push(`🕒 Часы работы: ${ad.zoo_hours}`);
+  if (ad.zoo_ticket_price) extraLines.push(`🎟 Билеты / цены: ${ad.zoo_ticket_price}`);
   document.getElementById('mCity').textContent = `📍 Город: ${city}`;
-  document.getElementById('mDesc').textContent = `📝 Описание: ${desc}`;
+  document.getElementById('mDesc').innerHTML = `📝 Описание: ${esc(desc)}${extraLines.length ? '<br>' + extraLines.map(esc).join('<br>') : ''}`;
   document.getElementById('mContact').textContent = `📞 Связь: ${contactText}`;
 
   modalSelectedQty = 1;
@@ -3931,7 +3938,7 @@ document.getElementById('dealFilter')?.addEventListener('change', (e) => {
   applyFilters();
 });
 
-['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes', 'urgentType', 'lostFoundStatus', 'lostFoundArea', 'lostFoundMarks'].forEach(id => {
+['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes', 'urgentType', 'lostFoundStatus', 'lostFoundArea', 'lostFoundMarks', 'zooName', 'zooAnimals', 'zooHours', 'zooTicketPrice'].forEach(id => {
   document.getElementById(id)?.addEventListener('input', () => {
     updatePreview();
     syncProfileUI();
@@ -3986,6 +3993,16 @@ function updatePreview() {
     } else {
       slotsLine += `\nСлоты ветврача: ${getVetDates({ vet_dates: parseSlotList(v('vetDates'), []) }).join(', ')} | ${getVetTimes({ vet_times: parseSlotList(v('vetTimes'), []) }).join(', ')}`;
     }
+  }
+  const zooChecked = Boolean(document.getElementById('isZoo')?.checked) || v('category') === 'Зоопарки';
+  if (zooChecked) {
+    const zParts = [
+      v('zooName') && `Зоопарк: ${v('zooName')}`,
+      v('zooAnimals') && `Обитатели: ${v('zooAnimals')}`,
+      v('zooHours') && `Часы: ${v('zooHours')}`,
+      v('zooTicketPrice') && `Билеты: ${v('zooTicketPrice')}`
+    ].filter(Boolean);
+    if (zParts.length) slotsLine += '\n🦁 ' + zParts.join(' · ');
   }
 
   document.getElementById('preview').textContent =
@@ -4378,8 +4395,8 @@ function showMy() {
           : (boostInfo.canBoostFree ? '🚀 Поднять в топ (беспл. / ⭐)' : '🚀 Поднять в топ (от 5 ⭐)');
 
         const restockBtns = isShopAd(a)
-          ? `<button class="secondary small-btn" onclick="quickRestockAd(${idx}, 1)">+1 шт.</button>
-             <button class="secondary small-btn" onclick="quickRestockAd(${idx}, 5)">+5 шт.</button>`
+          ? `<button type="button" class="secondary small-btn" onclick="quickRestockAd(${idx}, 1)">+1 шт.</button>
+             <button type="button" class="secondary small-btn" onclick="quickRestockAd(${idx}, 5)">+5 шт.</button>`
           : '';
 
         return `<div class="card my-card ${isUrgentAd(a) ? 'urgent-blink' : ''}" onclick="openMyAdByIndex(${idx})">
@@ -4392,11 +4409,11 @@ function showMy() {
           ${hiddenNow ? '<span class="hidden-badge">⏸ СКРЫТО</span>' : ''}
           <p class="muted">${esc(a.city || 'Город не указан')} · ${esc(a.price || '')}${esc(stockLine)} · ${esc(statusLabel)}${esc(boostStatusText)}</p>
           <div class="my-actions" onclick="event.stopPropagation()">
-            <button class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
+            <button type="button" class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
             ${restockBtns}
-            <button class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
-            <button class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть'}</button>
-            <button class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
+            <button type="button" class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
+            <button type="button" class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть'}</button>
+            <button type="button" class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
           </div>
         </div>`;
       }).join('')
@@ -4609,6 +4626,13 @@ if (u) {
 }
 loadPromoBanners();
 loadAds().then(() => applyDeepLinkStartParam());
+setInterval(() => {
+  const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
+  if (homeVisible && !document.querySelector('.modal-bg.open')) {
+    loadPromoBanners();
+    loadAds();
+  }
+}, 45000);
 </script>
 </body>
 </html>
