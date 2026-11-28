@@ -280,6 +280,7 @@ def award_referral_activation(user_id: str, username: str = "", full_name: str =
 
         active_count = sum(1 for x in updated_invited if x.get("is_active"))
         bonus_hours = int(rdata.get("bonus_boost_hours") or 0) + 24
+        bonus_points = int(rdata.get("bonus_points") or 0) + 50
         ref_doc.set(
             {
                 "user_id": referrer_id,
@@ -287,6 +288,7 @@ def award_referral_activation(user_id: str, username: str = "", full_name: str =
                 "invited_count": len(updated_invited),
                 "active_count": active_count,
                 "bonus_boost_hours": bonus_hours,
+                "bonus_points": bonus_points,
                 "updated_at": iso_now(),
             },
             merge=True,
@@ -382,14 +384,10 @@ class AdUpdate(BaseModel):
 
 
 STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
-    "paid_24h": {"label": "24 часа (общий топ)", "hours": 24, "stars": 5, "scope": "global"},
-    "paid_72h": {"label": "3 дня (общий топ)", "hours": 72, "stars": 15, "scope": "global"},
-    "paid_168h": {"label": "7 дней (общий топ)", "hours": 168, "stars": 45, "scope": "global"},
-    "paid_336h": {"label": "14 дней (общий топ)", "hours": 336, "stars": 100, "scope": "global"},
-    "cat_72h": {"label": "3 дня (топ в категории)", "hours": 72, "stars": 10, "scope": "category"},
-    "city_72h": {"label": "3 дня (топ в городе)", "hours": 72, "stars": 10, "scope": "city"},
-    "vip_24h": {"label": "VIP-витрина / Товар дня (24 ч)", "hours": 24, "stars": 25, "scope": "vip"},
-    "vip_72h": {"label": "VIP-витрина / Товар дня (3 дня)", "hours": 72, "stars": 60, "scope": "vip"},
+    "paid_24h": {"label": "24 часа", "hours": 24, "stars": 10, "scope": "vip"},
+    "paid_72h": {"label": "3 дня", "hours": 72, "stars": 25, "scope": "vip"},
+    "paid_168h": {"label": "7 дней", "hours": 168, "stars": 50, "scope": "vip"},
+    "paid_720h": {"label": "30 дней", "hours": 720, "stars": 150, "scope": "vip"},
 }
 
 VERIFIED_BADGE_STARS = 35
@@ -681,11 +679,13 @@ def _handle_bot_message(msg: Dict[str, Any]) -> None:
                                     "is_active": False,
                                 }
                             )
+                            cur_pts = int(r_data.get("bonus_points") or 0)
                             r_doc.set(
                                 {
                                     "user_id": ref_id,
                                     "invited_users": invited[-100:],
                                     "invited_count": len(invited),
+                                    "bonus_points": cur_pts + 50,
                                     "updated_at": iso_now(),
                                 },
                                 merge=True,
@@ -1455,6 +1455,7 @@ def get_referral_stats(user_id: str):
 
     bot_link = f"https://t.me/{BOT_USERNAME}?start=ref_{clean_id}"
     app_link = f"https://t.me/{BOT_USERNAME}?startapp=ref_{clean_id}"
+    bonus_points = max(0, int(data.get("bonus_points") or (len(invited) * 50)))
     return {
         "user_id": clean_id,
         "bot_link": bot_link,
@@ -1462,6 +1463,7 @@ def get_referral_stats(user_id: str):
         "invited_count": len(invited),
         "active_count": active_cnt,
         "bonus_boost_hours": bonus_hours,
+        "bonus_points": bonus_points,
         "level": level,
         "invited_users": invited,
     }
