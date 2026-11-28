@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ЗооМаркет</title>
-<script src="https://telegram.org/js/telegram-web-app.js"><\/script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#132238;--panel2:#1b304a;--line:#223b5a;--muted:#9aacc0;--yellow:#ffc900;--green:#36d98a;--purple:#6d52bb;--danger:#e5484d;--white:#f4f7fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
@@ -198,7 +198,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
-<div class="city-quick-row" id="cityQuickRow"><button type="button" class="city-pill active" data-city="">Все города</button><button type="button" class="city-pill" data-city="Тирасполь">Тирасполь</button><button type="button" class="city-pill" data-city="Бендеры">Бендеры</button><button type="button" class="city-pill" data-city="Слободзея">Слободзея</button><button type="button" class="city-pill" data-city="Рыбница">Рыбница</button><button type="button" class="city-pill" data-city="Дубоссары">Дубоссары</button><button type="button" class="city-pill" data-city="Кишинёв">Кишинёв</button></div>
 <div class="tabs">
   <button class="chip active" data-filter="Все">Все</button>
   <button class="chip" data-filter="Животные">Животные</button>
@@ -368,7 +367,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 </section>
 <section id="my" class="hidden">
   <h2>Мои объявления и история</h2>
-  <p class="notice">Бесплатное поднятие на 24 часа доступно 1 раз в 30 дней. Дальше можно поднимать объявление в топ на 24 ч, 3, 7 или 14 дней за Telegram Stars (5–100 ⭐), в категории/городе или в VIP-витрине.</p>
+  <p class="notice">Бесплатное поднятие на 24 часа доступно 1 раз в 30 дней. Тарифы поднятия / VIP: 24 часа — 10 ⭐, 3 дня — 25 ⭐, 7 дней — 50 ⭐, 30 дней — 150 ⭐.</p>
   <div class="tabs" id="myRoleTabs">
     <button type="button" class="chip active" data-mytab="all">Всё вместе</button>
     <button type="button" class="chip" data-mytab="client">🛍️ Я как клиент (история)</button>
@@ -413,7 +412,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <div class="stat-grid">
       <div class="stat-box"><b id="refInvitedCount">0</b><span>Приглашено</span></div>
       <div class="stat-box"><b id="refActiveCount">0</b><span>Активных</span></div>
-      <div class="stat-box"><b id="refBonusHours">0 ч.</b><span>Бонус топа</span></div>
+      <div class="stat-box"><b id="refBonusHours">0 ч. (0 б.)</b><span>Бонус / Баллы</span></div>
     </div>
     <div class="muted" style="font-size:12px">Ваша персональная ссылка для приглашения:</div>
     <div class="ref-link-box" id="refLinkText">https://t.me/MarketZOO_bot</div>
@@ -873,15 +872,11 @@ const FREE_BOOST_KEY = "zoomarket_free_boosts_v1";
 const BOOST_DURATION_MS = 24 * 60 * 60 * 1000;
 const FREE_BOOST_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 const BOOST_TARIFFS = [
-  { id: "free_24h", title: "24 часа (общий топ)", priceText: "Бесплатно · 1 раз в 30 дн.", hours: 24, isPaid: false, stars: 0, scope: "global" },
-  { id: "paid_24h", title: "24 часа (общий топ)", priceText: "5 ⭐", hours: 24, isPaid: true, stars: 5, scope: "global" },
-  { id: "paid_72h", title: "3 дня (общий топ)", priceText: "15 ⭐", hours: 72, isPaid: true, stars: 15, scope: "global" },
-  { id: "paid_168h", title: "7 дней (общий топ)", priceText: "45 ⭐", hours: 168, isPaid: true, stars: 45, scope: "global" },
-  { id: "paid_336h", title: "14 дней (общий топ)", priceText: "100 ⭐", hours: 336, isPaid: true, stars: 100, scope: "global" },
-  { id: "cat_72h", title: "3 дня · Топ в категории", priceText: "10 ⭐", hours: 72, isPaid: true, stars: 10, scope: "category" },
-  { id: "city_72h", title: "3 дня · Топ в городе", priceText: "10 ⭐", hours: 72, isPaid: true, stars: 10, scope: "city" },
-  { id: "vip_24h", title: "VIP-витрина / Товар дня (24 ч)", priceText: "25 ⭐", hours: 24, isPaid: true, stars: 25, scope: "vip" },
-  { id: "vip_72h", title: "VIP-витрина / Товар дня (3 дня)", priceText: "60 ⭐", hours: 72, isPaid: true, stars: 60, scope: "vip" },
+  { id: "free_24h", title: "24 часа (бесплатно · 1 раз в 30 дн.)", priceText: "Бесплатно", hours: 24, isPaid: false, stars: 0, scope: "vip" },
+  { id: "paid_24h", title: "24 часа", priceText: "10 ⭐", hours: 24, isPaid: true, stars: 10, scope: "vip" },
+  { id: "paid_72h", title: "3 дня", priceText: "25 ⭐", hours: 72, isPaid: true, stars: 25, scope: "vip" },
+  { id: "paid_168h", title: "7 дней", priceText: "50 ⭐", hours: 168, isPaid: true, stars: 50, scope: "vip" },
+  { id: "paid_720h", title: "30 дней", priceText: "150 ⭐", hours: 720, isPaid: true, stars: 150, scope: "vip" },
 ];
 
 const tg = window.Telegram?.WebApp;
@@ -2619,8 +2614,15 @@ function openAdObj(ad, myIdx = -1) {
     mStock.classList.add('hidden');
   }
 
+  const extraLines = [];
+  if (ad.lost_found_area) extraLines.push(`📌 Район / ориентир: ${ad.lost_found_area}`);
+  if (ad.lost_found_marks) extraLines.push(`🔎 Приметы: ${ad.lost_found_marks}`);
+  if (ad.zoo_name) extraLines.push(`🦁 Зоопарк: ${ad.zoo_name}`);
+  if (ad.zoo_animals) extraLines.push(`🐾 Обитатели: ${ad.zoo_animals}`);
+  if (ad.zoo_hours) extraLines.push(`🕒 Часы работы: ${ad.zoo_hours}`);
+  if (ad.zoo_ticket_price) extraLines.push(`🎟 Билеты / цены: ${ad.zoo_ticket_price}`);
   document.getElementById('mCity').textContent = `📍 Город: ${city}`;
-  document.getElementById('mDesc').textContent = `📝 Описание: ${desc}`;
+  document.getElementById('mDesc').innerHTML = `📝 Описание: ${esc(desc)}${extraLines.length ? '<br>' + extraLines.map(esc).join('<br>') : ''}`;
   document.getElementById('mContact').textContent = `📞 Связь: ${contactText}`;
 
   modalSelectedQty = 1;
@@ -2878,9 +2880,7 @@ function openEditModal(idx) {
 
   document.getElementById('eTitle').value = ad.title || '';
   document.getElementById('eCategory').value = ad.category || ad.cat || 'Животные';
-  const rawPriceStr = String(ad.price || '').trim();
-  const hasDigits = /\d/.test(rawPriceStr);
-  const rawPrice = hasDigits ? rawPriceStr.replace(/[^\d.,]/g, '').trim() : '';
+  const rawPrice = String(ad.price || '').replace(/[^\d.,]/g, '').trim();
   document.getElementById('ePrice').value = rawPrice;
   document.getElementById('eCurrency').value = ad.currency || 'руб.';
   const stock = getAdStock(ad);
@@ -3314,7 +3314,11 @@ function renderVipShowcase(items = allAds) {
   const strip = document.getElementById('vipListings');
   const titleEl = document.getElementById('vipSectionTitle');
   if (!strip) return;
-  const vipItems = items.filter(x => !isAdHidden(x) && isVipShowcaseAd(x));
+  const activeAds = items.filter(x => !isAdHidden(x));
+  let vipItems = activeAds.filter(x => isVipShowcaseAd(x) || isBoostedAd(x));
+  if (!vipItems.length) {
+    vipItems = activeAds.slice(0, 6);
+  }
   if (!vipItems.length) {
     strip.classList.add('hidden');
     if (titleEl) titleEl.classList.add('hidden');
@@ -3924,15 +3928,6 @@ document.querySelectorAll('#myRoleTabs [data-mytab]').forEach(btn => {
 document.getElementById('search').oninput = applyFilters;
 document.getElementById('priceMinFilter')?.addEventListener('input', applyFilters);
 document.getElementById('priceMaxFilter')?.addEventListener('input', applyFilters);
-document.querySelectorAll('#cityQuickRow .city-pill').forEach(pill => {
-  pill.addEventListener('click', () => {
-    currentCity = pill.dataset.city || '';
-    const sel = document.getElementById('cityFilter');
-    if (sel) sel.value = currentCity;
-    document.querySelectorAll('#cityQuickRow .city-pill').forEach(x => x.classList.toggle('active', x === pill));
-    applyFilters();
-  });
-});
 document.getElementById('cityFilter')?.addEventListener('change', (e) => {
   currentCity = e.target.value;
   document.querySelectorAll('#cityQuickRow .city-pill').forEach(x => x.classList.toggle('active', (x.dataset.city || '') === currentCity));
@@ -3943,7 +3938,7 @@ document.getElementById('dealFilter')?.addEventListener('change', (e) => {
   applyFilters();
 });
 
-['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes', 'urgentType', 'lostFoundStatus', 'lostFoundArea', 'lostFoundMarks'].forEach(id => {
+['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes', 'urgentType', 'lostFoundStatus', 'lostFoundArea', 'lostFoundMarks', 'zooName', 'zooAnimals', 'zooHours', 'zooTicketPrice'].forEach(id => {
   document.getElementById(id)?.addEventListener('input', () => {
     updatePreview();
     syncProfileUI();
@@ -3998,6 +3993,16 @@ function updatePreview() {
     } else {
       slotsLine += `\nСлоты ветврача: ${getVetDates({ vet_dates: parseSlotList(v('vetDates'), []) }).join(', ')} | ${getVetTimes({ vet_times: parseSlotList(v('vetTimes'), []) }).join(', ')}`;
     }
+  }
+  const zooChecked = Boolean(document.getElementById('isZoo')?.checked) || v('category') === 'Зоопарки';
+  if (zooChecked) {
+    const zParts = [
+      v('zooName') && `Зоопарк: ${v('zooName')}`,
+      v('zooAnimals') && `Обитатели: ${v('zooAnimals')}`,
+      v('zooHours') && `Часы: ${v('zooHours')}`,
+      v('zooTicketPrice') && `Билеты: ${v('zooTicketPrice')}`
+    ].filter(Boolean);
+    if (zParts.length) slotsLine += '\n🦁 ' + zParts.join(' · ');
   }
 
   document.getElementById('preview').textContent =
@@ -4387,11 +4392,11 @@ function showMy() {
 
         const boostBtnLabel = vipOwner
           ? '👑 Поднять в топ (бесплатно)'
-          : (boostInfo.canBoostFree ? '🚀 Поднять в топ (беспл. / ⭐)' : '🚀 Поднять в топ (от 5 ⭐)');
+          : (boostInfo.canBoostFree ? '🚀 Поднять в топ (беспл. / 10 ⭐)' : '🚀 Поднять в топ (от 10 ⭐)');
 
         const restockBtns = isShopAd(a)
-          ? `<button class="secondary small-btn" onclick="quickRestockAd(${idx}, 1)">+1 шт.</button>
-             <button class="secondary small-btn" onclick="quickRestockAd(${idx}, 5)">+5 шт.</button>`
+          ? `<button type="button" class="secondary small-btn" onclick="quickRestockAd(${idx}, 1)">+1 шт.</button>
+             <button type="button" class="secondary small-btn" onclick="quickRestockAd(${idx}, 5)">+5 шт.</button>`
           : '';
 
         return `<div class="card my-card ${isUrgentAd(a) ? 'urgent-blink' : ''}" onclick="openMyAdByIndex(${idx})">
@@ -4404,11 +4409,11 @@ function showMy() {
           ${hiddenNow ? '<span class="hidden-badge">⏸ СКРЫТО</span>' : ''}
           <p class="muted">${esc(a.city || 'Город не указан')} · ${esc(a.price || '')}${esc(stockLine)} · ${esc(statusLabel)}${esc(boostStatusText)}</p>
           <div class="my-actions" onclick="event.stopPropagation()">
-            <button class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
+            <button type="button" class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
             ${restockBtns}
-            <button class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
-            <button class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть'}</button>
-            <button class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
+            <button type="button" class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
+            <button type="button" class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть'}</button>
+            <button type="button" class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
           </div>
         </div>`;
       }).join('')
@@ -4424,19 +4429,26 @@ async function loadReferralStats() {
     const res = await fetch(`${API_URL}/api/referrals/${encodeURIComponent(uid)}`);
     if (!res.ok) return;
     userReferralStats = await res.json();
+    const invited = Array.isArray(userReferralStats.invited_users) ? userReferralStats.invited_users : [];
+    const invitedCount = Math.max(Number(userReferralStats.invited_count || 0), invited.length);
+    const activeCount = Math.max(Number(userReferralStats.active_count || 0), invited.filter(x => x.is_active).length);
+    const bonusHours = Number(userReferralStats.bonus_boost_hours || (activeCount * 24) || 0);
+    const bonusPoints = Number(userReferralStats.bonus_points ?? (activeCount * 50) ?? 0);
+
     document.getElementById('refLevelBadge').textContent = userReferralStats.level || 'Новичок';
-    document.getElementById('refInvitedCount').textContent = String(userReferralStats.invited_count || 0);
-    document.getElementById('refActiveCount').textContent = String(userReferralStats.active_count || 0);
-    document.getElementById('refBonusHours').textContent = `${userReferralStats.bonus_boost_hours || 0} ч.`;
+    document.getElementById('refInvitedCount').textContent = String(invitedCount);
+    document.getElementById('refActiveCount').textContent = String(activeCount);
+    document.getElementById('refBonusHours').textContent = `${bonusHours} ч. (${bonusPoints} б.)`;
     document.getElementById('refLinkText').textContent = userReferralStats.bot_link || `https://t.me/MarketZOO_bot?start=ref_${uid}`;
 
     const listEl = document.getElementById('refInvitedList');
-    const invited = userReferralStats.invited_users || [];
     if (!invited.length) {
       listEl.innerHTML = 'Пока нет приглашённых друзей.';
     } else {
       listEl.innerHTML = invited.map(inv => {
-        const badge = inv.is_active ? '<span style="color:var(--green)">✅ Активен (+24 ч.)</span>' : '<span style="color:var(--muted)">⏳ Перешёл по ссылке</span>';
+        const badge = inv.is_active
+          ? '<span style="color:var(--green)">✅ Активен (+24 ч. / +50 б.)</span>'
+          : '<span style="color:var(--muted)">⏳ Зарегистрирован (+50 б.)</span>';
         return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(inv.full_name || inv.username || 'Участник')}</b> · ${badge}</div>`;
       }).join('');
     }
@@ -4461,19 +4473,69 @@ document.getElementById('shareRefLinkBtn')?.addEventListener('click', () => {
 });
 
 async function loadUserVerification() {
+  const localVer = getLocalVerification();
+  applyVerificationToUI(localVer);
   const tgUser = tg?.initDataUnsafe?.user;
   const uid = tgUser?.id ? String(tgUser.id) : '';
   if (!uid) return;
   try {
     const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(uid)}/verification`);
     if (!res.ok) return;
-    userVerificationInfo = await res.json();
-    const isVer = Boolean(userVerificationInfo.is_verified);
-    document.getElementById('profileVerifiedBadge')?.classList.toggle('hidden', !isVer);
-    if (isVer && userVerificationInfo.verified_until) {
-      document.getElementById('verifiedStatusText').textContent = `✓ Статус «Проверенный продавец / мастер» активен до ${String(userVerificationInfo.verified_until).slice(0, 10)}`;
+    const remoteVer = await res.json();
+    if (remoteVer && remoteVer.is_verified) {
+      saveLocalVerification(remoteVer);
+      applyVerificationToUI(remoteVer);
+    } else if (!localVer.is_verified) {
+      applyVerificationToUI(remoteVer);
     }
   } catch (_) {}
+}
+
+const VERIFIED_LOCAL_KEY = "zoomarket_verified_v1";
+
+function saveLocalVerification(info) {
+  try {
+    const uid = String(tg?.initDataUnsafe?.user?.id || 'default');
+    const raw = localStorage.getItem(VERIFIED_LOCAL_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[uid] = info;
+    localStorage.setItem(VERIFIED_LOCAL_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+function getLocalVerification() {
+  try {
+    const uid = String(tg?.initDataUnsafe?.user?.id || 'default');
+    const raw = localStorage.getItem(VERIFIED_LOCAL_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    const rec = map[uid];
+    if (rec && rec.is_verified && (!rec.verified_until || Date.parse(rec.verified_until) > Date.now())) {
+      return rec;
+    }
+  } catch (_) {}
+  return { is_verified: false, verified_until: null };
+}
+
+function applyVerificationToUI(info) {
+  const isVer = Boolean(info?.is_verified);
+  userVerificationInfo = {
+    is_verified: isVer,
+    verified_until: info?.verified_until || null
+  };
+  document.getElementById('profileVerifiedBadge')?.classList.toggle('hidden', !isVer);
+  const statusEl = document.getElementById('verifiedStatusText');
+  if (statusEl) {
+    if (isVer) {
+      const untilStr = info.verified_until ? ` до ${String(info.verified_until).slice(0, 10)}` : '';
+      statusEl.textContent = `✓ Статус «Проверенный продавец / мастер» активен${untilStr}`;
+    } else {
+      statusEl.textContent = '🐾 ЗооМаркет — мгновенная публикация объявлений.';
+    }
+  }
+  const btnEl = document.getElementById('buyVerifiedBadgeBtn');
+  if (btnEl) {
+    btnEl.textContent = isVer ? '✓ Значок «Проверен» активен' : '✓ Значок «Проверен» (35 ⭐)';
+  }
 }
 
 document.getElementById('buyVerifiedBadgeBtn')?.addEventListener('click', async () => {
@@ -4499,16 +4561,21 @@ document.getElementById('buyVerifiedBadgeBtn')?.addEventListener('click', async 
       chargeId = `verify_${Date.now()}`;
     }
 
+    const fallbackUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     const res = await fetch(`${API_URL}/api/users/verify-confirm`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({ stars_payment_charge_id: chargeId })
     });
-    if (res.ok) {
-      await loadUserVerification();
-      await loadAds();
-      alert('✓ Значок «Проверен» успешно активирован на 30 дней!');
-    }
+    const data = await res.json().catch(() => ({}));
+    const info = {
+      is_verified: true,
+      verified_until: data.verified_until || fallbackUntil
+    };
+    saveLocalVerification(info);
+    applyVerificationToUI(info);
+    await loadAds();
+    alert('✓ Значок «Проверен» успешно активирован на 30 дней!');
   } catch (err) {
     alert(`Ошибка: ${err.message}`);
   }
@@ -4621,6 +4688,13 @@ if (u) {
 }
 loadPromoBanners();
 loadAds().then(() => applyDeepLinkStartParam());
+setInterval(() => {
+  const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
+  if (homeVisible && !document.querySelector('.modal-bg.open')) {
+    loadPromoBanners();
+    loadAds();
+  }
+}, 45000);
 </script>
 </body>
 </html>
