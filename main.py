@@ -332,6 +332,11 @@ class AdCreate(BaseModel):
     vet_dates: List[str] = Field(default_factory=list)
     vet_times: List[str] = Field(default_factory=list)
     vet_schedule_by_date: Dict[str, List[str]] = Field(default_factory=dict)
+    is_zoo: bool = False
+    zoo_name: Optional[str] = None
+    zoo_animals: Optional[str] = None
+    zoo_hours: Optional[str] = None
+    zoo_ticket_price: Optional[str] = None
     owner_id: Optional[str] = None
     owner_username: Optional[str] = None
     seller_id: Optional[str] = None
@@ -369,6 +374,11 @@ class AdUpdate(BaseModel):
     vet_dates: Optional[List[str]] = None
     vet_times: Optional[List[str]] = None
     vet_schedule_by_date: Optional[Dict[str, List[str]]] = None
+    is_zoo: Optional[bool] = None
+    zoo_name: Optional[str] = None
+    zoo_animals: Optional[str] = None
+    zoo_hours: Optional[str] = None
+    zoo_ticket_price: Optional[str] = None
 
 
 STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
@@ -384,6 +394,29 @@ STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
 
 VERIFIED_BADGE_STARS = 35
 VERIFIED_BADGE_DAYS = 30
+
+BANNER_PLANS: Dict[str, Dict[str, Any]] = {
+    "banner_1d": {"label": "Баннер на 1 сутки", "days": 1, "stars": 20},
+    "banner_7d": {"label": "Баннер на 7 дней", "days": 7, "stars": 50},
+    "banner_14d": {"label": "Баннер на 14 дней", "days": 14, "stars": 70},
+    "banner_30d": {"label": "Баннер на 30 дней", "days": 30, "stars": 100},
+}
+
+BANNER_ALLOWED_ROLES = {"vet", "grooming", "shop", "zoo", "admin"}
+
+
+class BannerCreate(BaseModel):
+    title: str
+    subtitle: str = ""
+    badge_text: str = ""
+    cta_text: str = "Подробнее"
+    link_url: str = ""
+    target_category: str = ""
+    target_ad_id: str = ""
+    image_url: str = ""
+    plan_id: str = "banner_1d"
+    account_type: str = "shop"
+    stars_payment_charge_id: Optional[str] = None
 
 
 class BoostRequest(BaseModel):
@@ -862,6 +895,11 @@ def create_ad(ad: AdCreate, x_telegram_init_data: str = Header(default="")):
         "vet_dates": ad.vet_dates or [],
         "vet_times": ad.vet_times or [],
         "vet_schedule_by_date": ad.vet_schedule_by_date or {},
+        "is_zoo": bool(ad.is_zoo) or ("зоопарк" in f"{ad.category} {ad.kind} {title}".lower()),
+        "zoo_name": (ad.zoo_name or seller_name).strip(),
+        "zoo_animals": (ad.zoo_animals or "").strip(),
+        "zoo_hours": (ad.zoo_hours or "").strip(),
+        "zoo_ticket_price": (ad.zoo_ticket_price or "").strip(),
         "owner_id": owner_id,
         "owner_username": owner_username,
         "seller_id": (ad.seller_id or tg_uid),
@@ -976,6 +1014,16 @@ def update_ad(
         updates["vet_times"] = payload.vet_times
     if payload.vet_schedule_by_date is not None:
         updates["vet_schedule_by_date"] = payload.vet_schedule_by_date
+    if payload.is_zoo is not None:
+        updates["is_zoo"] = bool(payload.is_zoo)
+    if payload.zoo_name is not None:
+        updates["zoo_name"] = payload.zoo_name.strip()
+    if payload.zoo_animals is not None:
+        updates["zoo_animals"] = payload.zoo_animals.strip()
+    if payload.zoo_hours is not None:
+        updates["zoo_hours"] = payload.zoo_hours.strip()
+    if payload.zoo_ticket_price is not None:
+        updates["zoo_ticket_price"] = payload.zoo_ticket_price.strip()
     if payload.price is not None:
         p = payload.price.strip()
         curr = (payload.currency or data.get("currency") or "").strip()
@@ -1420,6 +1468,183 @@ def send_support_request(
     )
     sent = send_telegram_message(SUPPORT_ADMIN_ID, admin_msg)
     return {"ok": True, "sent": sent, "admin_id": SUPPORT_ADMIN_ID}
+
+
+# --- Advertising Banners (Admin free; Vet / Grooming / Shop / Zoo via Stars) ---
+
+
+def _infer_user_account_role(user_id: str, requested_role: str = "") -> str:
+    clean_uid = str(user_id or "").strip()
+    if clean_uid in VIP_FREE_BOOST_USER_IDS:
+        return "admin"
+    role = str(requested_role or "").strip().lower()
+    if role in BANNER_ALLOWED_ROLES:
+        return role
+    try:
+        for doc in db.collection("ads").limit(200).stream():
+            d = doc.to_dict() or {}
+            uids = {
+                str(d.get("author_id") or "").strip(),
+                str(d.get("owner_id") or "").strip(),
+                str(d.get("seller_id") or "").strip(),
+            }
+            if clean_uid and clean_uid in uids:
+                if d.get("is_vet"):
+                    return "vet"
+                if d.get("is_grooming"):
+                    return "grooming"
+                if d.get("is_zoo") or "зоопарк" in f"{d.get('category', '')} {d.get('kind', '')}".lower():
+                    return "zoo"
+                if d.get("is_shop") or infer_is_shop(d):
+                    return "shop"
+    except Exception:
+        pass
+    return "shop"
+
+
+@app.get("/api/banners")
+def get_active_banners():
+    now_dt = now_utc()
+    items: List[Dict[str, Any]] = []
+    try:
+        for doc in db.collection("promo_banners").stream():
+            d = doc.to_dict() or {}
+            if d.get("is_deleted") or d.get("status") == "deleted":
+                continue
+            exp_dt = parse_iso_dt(d.get("expires_at"))
+            if exp_dt and exp_dt <= now_dt:
+                continue
+            items.append(d | {"id": doc.id})
+    except Exception:
+        pass
+    items.sort(key=lambda x: str(x.get("created_at") or ""), reverse=True)
+    return {"items": items, "plans": BANNER_PLANS}
+
+
+@app.post("/api/banners/invoice")
+def create_banner_stars_invoice(
+    payload: BannerCreate,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "").strip()
+    if user_id in VIP_FREE_BOOST_USER_IDS:
+        return {"free": True, "stars": 0}
+
+    role = _infer_user_account_role(user_id, payload.account_type)
+    if role not in ("vet", "grooming", "shop", "zoo"):
+        raise HTTPException(
+            status_code=403,
+            detail="Размещать рекламу могут только ветеринары, салоны груминга, магазины и зоопарки.",
+        )
+
+    plan = BANNER_PLANS.get(payload.plan_id)
+    if not plan:
+        raise HTTPException(status_code=400, detail="Выберите срок размещения: 1 день (20 ⭐), 7 дней (50 ⭐), 14 дней (70 ⭐) или 30 дней (100 ⭐).")
+
+    title = (payload.title or "").strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Введите заголовок баннера")
+
+    invoice_payload = f"banner:{user_id}:{payload.plan_id}:{int(now_utc().timestamp())}"
+    invoice_link = create_stars_invoice_link(
+        title=plan["label"],
+        description=f"Рекламный баннер «{title}» ({plan['label']})",
+        payload=invoice_payload,
+        stars_amount=int(plan["stars"]),
+    )
+    return {
+        "invoice_link": invoice_link,
+        "plan_id": payload.plan_id,
+        "days": int(plan["days"]),
+        "stars": int(plan["stars"]),
+    }
+
+
+@app.post("/api/banners")
+def create_promo_banner(
+    payload: BannerCreate,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "").strip()
+    uname = str(tg_user.get("username") or "").lstrip("@").strip()
+
+    title = (payload.title or "").strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Введите заголовок баннера")
+
+    is_admin_free = user_id in VIP_FREE_BOOST_USER_IDS
+    role = _infer_user_account_role(user_id, payload.account_type)
+    if not is_admin_free and role not in ("vet", "grooming", "shop", "zoo"):
+        raise HTTPException(
+            status_code=403,
+            detail="Публиковать рекламу могут только ветеринары, салоны груминга, магазины и зоопарки.",
+        )
+
+    plan = BANNER_PLANS.get(payload.plan_id) or BANNER_PLANS["banner_1d"]
+    days = int(plan["days"])
+    stars_paid = 0 if is_admin_free else int(plan["stars"])
+
+    if not is_admin_free:
+        charge_id = str(payload.stars_payment_charge_id or "").strip()
+        if not charge_id:
+            raise HTTPException(status_code=400, detail="Требуется оплата в Telegram Stars")
+
+    now_dt = now_utc()
+    expires_dt = now_dt + timedelta(days=days)
+    doc_data: Dict[str, Any] = {
+        "title": title,
+        "subtitle": (payload.subtitle or "").strip(),
+        "badge_text": (payload.badge_text or ("VIP" if is_admin_free else "Реклама")).strip(),
+        "cta_text": (payload.cta_text or "Открыть").strip(),
+        "link_url": (payload.link_url or "").strip(),
+        "target_category": (payload.target_category or "").strip(),
+        "target_ad_id": (payload.target_ad_id or "").strip(),
+        "image_url": (payload.image_url or "").strip(),
+        "plan_id": payload.plan_id,
+        "days": days,
+        "stars_paid": stars_paid,
+        "is_free_admin": is_admin_free,
+        "account_type": role,
+        "owner_id": user_id,
+        "owner_username": uname,
+        "created_at": now_dt.isoformat(),
+        "expires_at": expires_dt.isoformat(),
+        "status": "active",
+    }
+    _, ref = db.collection("promo_banners").add(doc_data)
+    created = doc_data | {"id": ref.id}
+    return {"id": ref.id, "item": created}
+
+
+@app.delete("/api/banners/{banner_id}")
+def delete_promo_banner(
+    banner_id: str,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "").strip()
+    doc_ref = db.collection("promo_banners").document(banner_id)
+    snap = doc_ref.get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Banner not found")
+    data = snap.to_dict() or {}
+    owner_id = str(data.get("owner_id") or "").strip()
+    if user_id not in VIP_FREE_BOOST_USER_IDS and user_id != owner_id:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    doc_ref.delete()
+    return {"status": "deleted", "id": banner_id}
+
+
+@app.post("/api/support")
+@app.post("/support")
+@app.post("/api/support/ticket")
+def send_support_request_alias(
+    payload: SupportMessageRequest,
+    x_telegram_init_data: str = Header(default=""),
+):
+    return send_support_request(payload=payload, x_telegram_init_data=x_telegram_init_data)
 
 
 # --- Sellers & Reviews ---
