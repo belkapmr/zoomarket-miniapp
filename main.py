@@ -2,6 +2,8 @@ import hashlib
 import hmac
 import json
 import os
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qsl
@@ -13,7 +15,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from firebase_admin import credentials, firestore
 from pydantic import BaseModel, Field
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9022361491:AAH_BGydHGOqt8l26fX62D8dp8og_07Qzu0")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9022361491:AAEz6y0zvihhwkcZQOhm-1UXS_Q91Hmufzc")
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "MarketZOO_bot").lstrip("@")
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "").strip()
+SUPPORT_ADMIN_ID = "8286892848"
+VIP_FREE_BOOST_USER_IDS = {"8286892848"}
+
 FIREBASE_CREDENTIALS_JSON = os.environ.get("FIREBASE_CREDENTIALS_JSON", "").strip()
 FIREBASE_CRED_PATH = os.environ.get(
     "FIREBASE_CRED_PATH", "zoomarket-121d2-firebase-adminsdk-fbsvc-ac9a0145b5.json"
@@ -98,18 +105,10 @@ def optional_tg_user(x_telegram_init_data: str = "") -> Optional[dict]:
         return None
 
 
-def send_telegram_message(chat_id: str, text: str, reply_markup: Optional[dict] = None) -> bool:
-    clean_chat = str(chat_id or "").strip()
-    if not clean_chat or not BOT_TOKEN:
-        return False
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload: Dict[str, Any] = {
-        "chat_id": clean_chat,
-        "text": text,
-    }
-    if reply_markup:
-        payload["reply_markup"] = reply_markup
-
+def tg_api_call(method: str, payload: Dict[str, Any], timeout: int = 10) -> Dict[str, Any]:
+    if not BOT_TOKEN:
+        return {"ok": False}
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/{method}"
     try:
         req = Request(
             url,
@@ -117,11 +116,25 @@ def send_telegram_message(chat_id: str, text: str, reply_markup: Optional[dict] 
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urlopen(req, timeout=8) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-            return bool(body.get("ok"))
+        with urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except Exception:
+        return {"ok": False}
+
+
+def send_telegram_message(chat_id: str, text: str, reply_markup: Optional[dict] = None) -> bool:
+    clean_chat = str(chat_id or "").strip()
+    if not clean_chat or not BOT_TOKEN:
         return False
+    payload: Dict[str, Any] = {
+        "chat_id": clean_chat,
+        "text": text,
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+
+    body = tg_api_call("sendMessage", payload, timeout=8)
+    return bool(body.get("ok"))
 
 
 def resolve_telegram_chat_id(
@@ -147,10 +160,11 @@ def resolve_telegram_chat_id(
         pass
 
     try:
-        for col in ("ads", "shop_orders", "grooming_bookings", "vet_appointments"):
+        for col in ("ads", "shop_orders", "grooming_bookings", "vet_appointments", "user_profiles"):
             for doc in db.collection(col).limit(200).stream():
                 d = doc.to_dict() or {}
                 for id_key, u_key in (
+                    ("user_id", "username"),
                     ("owner_id", "owner_username"),
                     ("seller_id", "seller_username"),
                     ("author_id", "author_username"),
@@ -185,6 +199,107 @@ def format_price_string(price_val: Optional[str], currency_val: Optional[str]) -
     return p or c
 
 
+def is_user_verified(user_id: Optional[str]) -> bool:
+    clean_id = str(user_id or "").strip()
+    if not clean_id:
+        return False
+    try:
+        snap = db.collection("user_profiles").document(clean_id).get()
+        if not snap.exists:
+            return False
+        pdata = snap.to_dict() or {}
+        if not pdata.get("is_verified"):
+            return False
+        until_dt = parse_iso_dt(pdata.get("verified_until"))
+        if until_dt and until_dt <= now_utc():
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def get_user_referral_bonus_hours(user_id: Optional[str]) -> int:
+    clean_id = str(user_id or "").strip()
+    if not clean_id:
+        return 0
+    try:
+        snap = db.collection("referrals").document(clean_id).get()
+        if snap.exists:
+            return max(0, int((snap.to_dict() or {}).get("bonus_boost_hours") or 0))
+    except Exception:
+        pass
+    return 0
+
+
+def award_referral_activation(user_id: str, username: str = "", full_name: str = "") -> None:
+    clean_id = str(user_id or "").strip()
+    if not clean_id:
+        return
+    try:
+        user_ref = db.collection("referrals").document(clean_id)
+        snap = user_ref.get()
+        if not snap.exists:
+            return
+        udata = snap.to_dict() or {}
+        referrer_id = str(udata.get("referred_by") or "").strip()
+        if not referrer_id or referrer_id == clean_id or udata.get("activation_rewarded"):
+            return
+
+        user_ref.set(
+            {
+                "activation_rewarded": True,
+                "activated_at": iso_now(),
+                "username": username or udata.get("username") or "",
+                "full_name": full_name or udata.get("full_name") or "",
+            },
+            merge=True,
+        )
+
+        ref_doc = db.collection("referrals").document(referrer_id)
+        ref_snap = ref_doc.get()
+        rdata = ref_snap.to_dict() or {}
+        invited_list = rdata.get("invited_users") or []
+        updated_invited = []
+        found = False
+        for item in invited_list:
+            if str(item.get("user_id")) == clean_id:
+                item["is_active"] = True
+                item["activated_at"] = iso_now()
+                found = True
+            updated_invited.append(item)
+        if not found:
+            updated_invited.append(
+                {
+                    "user_id": clean_id,
+                    "username": username,
+                    "full_name": full_name or f"ID {clean_id}",
+                    "joined_at": iso_now(),
+                    "is_active": True,
+                }
+            )
+
+        active_count = sum(1 for x in updated_invited if x.get("is_active"))
+        bonus_hours = int(rdata.get("bonus_boost_hours") or 0) + 24
+        ref_doc.set(
+            {
+                "user_id": referrer_id,
+                "invited_users": updated_invited[-100:],
+                "invited_count": len(updated_invited),
+                "active_count": active_count,
+                "bonus_boost_hours": bonus_hours,
+                "updated_at": iso_now(),
+            },
+            merge=True,
+        )
+        send_telegram_message(
+            referrer_id,
+            f"🎁 Ваш приглашённый друг проявил активность в ЗооМаркете!\n"
+            f"Вам начислено +24 часа бесплатного поднятия в топ (доступно: {bonus_hours} ч.).",
+        )
+    except Exception:
+        pass
+
+
 # --- Pydantic Models ---
 
 class AdCreate(BaseModel):
@@ -194,11 +309,18 @@ class AdCreate(BaseModel):
     price: str = ""
     currency: str = "руб."
     stock: Optional[int] = 1
+    low_stock_threshold: Optional[int] = 2
     city: str = ""
     description: str = ""
     phone: str = ""
     contact: str = "Telegram"
     photos: List[str] = Field(default_factory=list)
+    is_urgent: bool = False
+    urgent_type: Optional[str] = ""
+    is_lost_found: bool = False
+    lost_found_status: Optional[str] = ""
+    lost_found_area: Optional[str] = ""
+    lost_found_marks: Optional[str] = ""
     is_shop: bool = False
     shop_id: Optional[str] = None
     shop_name: Optional[str] = None
@@ -224,6 +346,7 @@ class AdUpdate(BaseModel):
     price: Optional[str] = None
     currency: Optional[str] = None
     stock: Optional[int] = None
+    low_stock_threshold: Optional[int] = None
     city: Optional[str] = None
     description: Optional[str] = None
     phone: Optional[str] = None
@@ -231,6 +354,12 @@ class AdUpdate(BaseModel):
     photos: Optional[List[str]] = None
     is_hidden: Optional[bool] = None
     status: Optional[str] = None
+    is_urgent: Optional[bool] = None
+    urgent_type: Optional[str] = None
+    is_lost_found: Optional[bool] = None
+    lost_found_status: Optional[str] = None
+    lost_found_area: Optional[str] = None
+    lost_found_marks: Optional[str] = None
     is_shop: Optional[bool] = None
     is_grooming: Optional[bool] = None
     grooming_dates: Optional[List[str]] = None
@@ -243,17 +372,27 @@ class AdUpdate(BaseModel):
 
 
 STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
-    "paid_24h": {"label": "24 часа", "hours": 24, "stars": 5},
-    "paid_72h": {"label": "3 дня", "hours": 72, "stars": 15},
-    "paid_168h": {"label": "7 дней", "hours": 168, "stars": 45},
-    "paid_336h": {"label": "14 дней", "hours": 336, "stars": 100},
+    "paid_24h": {"label": "24 часа (общий топ)", "hours": 24, "stars": 5, "scope": "global"},
+    "paid_72h": {"label": "3 дня (общий топ)", "hours": 72, "stars": 15, "scope": "global"},
+    "paid_168h": {"label": "7 дней (общий топ)", "hours": 168, "stars": 45, "scope": "global"},
+    "paid_336h": {"label": "14 дней (общий топ)", "hours": 336, "stars": 100, "scope": "global"},
+    "cat_72h": {"label": "3 дня (топ в категории)", "hours": 72, "stars": 10, "scope": "category"},
+    "city_72h": {"label": "3 дня (топ в городе)", "hours": 72, "stars": 10, "scope": "city"},
+    "vip_24h": {"label": "VIP-витрина / Товар дня (24 ч)", "hours": 24, "stars": 25, "scope": "vip"},
+    "vip_72h": {"label": "VIP-витрина / Товар дня (3 дня)", "hours": 72, "stars": 60, "scope": "vip"},
 }
+
+VERIFIED_BADGE_STARS = 35
+VERIFIED_BADGE_DAYS = 30
 
 
 class BoostRequest(BaseModel):
     hours: int = 24
     is_paid: bool = False
     plan_id: Optional[str] = None
+    boost_scope: Optional[str] = "global"
+    auto_renew: bool = False
+    use_referral_bonus: bool = False
     stars_payment_charge_id: Optional[str] = None
     boosted_at: Optional[str] = None
     boosted_until: Optional[str] = None
@@ -263,13 +402,27 @@ class StarsInvoiceRequest(BaseModel):
     plan_id: str
 
 
+class SupportMessageRequest(BaseModel):
+    message: str
+    section: Optional[str] = ""
+    user_id: Optional[str] = None
+    username: Optional[str] = None
+    full_name: Optional[str] = None
+
+
+class ReferralRegisterRequest(BaseModel):
+    referrer_id: str
+    user_id: Optional[str] = None
+    username: Optional[str] = None
+    full_name: Optional[str] = None
+
+
 def create_stars_invoice_link(
     title: str,
     description: str,
     payload: str,
     stars_amount: int,
 ) -> str:
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink"
     body = {
         "title": title[:32],
         "description": description[:255],
@@ -278,25 +431,13 @@ def create_stars_invoice_link(
         "currency": "XTR",
         "prices": [{"label": title[:32], "amount": int(stars_amount)}],
     }
-    req = Request(
-        url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if not data.get("ok") or not data.get("result"):
-                raise HTTPException(
-                    status_code=502,
-                    detail=f"Не удалось создать счёт в Telegram Stars: {data.get('description', 'unknown error')}",
-                )
-            return str(data["result"])
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Ошибка Telegram API при создании счёта: {exc}")
+    data = tg_api_call("createInvoiceLink", body, timeout=10)
+    if not data.get("ok") or not data.get("result"):
+        raise HTTPException(
+            status_code=502,
+            detail=f"Не удалось создать счёт в Telegram Stars: {data.get('description', 'unknown error')}",
+        )
+    return str(data["result"])
 
 
 class ReviewCreate(BaseModel):
@@ -401,23 +542,200 @@ class NotificationDispatchBody(BaseModel):
 
 # --- Routes ---
 
+def _handle_bot_message(msg: Dict[str, Any]) -> None:
+    chat = msg.get("chat") or {}
+    chat_id = str(chat.get("id") or "").strip()
+    from_u = msg.get("from") or {}
+    user_id = str(from_u.get("id") or chat_id).strip()
+    username = str(from_u.get("username") or "").lstrip("@").strip()
+    full_name = " ".join(
+        p for p in [from_u.get("first_name"), from_u.get("last_name")] if p
+    ).strip() or "Пользователь"
+    text = str(msg.get("text") or "").strip()
+    if not chat_id or not text:
+        return
+
+    # 1. Ответ техподдержки (админ 8286892848 отвечает reply на сообщение пользователя)
+    if chat_id == SUPPORT_ADMIN_ID and msg.get("reply_to_message"):
+        replied = msg["reply_to_message"]
+        replied_text = str(replied.get("text") or "")
+        target_uid = ""
+        for line in replied_text.splitlines():
+            if line.startswith("ID:"):
+                candidate = line.replace("ID:", "").strip().split()[0]
+                if candidate.isdigit():
+                    target_uid = candidate
+                    break
+        if target_uid:
+            sent = send_telegram_message(
+                target_uid,
+                f"🛠 Ответ техподдержки ЗооМаркета:\n\n{text}",
+            )
+            if sent:
+                send_telegram_message(SUPPORT_ADMIN_ID, f"✅ Ответ доставлен пользователю (ID: {target_uid}).")
+            else:
+                send_telegram_message(SUPPORT_ADMIN_ID, f"⚠️ Не удалось доставить ответ пользователю {target_uid}.")
+            return
+
+    # 2. Если пользователь в режиме ожидания вопроса в техподдержку
+    if chat_id != SUPPORT_ADMIN_ID and not text.startswith("/"):
+        try:
+            state_ref = db.collection("support_states").document(user_id)
+            state_snap = state_ref.get()
+            if state_snap.exists and (state_snap.to_dict() or {}).get("awaiting_message"):
+                state_ref.set({"awaiting_message": False, "updated_at": iso_now()}, merge=True)
+                uname_part = f" (@{username})" if username else ""
+                admin_msg = (
+                    f"🆘 Обращение в техподдержку ЗооМаркета\n"
+                    f"От: {full_name}{uname_part}\n"
+                    f"ID: {user_id}\n\n"
+                    f"Сообщение:\n{text}\n\n"
+                    f"↩️ Ответьте (Reply) на это сообщение, чтобы отправить ответ пользователю."
+                )
+                send_telegram_message(SUPPORT_ADMIN_ID, admin_msg)
+                send_telegram_message(
+                    chat_id,
+                    "✅ Ваше сообщение передано в техподдержку! Мы ответим вам прямо в этом чате.",
+                )
+                return
+        except Exception:
+            pass
+
+    # 3. Команды бота: /start, /my, /help, /support
+    cmd_parts = text.split(maxsplit=1)
+    cmd = cmd_parts[0].lower().split("@")[0]
+    arg = cmd_parts[1].strip() if len(cmd_parts) > 1 else ""
+
+    def build_app_markup(start_param: str = "") -> Optional[dict]:
+        rows: List[List[dict]] = []
+        if WEBAPP_URL:
+            sep = "&" if "?" in WEBAPP_URL else "?"
+            url = f"{WEBAPP_URL}{sep}startapp={start_param}" if start_param else WEBAPP_URL
+            rows.append([{"text": "🐾 Открыть ЗооМаркет", "web_app": {"url": url}}])
+        elif BOT_USERNAME:
+            url = f"https://t.me/{BOT_USERNAME}?startapp={start_param}" if start_param else f"https://t.me/{BOT_USERNAME}"
+            rows.append([{"text": "🐾 Открыть ЗооМаркет", "url": url}])
+        rows.append([{"text": "🆘 Связаться с техподдержкой", "callback_data": "support_start"}])
+        return {"inline_keyboard": rows} if rows else None
+
+    if cmd == "/start":
+        if arg.startswith("ref_"):
+            ref_id = arg.replace("ref_", "", 1).strip()
+            if ref_id.isdigit() and ref_id != user_id:
+                try:
+                    u_ref = db.collection("referrals").document(user_id)
+                    if not u_ref.get().exists:
+                        u_ref.set(
+                            {
+                                "user_id": user_id,
+                                "username": username,
+                                "full_name": full_name,
+                                "referred_by": ref_id,
+                                "activation_rewarded": False,
+                                "created_at": iso_now(),
+                            }
+                        )
+                        r_doc = db.collection("referrals").document(ref_id)
+                        r_data = r_doc.get().to_dict() or {}
+                        invited = r_data.get("invited_users") or []
+                        if not any(str(x.get("user_id")) == user_id for x in invited):
+                            invited.append(
+                                {
+                                    "user_id": user_id,
+                                    "username": username,
+                                    "full_name": full_name,
+                                    "joined_at": iso_now(),
+                                    "is_active": False,
+                                }
+                            )
+                            r_doc.set(
+                                {
+                                    "user_id": ref_id,
+                                    "invited_users": invited[-100:],
+                                    "invited_count": len(invited),
+                                    "updated_at": iso_now(),
+                                },
+                                merge=True,
+                            )
+                except Exception:
+                    pass
+
+        welcome = (
+            "🐾 Добро пожаловать в ЗооМаркет!\n\n"
+            "Здесь можно купить или отдать питомца, заказать зоотовары, записаться к грумеру или ветеринару, "
+            "а также разместить срочное объявление о помощи или поиске питомца.\n\n"
+            "Быстрые команды:\n"
+            "• /my — мои объявления, заказы и записи\n"
+            "• /help — подсказки по публикации, оплате и поддержке"
+        )
+        send_telegram_message(chat_id, welcome, reply_markup=build_app_markup())
+        return
+
+    if cmd == "/my":
+        my_ads_cnt = 0
+        try:
+            for doc in db.collection("ads").stream():
+                d = doc.to_dict() or {}
+                if user_id in {
+                    str(d.get("author_id") or ""),
+                    str(d.get("owner_id") or ""),
+                    str(d.get("seller_id") or ""),
+                }:
+                    my_ads_cnt += 1
+        except Exception:
+            pass
+        send_telegram_message(
+            chat_id,
+            f"📋 Ваш кабинет в ЗооМаркете\n"
+            f"Активных/созданных объявлений: {my_ads_cnt}\n\n"
+            f"Нажмите кнопку ниже, чтобы перейти сразу в раздел «Мои объявления, заказы и записи»:",
+            reply_markup=build_app_markup("my"),
+        )
+        return
+
+    if cmd in ("/help", "/support"):
+        help_text = (
+            "ℹ️ Справка по ЗооМаркету:\n\n"
+            "1. Размещение: откройте мини-приложение → вкладка «Разместить». Доступны режимы магазина, груминга, ветеринара, срочной помощи и поиска питомцев.\n"
+            "2. Продвижение в топ: бесплатно 1 раз в 30 дней на 24 ч, либо за Telegram Stars (общий топ, категория, город или VIP-витрина).\n"
+            "3. Рефералы: приглашайте друзей по ссылке из раздела «Профиль» и получайте +24 часа бесплатного поднятия в топ за каждого активного участника.\n\n"
+            "Если возник вопрос или нужна помощь — нажмите кнопку «Связаться с техподдержкой» ниже:"
+        )
+        send_telegram_message(chat_id, help_text, reply_markup=build_app_markup())
+
+
 @app.post("/api/telegram/webhook")
 async def telegram_bot_webhook(update: Dict[str, Any] = Body(default_factory=dict)):
     pre_checkout = update.get("pre_checkout_query")
     if pre_checkout and pre_checkout.get("id"):
-        url = f"https://api.telegram.org/bot{BOT_TOKEN}/answerPreCheckoutQuery"
-        body = {"pre_checkout_query_id": pre_checkout["id"], "ok": True}
-        try:
-            req = Request(
-                url,
-                data=json.dumps(body).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
+        tg_api_call(
+            "answerPreCheckoutQuery",
+            {"pre_checkout_query_id": pre_checkout["id"], "ok": True},
+            timeout=8,
+        )
+
+    callback = update.get("callback_query")
+    if callback:
+        cb_id = callback.get("id")
+        cb_data = str(callback.get("data") or "")
+        from_u = callback.get("from") or {}
+        uid = str(from_u.get("id") or "").strip()
+        if cb_id:
+            tg_api_call("answerCallbackQuery", {"callback_query_id": cb_id}, timeout=5)
+        if cb_data == "support_start" and uid:
+            db.collection("support_states").document(uid).set(
+                {"awaiting_message": True, "updated_at": iso_now()},
+                merge=True,
             )
-            with urlopen(req, timeout=8) as resp:
-                resp.read()
-        except Exception:
-            pass
+            send_telegram_message(
+                uid,
+                "🆘 Напишите ваш вопрос или опишите проблему одним сообщением — оно сразу уйдёт в техподдержку ЗооМаркета.",
+            )
+
+    msg = update.get("message")
+    if msg:
+        _handle_bot_message(msg)
+
     return {"ok": True}
 
 
@@ -451,6 +769,7 @@ def get_ads(
     category: Optional[str] = None,
     q: Optional[str] = Query(default=None),
 ):
+    verified_cache: Dict[str, bool] = {}
     docs = []
     for doc in db.collection("ads").stream():
         item = doc.to_dict() | {"id": doc.id}
@@ -461,6 +780,11 @@ def get_ads(
             item["status"] = "approved"
         if not item.get("is_shop") and infer_is_shop(item):
             item["is_shop"] = True
+        owner_uid = str(item.get("owner_id") or item.get("seller_id") or item.get("author_id") or "").strip()
+        if owner_uid:
+            if owner_uid not in verified_cache:
+                verified_cache[owner_uid] = is_user_verified(owner_uid)
+            item["is_verified"] = verified_cache[owner_uid]
         docs.append(item)
 
     if category and category != "Все":
@@ -492,6 +816,7 @@ def create_ad(ad: AdCreate, x_telegram_init_data: str = Header(default="")):
     ).strip()
 
     stock_val = max(0, int(ad.stock)) if ad.stock is not None else 1
+    threshold_val = max(0, int(ad.low_stock_threshold)) if ad.low_stock_threshold is not None else 2
     owner_id = (ad.owner_id or ad.seller_id or tg_uid).strip() or tg_uid
     owner_username = (ad.owner_username or ad.seller_username or tg_uname).lstrip("@").strip()
     seller_name = (ad.seller_name or ad.shop_name or full_name or "Мастер / Продавец").strip()
@@ -514,11 +839,18 @@ def create_ad(ad: AdCreate, x_telegram_init_data: str = Header(default="")):
         "price": format_price_string(ad.price, ad.currency),
         "currency": ad.currency,
         "stock": stock_val,
+        "low_stock_threshold": threshold_val,
         "city": ad.city.strip(),
         "description": ad.description.strip(),
         "phone": ad.phone.strip(),
         "contact": ad.contact,
         "photos": (ad.photos or [])[:3],
+        "is_urgent": bool(ad.is_urgent),
+        "urgent_type": (ad.urgent_type or "").strip(),
+        "is_lost_found": bool(ad.is_lost_found),
+        "lost_found_status": (ad.lost_found_status or "").strip(),
+        "lost_found_area": (ad.lost_found_area or "").strip(),
+        "lost_found_marks": (ad.lost_found_marks or "").strip(),
         "is_shop": resolved_is_shop,
         "shop_id": (ad.shop_id or (tg_uid if resolved_is_shop else "")),
         "shop_name": (ad.shop_name or seller_name) if resolved_is_shop else "",
@@ -538,12 +870,14 @@ def create_ad(ad: AdCreate, x_telegram_init_data: str = Header(default="")):
         "author_id": tg_user.get("id"),
         "author_name": full_name,
         "author_username": tg_uname,
+        "is_verified": is_user_verified(owner_id),
         "is_hidden": False,
         "status": "approved",
         "created_at": iso_now(),
     }
 
     _, ref = db.collection("ads").add(doc_data)
+    award_referral_activation(tg_uid, tg_uname, full_name)
     created = doc_data | {"id": ref.id}
     return {"id": ref.id, "status": "approved", "item": created}
 
@@ -592,6 +926,8 @@ def update_ad(
         updates["currency"] = payload.currency
     if payload.stock is not None:
         updates["stock"] = max(0, int(payload.stock))
+    if payload.low_stock_threshold is not None:
+        updates["low_stock_threshold"] = max(0, int(payload.low_stock_threshold))
     if payload.city is not None:
         updates["city"] = payload.city.strip()
     if payload.description is not None:
@@ -602,6 +938,18 @@ def update_ad(
         updates["contact"] = payload.contact
     if payload.photos is not None:
         updates["photos"] = payload.photos[:3]
+    if payload.is_urgent is not None:
+        updates["is_urgent"] = bool(payload.is_urgent)
+    if payload.urgent_type is not None:
+        updates["urgent_type"] = payload.urgent_type.strip()
+    if payload.is_lost_found is not None:
+        updates["is_lost_found"] = bool(payload.is_lost_found)
+    if payload.lost_found_status is not None:
+        updates["lost_found_status"] = payload.lost_found_status.strip()
+    if payload.lost_found_area is not None:
+        updates["lost_found_area"] = payload.lost_found_area.strip()
+    if payload.lost_found_marks is not None:
+        updates["lost_found_marks"] = payload.lost_found_marks.strip()
     if payload.is_hidden is not None:
         updates["is_hidden"] = bool(payload.is_hidden)
         if payload.status is None:
@@ -677,8 +1025,8 @@ def create_boost_stars_invoice(
 
     invoice_payload = f"boost:{ad_id}:{req_data.plan_id}:{user_id}:{int(now_utc().timestamp())}"
     invoice_link = create_stars_invoice_link(
-        title=f"Топ ({plan['label']})",
-        description=f"Поднятие объявления «{ad_data.get('title', 'Объявление')}» на {plan['label']}",
+        title=f"Топ: {plan['label']}",
+        description=f"Продвижение «{ad_data.get('title', 'Объявление')}» ({plan['label']})",
         payload=invoice_payload,
         stars_amount=int(plan["stars"]),
     )
@@ -688,6 +1036,7 @@ def create_boost_stars_invoice(
         "plan_id": req_data.plan_id,
         "hours": int(plan["hours"]),
         "stars": int(plan["stars"]),
+        "scope": plan.get("scope", "global"),
     }
 
 
@@ -722,17 +1071,48 @@ def boost_ad(
         raise HTTPException(status_code=403, detail="Forbidden: not the author")
 
     current_dt = now_utc()
+    is_vip_owner = user_id in VIP_FREE_BOOST_USER_IDS
+    plan = STAR_BOOST_PLANS.get(payload.plan_id or "")
+    scope = (plan.get("scope") if plan else payload.boost_scope) or "global"
+    hours = int(plan["hours"]) if plan else max(1, min(720, int(payload.hours or 24)))
     updates: Dict[str, Any] = {}
 
-    if payload.is_paid:
-        plan = STAR_BOOST_PLANS.get(payload.plan_id or "")
-        if plan:
-            hours = int(plan["hours"])
-            stars_paid = int(plan["stars"])
-        else:
-            hours = max(1, min(720, int(payload.hours or 24)))
-            stars_paid = 0
-
+    if is_vip_owner and not payload.stars_payment_charge_id:
+        current_until = parse_iso_dt(data.get("boosted_until"))
+        base_dt = current_until if (current_until and current_until > current_dt) else current_dt
+        boosted_until_dt = base_dt + timedelta(hours=hours)
+        updates = {
+            "boosted_at": current_dt.isoformat(),
+            "boosted_until": boosted_until_dt.isoformat(),
+            "boost_scope": scope,
+            "is_vip_showcase": scope == "vip" or bool(data.get("is_vip_showcase")),
+            "auto_renew_boost": bool(payload.auto_renew),
+            "auto_renew_plan_id": payload.plan_id if payload.auto_renew else None,
+            "last_boost_paid": False,
+            "last_boost_plan": payload.plan_id or f"vip_free_{hours}h",
+        }
+    elif payload.use_referral_bonus:
+        bonus_hours = get_user_referral_bonus_hours(user_id)
+        if bonus_hours < 24:
+            raise HTTPException(status_code=400, detail="Недостаточно реферальных бонусных часов (нужно минимум 24 ч.)")
+        db.collection("referrals").document(user_id).set(
+            {"bonus_boost_hours": max(0, bonus_hours - 24), "updated_at": iso_now()},
+            merge=True,
+        )
+        current_until = parse_iso_dt(data.get("boosted_until"))
+        base_dt = current_until if (current_until and current_until > current_dt) else current_dt
+        boosted_until_dt = base_dt + timedelta(hours=24)
+        updates = {
+            "boosted_at": current_dt.isoformat(),
+            "boosted_until": boosted_until_dt.isoformat(),
+            "boost_scope": scope,
+            "auto_renew_boost": bool(payload.auto_renew),
+            "auto_renew_plan_id": payload.plan_id if payload.auto_renew else None,
+            "last_boost_paid": False,
+            "last_boost_plan": "referral_24h",
+        }
+    elif payload.is_paid:
+        stars_paid = int(plan["stars"]) if plan else 0
         if not payload.stars_payment_charge_id:
             raise HTTPException(status_code=400, detail="Missing stars_payment_charge_id")
 
@@ -747,6 +1127,10 @@ def boost_ad(
         updates = {
             "boosted_at": current_dt.isoformat(),
             "boosted_until": boosted_until_dt.isoformat(),
+            "boost_scope": scope,
+            "is_vip_showcase": scope == "vip" or bool(data.get("is_vip_showcase")),
+            "auto_renew_boost": bool(payload.auto_renew),
+            "auto_renew_plan_id": payload.plan_id if payload.auto_renew else None,
             "last_boost_paid": True,
             "last_boost_plan": payload.plan_id or f"custom_{hours}h",
             "last_boost_stars": stars_paid,
@@ -775,6 +1159,7 @@ def boost_ad(
         updates = {
             "boosted_at": current_dt.isoformat(),
             "boosted_until": boosted_until_dt.isoformat(),
+            "boost_scope": scope,
             "last_free_boost_at": current_dt.isoformat(),
             "last_boost_paid": False,
             "last_boost_plan": "free_24h",
@@ -825,6 +1210,7 @@ def get_my_ads(x_telegram_init_data: str = Header(default="")):
     tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
     uid = str(tg_user.get("id") or "").strip()
     uname = str(tg_user.get("username") or "").lstrip("@").strip().lower()
+    verified_flag = is_user_verified(uid)
     items = []
     for doc in db.collection("ads").stream():
         d = doc.to_dict() | {"id": doc.id}
@@ -843,9 +1229,197 @@ def get_my_ads(x_telegram_init_data: str = Header(default="")):
         if (uid and uid in candidate_ids) or (uname and uname in candidate_unames):
             if not d.get("is_shop") and infer_is_shop(d):
                 d["is_shop"] = True
+            d["is_verified"] = verified_flag
             items.append(d)
     items.sort(key=lambda x: str(x.get("created_at") or ""), reverse=True)
     return {"items": items}
+
+
+# --- Verification Badge (Telegram Stars) ---
+
+@app.get("/api/users/{user_id}/verification")
+def get_user_verification(user_id: str):
+    clean_id = str(user_id).strip()
+    snap = db.collection("user_profiles").document(clean_id).get()
+    pdata = snap.to_dict() if snap.exists else {}
+    active = is_user_verified(clean_id)
+    return {
+        "user_id": clean_id,
+        "is_verified": active,
+        "verified_until": pdata.get("verified_until") if active else None,
+        "stars_price": VERIFIED_BADGE_STARS,
+        "days": VERIFIED_BADGE_DAYS,
+    }
+
+
+@app.post("/api/users/verify-invoice")
+def create_verify_stars_invoice(x_telegram_init_data: str = Header(default="")):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "")
+    invoice_payload = f"verify:{user_id}:{int(now_utc().timestamp())}"
+    invoice_link = create_stars_invoice_link(
+        title="Значок «Проверен» (30 дн.)",
+        description="Статус «Проверенный продавец / магазин / мастер» в ЗооМаркете на 30 дней",
+        payload=invoice_payload,
+        stars_amount=VERIFIED_BADGE_STARS,
+    )
+    return {
+        "invoice_link": invoice_link,
+        "stars": VERIFIED_BADGE_STARS,
+        "days": VERIFIED_BADGE_DAYS,
+    }
+
+
+@app.post("/api/users/verify-confirm")
+def confirm_user_verification(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = verify_telegram_init_data(x_telegram_init_data, BOT_TOKEN)
+    user_id = str(tg_user.get("id") or "")
+    charge_id = str(payload.get("stars_payment_charge_id") or "").strip()
+    if not charge_id and user_id not in VIP_FREE_BOOST_USER_IDS:
+        raise HTTPException(status_code=400, detail="Missing stars_payment_charge_id")
+
+    prof_ref = db.collection("user_profiles").document(user_id)
+    snap = prof_ref.get()
+    pdata = snap.to_dict() if snap.exists else {}
+    cur_until = parse_iso_dt(pdata.get("verified_until"))
+    base_dt = cur_until if (cur_until and cur_until > now_utc()) else now_utc()
+    new_until = (base_dt + timedelta(days=VERIFIED_BADGE_DAYS)).isoformat()
+
+    prof_ref.set(
+        {
+            "user_id": user_id,
+            "is_verified": True,
+            "verified_until": new_until,
+            "updated_at": iso_now(),
+        },
+        merge=True,
+    )
+    return {"is_verified": True, "verified_until": new_until}
+
+
+# --- Referrals & Support ---
+
+@app.post("/api/referrals/register")
+def register_referral(
+    payload: ReferralRegisterRequest,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = optional_tg_user(x_telegram_init_data)
+    user_id = str((tg_user.get("id") if tg_user else None) or payload.user_id or "").strip()
+    referrer_id = str(payload.referrer_id or "").strip()
+    if not user_id or not referrer_id or user_id == referrer_id:
+        return {"ok": False, "reason": "invalid_referral"}
+
+    username = str((tg_user.get("username") if tg_user else None) or payload.username or "").lstrip("@").strip()
+    full_name = (
+        " ".join(p for p in [tg_user.get("first_name"), tg_user.get("last_name")] if p).strip()
+        if tg_user
+        else (payload.full_name or "").strip()
+    ) or f"ID {user_id}"
+
+    u_ref = db.collection("referrals").document(user_id)
+    if u_ref.get().exists:
+        return {"ok": True, "already_registered": True}
+
+    u_ref.set(
+        {
+            "user_id": user_id,
+            "username": username,
+            "full_name": full_name,
+            "referred_by": referrer_id,
+            "activation_rewarded": False,
+            "created_at": iso_now(),
+        }
+    )
+
+    r_doc = db.collection("referrals").document(referrer_id)
+    r_data = r_doc.get().to_dict() or {}
+    invited = r_data.get("invited_users") or []
+    if not any(str(x.get("user_id")) == user_id for x in invited):
+        invited.append(
+            {
+                "user_id": user_id,
+                "username": username,
+                "full_name": full_name,
+                "joined_at": iso_now(),
+                "is_active": False,
+            }
+        )
+        r_doc.set(
+            {
+                "user_id": referrer_id,
+                "invited_users": invited[-100:],
+                "invited_count": len(invited),
+                "updated_at": iso_now(),
+            },
+            merge=True,
+        )
+    return {"ok": True, "registered": True}
+
+
+@app.get("/api/referrals/{user_id}")
+def get_referral_stats(user_id: str):
+    clean_id = str(user_id).strip()
+    snap = db.collection("referrals").document(clean_id).get()
+    data = snap.to_dict() if snap.exists else {}
+    invited = data.get("invited_users") or []
+    active_cnt = sum(1 for x in invited if x.get("is_active"))
+    bonus_hours = max(0, int(data.get("bonus_boost_hours") or 0))
+    level = "Новичок"
+    if active_cnt >= 25:
+        level = "Амбассадор ЗооМаркета"
+    elif active_cnt >= 10:
+        level = "Партнёр"
+    elif active_cnt >= 3:
+        level = "Активный приглашающий"
+
+    bot_link = f"https://t.me/{BOT_USERNAME}?start=ref_{clean_id}"
+    app_link = f"https://t.me/{BOT_USERNAME}?startapp=ref_{clean_id}"
+    return {
+        "user_id": clean_id,
+        "bot_link": bot_link,
+        "app_link": app_link,
+        "invited_count": len(invited),
+        "active_count": active_cnt,
+        "bonus_boost_hours": bonus_hours,
+        "level": level,
+        "invited_users": invited,
+    }
+
+
+@app.post("/api/support/send")
+def send_support_request(
+    payload: SupportMessageRequest,
+    x_telegram_init_data: str = Header(default=""),
+):
+    tg_user = optional_tg_user(x_telegram_init_data)
+    text = (payload.message or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Введите текст обращения")
+
+    uid = str((tg_user.get("id") if tg_user else None) or payload.user_id or "неизвестен").strip()
+    uname = str((tg_user.get("username") if tg_user else None) or payload.username or "").lstrip("@").strip()
+    full_name = (
+        " ".join(p for p in [tg_user.get("first_name"), tg_user.get("last_name")] if p).strip()
+        if tg_user
+        else (payload.full_name or "").strip()
+    ) or "Пользователь ЗооМаркета"
+
+    uname_part = f" (@{uname})" if uname else ""
+    sec_part = f"Раздел: {payload.section}\n" if payload.section else ""
+    admin_msg = (
+        f"🆘 Обращение в техподдержку ЗооМаркета\n"
+        f"От: {full_name}{uname_part}\n"
+        f"ID: {uid}\n"
+        f"{sec_part}\n"
+        f"Сообщение:\n{text}\n\n"
+        f"↩️ Ответьте (Reply) на это сообщение в чате бота, чтобы отправить ответ пользователю."
+    )
+    sent = send_telegram_message(SUPPORT_ADMIN_ID, admin_msg)
+    return {"ok": True, "sent": sent, "admin_id": SUPPORT_ADMIN_ID}
 
 
 # --- Sellers & Reviews ---
@@ -864,6 +1438,7 @@ def get_seller_profile(seller_id: str):
     avg = round(sum(float(r.get("rating") or 0) for r in reviews) / count, 1) if count else 0.0
 
     seller_name = ""
+    owner_uid = clean_id if clean_id.isdigit() else ""
     for doc in db.collection("ads").limit(200).stream():
         d = doc.to_dict() or {}
         candidates = [
@@ -876,12 +1451,17 @@ def get_seller_profile(seller_id: str):
         ]
         if clean_id in candidates:
             seller_name = str(d.get("shop_name") or d.get("seller_name") or d.get("author_name") or "").strip()
+            if not owner_uid:
+                cand_uid = str(d.get("owner_id") or d.get("seller_id") or d.get("author_id") or "").strip()
+                if cand_uid.isdigit():
+                    owner_uid = cand_uid
             if seller_name:
                 break
 
     return {
         "seller_id": clean_id,
         "seller_name": seller_name or "Мастер / Продавец",
+        "is_verified": is_user_verified(owner_uid),
         "rating_avg": avg,
         "reviews_count": count,
         "reviews": reviews,
@@ -976,7 +1556,18 @@ def create_shop_order(
                             status_code=400,
                             detail=f"Недостаточно товара «{it.title}» (в наличии: {current_stock} шт.)",
                         )
-                    ad_ref.update({"stock": max(0, current_stock - qty), "updated_at": iso_now()})
+                    new_stock = max(0, current_stock - qty)
+                    ad_ref.update({"stock": new_stock, "updated_at": iso_now()})
+                    threshold = int(ad_data.get("low_stock_threshold") if ad_data.get("low_stock_threshold") is not None else 2)
+                    if new_stock <= threshold:
+                        seller_chat = resolve_telegram_chat_id(owner_id, owner_username)
+                        if seller_chat:
+                            send_telegram_message(
+                                seller_chat,
+                                f"⚠️ Малый остаток товара в ЗооМаркете!\n"
+                                f"Товар: {it.title}\n"
+                                f"Осталось: {new_stock} шт. (порог: {threshold} шт.)",
+                            )
 
         normalized_items.append(
             {
@@ -1013,6 +1604,8 @@ def create_shop_order(
     }
 
     _, ref = db.collection("shop_orders").add(order_doc)
+    if buyer_id:
+        award_referral_activation(buyer_id, buyer_username, buyer_name)
     created = order_doc | {"id": ref.id}
     return {"id": ref.id, "status": "new", "item": created}
 
@@ -1163,10 +1756,13 @@ def create_grooming_booking(
         "client_name": client_name,
         "client_phone": client_phone,
         "status": "pending",
+        "reminder_sent": False,
         "created_at": iso_now(),
     }
 
     _, ref = db.collection("grooming_bookings").add(doc_data)
+    if client_id:
+        award_referral_activation(client_id, client_username, client_name)
     created = doc_data | {"id": ref.id}
     return {"id": ref.id, "status": "pending", "item": created}
 
@@ -1319,10 +1915,13 @@ def create_vet_appointment(
         "client_name": client_name,
         "client_phone": client_phone,
         "status": "pending",
+        "reminder_sent": False,
         "created_at": iso_now(),
     }
 
     _, ref = db.collection("vet_appointments").add(doc_data)
+    if client_id:
+        award_referral_activation(client_id, client_username, client_name)
     created = doc_data | {"id": ref.id}
     return {"id": ref.id, "status": "pending", "item": created}
 
@@ -1375,7 +1974,7 @@ def update_vet_appointment_status(appointment_id: str, payload: StatusUpdateBody
     return {"id": appointment_id, "status": new_status, "item": updated | {"id": appointment_id}}
 
 
-# --- Notifications ---
+# --- Notifications & Background Reminders ---
 
 @app.post("/api/notifications/preferences")
 def save_notification_preferences(
@@ -1417,8 +2016,9 @@ def dispatch_notification(payload: NotificationDispatchBody):
 
     lines: List[str] = []
     if event == "ad_published":
+        urgent_prefix = "🚨 СРОЧНОЕ ОБЪЯВЛЕНИЕ: " if data.get("is_urgent") else "📣 Новое объявление в ЗооМаркете!"
         lines = [
-            "📣 Новое объявление в ЗооМаркете!",
+            urgent_prefix,
             f"Название: {data.get('title', '')}",
             f"Категория: {data.get('category', '')} · {data.get('price', '')}",
             f"Город: {data.get('city', 'не указан')}",
@@ -1496,3 +2096,88 @@ def dispatch_notification(payload: NotificationDispatchBody):
         "target_chat": target_chat,
         "event": event,
     }
+
+
+def _check_reminders_and_autorenew() -> None:
+    now_dt = now_utc()
+    # 1. Напоминания о записях к грумеру и ветеринару за ~2 часа
+    for col_name, kind_label in (
+        ("grooming_bookings", "груминг"),
+        ("vet_appointments", "приём к ветеринару"),
+    ):
+        try:
+            for doc in db.collection(col_name).where("status", "==", "confirmed").stream():
+                d = doc.to_dict() or {}
+                if d.get("reminder_sent"):
+                    continue
+                date_str = str(d.get("date") or "").strip()
+                time_str = str(d.get("time") or "").strip()
+                if not date_str or not time_str:
+                    continue
+                try:
+                    appt_dt = datetime.fromisoformat(f"{date_str}T{time_str}:00+02:00").astimezone(timezone.utc)
+                except Exception:
+                    continue
+                diff_sec = (appt_dt - now_dt).total_seconds()
+                if 0 < diff_sec <= 7500:
+                    client_chat = resolve_telegram_chat_id(d.get("client_id"), d.get("client_username"))
+                    spec_chat = resolve_telegram_chat_id(
+                        d.get("groomer_id") or d.get("vet_id") or d.get("owner_id"),
+                        d.get("groomer_username") or d.get("vet_username") or d.get("owner_username"),
+                    )
+                    if client_chat:
+                        send_telegram_message(
+                            client_chat,
+                            f"⏰ Напоминание о записи ({kind_label})!\n"
+                            f"Сегодня ({date_str}) в {time_str}.",
+                        )
+                    if spec_chat:
+                        send_telegram_message(
+                            spec_chat,
+                            f"⏰ Напоминание специалисту ({kind_label})!\n"
+                            f"Сегодня ({date_str}) в {time_str} · Клиент: {d.get('client_name', '')} ({d.get('client_phone', '')}).",
+                        )
+                    db.collection(col_name).document(doc.id).update({"reminder_sent": True})
+        except Exception:
+            pass
+
+    # 2. Автопродление / уведомление об окончании топа
+    try:
+        for doc in db.collection("ads").stream():
+            d = doc.to_dict() or {}
+            if not d.get("auto_renew_boost"):
+                continue
+            until_dt = parse_iso_dt(d.get("boosted_until"))
+            if not until_dt:
+                continue
+            left_sec = (until_dt - now_dt).total_seconds()
+            if 0 < left_sec <= 3600 and not d.get("auto_renew_notified"):
+                owner_uid = str(d.get("owner_id") or d.get("seller_id") or d.get("author_id") or "").strip()
+                plan_id = str(d.get("auto_renew_plan_id") or "paid_24h")
+                plan = STAR_BOOST_PLANS.get(plan_id) or STAR_BOOST_PLANS["paid_24h"]
+                if owner_uid in VIP_FREE_BOOST_USER_IDS:
+                    new_until = (until_dt + timedelta(hours=int(plan["hours"]))).isoformat()
+                    db.collection("ads").document(doc.id).update(
+                        {"boosted_until": new_until, "auto_renew_notified": False}
+                    )
+                elif owner_uid:
+                    send_telegram_message(
+                        owner_uid,
+                        f"🔄 Срок поднятия в топ для объявления «{d.get('title', '')}» скоро истекает.\n"
+                        f"Выбрано автопродление: {plan['label']} ({plan['stars']} ⭐). Откройте «Мои объявления», чтобы подтвердить продление.",
+                    )
+                    db.collection("ads").document(doc.id).update({"auto_renew_notified": True})
+    except Exception:
+        pass
+
+
+def _background_scheduler_loop() -> None:
+    while True:
+        time.sleep(300)
+        _check_reminders_and_autorenew()
+
+
+@app.on_event("startup")
+def start_background_tasks() -> None:
+    t = threading.Thread(target=_background_scheduler_loop, daemon=True)
+    t.start()
