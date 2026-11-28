@@ -13,6 +13,7 @@ import firebase_admin
 from fastapi import Body, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from firebase_admin import credentials, firestore
+from google.cloud.firestore_v1.base_query import FieldFilter
 from pydantic import BaseModel, Field
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "9022361491:AAEz6y0zvihhwkcZQOhm-1UXS_Q91Hmufzc")
@@ -183,6 +184,15 @@ def resolve_telegram_chat_id(
     return None
 
 
+
+def _sanitize_images(imgs: List[str], max_count: int = 3) -> List[str]:
+    clean: List[str] = []
+    for s in (imgs or [])[:max_count]:
+        if isinstance(s, str) and (s.startswith("data:image/") or s.startswith("https://") or s.startswith("http://")):
+            if len(s) <= 350_000:
+                clean.append(s)
+    return clean
+
 def parse_price_number(price_val: Any) -> float:
     cleaned = "".join(ch for ch in str(price_val or "") if ch.isdigit() or ch in ".,").replace(",", ".")
     try:
@@ -280,7 +290,6 @@ def award_referral_activation(user_id: str, username: str = "", full_name: str =
 
         active_count = sum(1 for x in updated_invited if x.get("is_active"))
         bonus_hours = int(rdata.get("bonus_boost_hours") or 0) + 24
-        bonus_points = int(rdata.get("bonus_points") or 0) + 50
         ref_doc.set(
             {
                 "user_id": referrer_id,
@@ -288,7 +297,6 @@ def award_referral_activation(user_id: str, username: str = "", full_name: str =
                 "invited_count": len(updated_invited),
                 "active_count": active_count,
                 "bonus_boost_hours": bonus_hours,
-                "bonus_points": bonus_points,
                 "updated_at": iso_now(),
             },
             merge=True,
@@ -384,10 +392,14 @@ class AdUpdate(BaseModel):
 
 
 STAR_BOOST_PLANS: Dict[str, Dict[str, Any]] = {
-    "paid_24h": {"label": "24 часа", "hours": 24, "stars": 10, "scope": "vip"},
-    "paid_72h": {"label": "3 дня", "hours": 72, "stars": 25, "scope": "vip"},
-    "paid_168h": {"label": "7 дней", "hours": 168, "stars": 50, "scope": "vip"},
-    "paid_720h": {"label": "30 дней", "hours": 720, "stars": 150, "scope": "vip"},
+    "paid_24h": {"label": "24 часа (общий топ)", "hours": 24, "stars": 5, "scope": "global"},
+    "paid_72h": {"label": "3 дня (общий топ)", "hours": 72, "stars": 15, "scope": "global"},
+    "paid_168h": {"label": "7 дней (общий топ)", "hours": 168, "stars": 45, "scope": "global"},
+    "paid_336h": {"label": "14 дней (общий топ)", "hours": 336, "stars": 100, "scope": "global"},
+    "cat_72h": {"label": "3 дня (топ в категории)", "hours": 72, "stars": 10, "scope": "category"},
+    "city_72h": {"label": "3 дня (топ в городе)", "hours": 72, "stars": 10, "scope": "city"},
+    "vip_24h": {"label": "VIP-витрина / Товар дня (24 ч)", "hours": 24, "stars": 25, "scope": "vip"},
+    "vip_72h": {"label": "VIP-витрина / Товар дня (3 дня)", "hours": 72, "stars": 60, "scope": "vip"},
 }
 
 VERIFIED_BADGE_STARS = 35
@@ -679,13 +691,11 @@ def _handle_bot_message(msg: Dict[str, Any]) -> None:
                                     "is_active": False,
                                 }
                             )
-                            cur_pts = int(r_data.get("bonus_points") or 0)
                             r_doc.set(
                                 {
                                     "user_id": ref_id,
                                     "invited_users": invited[-100:],
                                     "invited_count": len(invited),
-                                    "bonus_points": cur_pts + 50,
                                     "updated_at": iso_now(),
                                 },
                                 merge=True,
@@ -723,14 +733,6 @@ def _handle_bot_message(msg: Dict[str, Any]) -> None:
             f"Активных/созданных объявлений: {my_ads_cnt}\n\n"
             f"Нажмите кнопку ниже, чтобы перейти сразу в раздел «Мои объявления, заказы и записи»:",
             reply_markup=build_app_markup("my"),
-        )
-        return
-
-    if cmd == "/id":
-        send_telegram_message(
-            chat_id,
-            f"🆔 Ваш Telegram ID: {user_id}\n"
-            f"Имя: {full_name}" + (f"\nUsername: @{username}" if username else ""),
         )
         return
 
@@ -782,28 +784,7 @@ async def telegram_bot_webhook(update: Dict[str, Any] = Body(default_factory=dic
 
 @app.get("/")
 def root():
-    return {"status": "ok", "service": "ZooMarket API", "bot_username": BOT_USERNAME}
-
-
-@app.get("/api/health")
-def health_check():
-    return {
-        "status": "ok",
-        "service": "ZooMarket API",
-        "timestamp": iso_now(),
-        "bot_username": BOT_USERNAME,
-    }
-
-
-@app.get("/api/config")
-def get_public_config():
-    return {
-        "bot_username": BOT_USERNAME,
-        "boost_plans": STAR_BOOST_PLANS,
-        "banner_plans": BANNER_PLANS,
-        "verified_badge_stars": VERIFIED_BADGE_STARS,
-        "verified_badge_days": VERIFIED_BADGE_DAYS,
-    }
+    return {"status": "ok", "service": "ZooMarket API"}
 
 
 def infer_is_shop(data: Dict[str, Any]) -> bool:
@@ -906,7 +887,7 @@ def create_ad(ad: AdCreate, x_telegram_init_data: str = Header(default="")):
         "description": ad.description.strip(),
         "phone": ad.phone.strip(),
         "contact": ad.contact,
-        "photos": (ad.photos or [])[:3],
+        "photos": _sanitize_images(ad.photos or [], 3),
         "is_urgent": bool(ad.is_urgent),
         "urgent_type": (ad.urgent_type or "").strip(),
         "is_lost_found": bool(ad.is_lost_found),
@@ -1455,7 +1436,6 @@ def get_referral_stats(user_id: str):
 
     bot_link = f"https://t.me/{BOT_USERNAME}?start=ref_{clean_id}"
     app_link = f"https://t.me/{BOT_USERNAME}?startapp=ref_{clean_id}"
-    bonus_points = max(0, int(data.get("bonus_points") or (len(invited) * 50)))
     return {
         "user_id": clean_id,
         "bot_link": bot_link,
@@ -1463,7 +1443,6 @@ def get_referral_stats(user_id: str):
         "invited_count": len(invited),
         "active_count": active_cnt,
         "bonus_boost_hours": bonus_hours,
-        "bonus_points": bonus_points,
         "level": level,
         "invited_users": invited,
     }
@@ -1632,7 +1611,7 @@ def create_promo_banner(
         "link_url": (payload.link_url or "").strip(),
         "target_category": (payload.target_category or "").strip(),
         "target_ad_id": (payload.target_ad_id or "").strip(),
-        "image_url": (payload.image_url or "").strip(),
+        "image_url": (payload.image_url or "").strip() if len((payload.image_url or "").strip()) <= 350_000 else "",
         "plan_id": payload.plan_id,
         "days": days,
         "stars_paid": stars_paid,
@@ -1683,7 +1662,7 @@ def send_support_request_alias(
 @app.get("/api/sellers/{seller_id}")
 def get_seller_profile(seller_id: str):
     clean_id = str(seller_id).strip()
-    reviews_snap = list(db.collection("seller_reviews").where("seller_id", "==", clean_id).stream())
+    reviews_snap = list(db.collection("seller_reviews").where(filter=FieldFilter("seller_id", "==", clean_id)).stream())
     reviews: List[Dict[str, Any]] = []
     for doc in reviews_snap:
         d = doc.to_dict() or {}
@@ -2362,7 +2341,7 @@ def _check_reminders_and_autorenew() -> None:
         ("vet_appointments", "приём к ветеринару"),
     ):
         try:
-            for doc in db.collection(col_name).where("status", "==", "confirmed").stream():
+            for doc in db.collection(col_name).where(filter=FieldFilter("status", "==", "confirmed")).stream():
                 d = doc.to_dict() or {}
                 if d.get("reminder_sent"):
                     continue
