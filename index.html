@@ -10,9 +10,41 @@
 header{padding:18px 18px 10px;position:sticky;top:0;background:rgba(8,17,31,.96);z-index:5;border-bottom:1px solid #172b43;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:var(--yellow);display:grid;place-items:center;font-size:27px}.brand h1{font-size:21px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .cart-top-btn{background:var(--panel2);color:var(--yellow);border:1px solid var(--line);border-radius:14px;padding:10px 13px;font-size:14px;font-weight:800;white-space:nowrap}
-main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.chip{border:1px solid var(--line);background:var(--panel);color:#bdc9d8;padding:10px 15px;border-radius:24px;white-space:nowrap;font-weight:600}.chip.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.chip{border:1px solid var(--line);background:var(--panel);color:#bdc9d8;padding:10px 15px;border-radius:24px;white-space:nowrap;font-weight:600;cursor:pointer}.chip.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
 .searchbox,.card,.field,.preview{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:13px}.searchbox input{background:none;border:0;color:white;font-size:16px;width:100%;outline:0}.sectiontitle{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:22px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.category{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;text-align:center;cursor:pointer}.category .emoji{font-size:30px}.category b{display:block;margin-top:7px}.listing{display:flex;gap:12px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;position:relative}.listing.is-boosted{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,201,0,.22)}.listing:active,.my-card:active{transform:scale(.99);border-color:var(--yellow)}.my-card{cursor:pointer;transition:transform .12s ease,border-color .12s ease}.photo{width:100px;height:100px;flex-shrink:0;border-radius:15px;background:#213852;display:grid;place-items:center;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.listing>div:last-child{min-width:0;flex:1}.listing h3{font-size:16px;margin:2px 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.price{color:var(--yellow);font-weight:800;margin-top:8px}.tag{display:inline-block;background:#103b2d;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.shop-badge{display:inline-block;background:#2b2308;color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.groom-badge{display:inline-block;background:#1d1938;color:#c2b2ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.boost-badge{display:inline-block;background:var(--yellow);color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.soldout-badge{display:inline-block;background:#3a171c;color:#ff9ea2;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.hidden-badge{display:inline-block;background:#2c2a14;color:#ffd84d;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.category{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;text-align:center;cursor:pointer}.category .emoji{font-size:30px}.category b{display:block;margin-top:7px}.listing{display:flex;gap:12px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;position:relative}.listing.is-boosted{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,201,0,.22)}.listing.is-vip{border-color:#ff9f1c;box-shadow:0 0 14px rgba(255,159,28,.28);background:linear-gradient(145deg,#182942,#132238)}.listing:active,.my-card:active{transform:scale(.99);border-color:var(--yellow)}.my-card{cursor:pointer;transition:transform .12s ease,border-color .12s ease}.photo{width:100px;height:100px;flex-shrink:0;border-radius:15px;background:#213852;display:grid;place-items:center;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.listing>div:last-child{min-width:0;flex:1}.listing h3{font-size:16px;margin:2px 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.price{color:var(--yellow);font-weight:800;margin-top:8px}.tag{display:inline-block;background:#103b2d;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.shop-badge{display:inline-block;background:#2b2308;color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.groom-badge{display:inline-block;background:#1d1938;color:#c2b2ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.boost-badge{display:inline-block;background:var(--yellow);color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.vip-badge{display:inline-block;background:#ff9f1c;color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.verified-badge{display:inline-block;background:#113654;color:#62c4ff;border:1px solid #2b6ea3;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.lost-badge{display:inline-block;background:#4a2b09;color:#ffbe55;border:1px solid #a86819;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.soldout-badge{display:inline-block;background:#3a171c;color:#ff9ea2;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.hidden-badge{display:inline-block;background:#2c2a14;color:#ffd84d;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
+
+/* Быстрое яркое красное мигание для «Срочно нужен врач / помощь» */
+@keyframes urgentFastRedBlink {
+  0%, 100% {
+    background: #520911;
+    border-color: #ff1e38;
+    box-shadow: 0 0 18px rgba(255, 30, 56, 0.9), inset 0 0 10px rgba(255, 30, 56, 0.45);
+  }
+  50% {
+    background: #ff1e38;
+    border-color: #ffffff;
+    box-shadow: 0 0 26px rgba(255, 45, 70, 1), inset 0 0 14px rgba(255, 255, 255, 0.5);
+  }
+}
+@keyframes urgentBadgeFastBlink {
+  0%, 100% { background: #ff1e38; color: #ffffff; transform: scale(1); }
+  50% { background: #ffffff; color: #c80019; transform: scale(1.04); }
+}
+.listing.urgent-blink {
+  animation: urgentFastRedBlink 0.55s infinite;
+}
+.urgent-badge {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 7px;
+  margin-right: 6px;
+  animation: urgentBadgeFastBlink 0.55s infinite;
+}
+
 button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:800;cursor:pointer}.primary{background:var(--yellow);color:#111;width:100%}.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}.danger-btn{background:#3a171c;color:#ff9ea2;border:1px solid #6b252e}.success-btn{background:#103b2d;color:var(--green);border:1px solid #1f6b52}.boost-btn{background:#332700;color:var(--yellow);border:1px solid #8a6b00}.boost-btn:disabled{opacity:.48;cursor:not-allowed}.small-btn{padding:10px 14px;font-size:13px;border-radius:12px}.my-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .fav-btn{background:var(--panel2);color:#ff9ea2;border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:14px;line-height:1;flex-shrink:0}.fav-btn.active{background:#3a171c;border-color:#e5484d;color:#ff6b70}
 .field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}.field input,.field textarea,.field select{width:100%;background:transparent;border:0;outline:0;color:white;font:16px inherit}.field textarea{min-height:90px;resize:vertical}.field select option{background:var(--panel)}
@@ -20,6 +52,13 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1728;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:10}.nav{background:none;color:var(--muted);padding:5px 4px;font-size:11px;flex:1}.nav span{display:block;font-size:23px;margin-bottom:3px}.nav.active{color:var(--yellow)}
 .hidden{display:none!important}.empty{text-align:center;padding:45px 15px;color:var(--muted)}.empty strong{display:block;color:white;font-size:19px;margin:10px}.preview{border-style:dashed}.preview pre{white-space:pre-wrap;color:#c5d0de;font:14px/1.5 inherit;margin:8px 0}
 .photoadd{border:1px dashed #45617f;border-radius:15px;padding:18px;text-align:center;color:var(--muted)}.thumbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.thumbs img{width:68px;height:68px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px}
+
+.city-quick-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.city-pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 12px;border-radius:16px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.city-pill.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill-toggle{border:1px solid var(--line);background:var(--panel);color:#c7d3e3;padding:8px 12px;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer}
+.pill-toggle.active{background:#1b395c;border-color:var(--yellow);color:var(--yellow)}
 
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .modal-bg.open{display:flex}
@@ -73,6 +112,11 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .vet-badge{display:inline-block;background:#103842;color:#6ce5ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
 .qty-select-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .qty-select-row .qty-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
+.ref-link-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;word-break:break-all;margin:8px 0}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat-box b{display:block;font-size:18px;color:var(--yellow)}
+.stat-box span{font-size:11px;color:var(--muted)}
 </style></head>
 <body>
 <header>
@@ -82,6 +126,16 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <main>
 <section id="home">
 <div class="searchbox"><input id="search" placeholder="🔎 Найти животное, товар или услугу"></div>
+
+<div class="city-quick-row" id="cityQuickRow">
+  <button type="button" class="city-pill active" data-city="">Все города</button>
+  <button type="button" class="city-pill" data-city="Тирасполь">Тирасполь</button>
+  <button type="button" class="city-pill" data-city="Бендеры">Бендеры</button>
+  <button type="button" class="city-pill" data-city="Слободзея">Слободзея</button>
+  <button type="button" class="city-pill" data-city="Рыбница">Рыбница</button>
+  <button type="button" class="city-pill" data-city="Дубоссары">Дубоссары</button>
+  <button type="button" class="city-pill" data-city="Кишинёв">Кишинёв</button>
+</div>
 
 <div class="row" style="margin-bottom:10px">
   <div class="field" style="margin-bottom:0">
@@ -97,9 +151,11 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     </select>
   </div>
   <div class="field" style="margin-bottom:0">
-    <label for="dealFilter">Тип сделки</label>
+    <label for="dealFilter">Тип / Раздел</label>
     <select id="dealFilter">
-      <option value="all">Все сделки</option>
+      <option value="all">Все разделы</option>
+      <option value="urgent">🚨 Срочно нужен врач / помощь</option>
+      <option value="lost_found">🔍 Потерялся / найден питомец</option>
       <option value="shop">Только магазин</option>
       <option value="grooming">Только груминг</option>
       <option value="vet">Только ветеринары</option>
@@ -108,11 +164,31 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
+<div class="row" style="margin-bottom:10px">
+  <div class="field" style="margin-bottom:0">
+    <label for="priceMinFilter">Цена от</label>
+    <input id="priceMinFilter" type="number" min="0" placeholder="0">
+  </div>
+  <div class="field" style="margin-bottom:0">
+    <label for="priceMaxFilter">Цена до</label>
+    <input id="priceMaxFilter" type="number" min="0" placeholder="Любая">
+  </div>
+</div>
+
+<div class="filter-pills">
+  <button type="button" class="pill-toggle" id="filterInStockBtn">📦 Только в наличии</button>
+  <button type="button" class="pill-toggle" id="filterWithPhotoBtn">📷 Только с фото</button>
+  <button type="button" class="pill-toggle" id="filterUrgentBtn">🚨 Срочно врач / помощь</button>
+  <button type="button" class="pill-toggle" id="filterLostFoundBtn">🔍 Потерялся / найден</button>
+</div>
+
 <div class="tabs">
   <button class="chip active" data-filter="Все">Все</button>
   <button class="chip" data-filter="Животные">Животные</button>
   <button class="chip" data-filter="Товары">Товары</button>
   <button class="chip" data-filter="Услуги">Услуги</button>
+  <button class="chip" data-filter="Срочно">🚨 Срочно</button>
+  <button class="chip" data-filter="Потеряшки">🔍 Потерялся / найден</button>
 </div>
 <div class="sectiontitle">КАТЕГОРИИ</div>
 <div class="grid">
@@ -120,15 +196,63 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <div class="category" data-cat="Товары"><div class="emoji">🛍️</div><b>Зоотовары</b></div>
 <div class="category" data-cat="Услуги"><div class="emoji">🩺</div><b>Ветуслуги</b></div>
 <div class="category" data-cat="Услуги"><div class="emoji">✂️</div><b>Груминг</b></div>
+<div class="category" data-cat="Срочно"><div class="emoji">🚨</div><b>Срочно врач / помощь</b></div>
+<div class="category" data-cat="Потеряшки"><div class="emoji">🔍</div><b>Потерялся / найден</b></div>
 </div>
 <div class="sectiontitle">ПОСЛЕДНИЕ ОБЪЯВЛЕНИЯ</div><div id="listings"></div>
 </section>
 <section id="create" class="hidden">
 <h2>Разместить объявление</h2><p class="muted">Заполните информацию — объявление сразу появится в ленте.</p>
+
+<label class="check-row" style="border-color:#8a1c24"><input type="checkbox" id="isUrgent"><span><b>🚨 Срочно нужен врач / помощь</b><span class="muted" style="display:block">Карточка выделится ярким красным мигающим сигналом в ленте</span></span></label>
+<div id="urgentDetailsBox" class="hidden">
+  <div class="field">
+    <label for="urgentType">Что случилось?</label>
+    <select id="urgentType">
+      <option value="Срочно нужен ветеринар">Срочно нужен ветеринар</option>
+      <option value="Травма / ДТП">Травма / ДТП</option>
+      <option value="Отравление / тяжёлое состояние">Отравление / тяжёлое состояние</option>
+      <option value="Нужна срочная передержка / помощь">Нужна срочная передержка / помощь</option>
+    </select>
+  </div>
+</div>
+
+<label class="check-row" style="border-color:#8a5612"><input type="checkbox" id="isLostFound"><span><b>🔍 Потерялся / найден питомец</b><span class="muted" style="display:block">Специальный бейдж, приметы, район и быстрый поиск в городе</span></span></label>
+<div id="lostFoundDetailsBox" class="hidden">
+  <div class="field">
+    <label for="lostFoundStatus">Статус питомца</label>
+    <select id="lostFoundStatus">
+      <option value="Потерялся питомец">Потерялся питомец</option>
+      <option value="Найден питомец">Найден питомец</option>
+    </select>
+  </div>
+  <div class="field"><label for="lostFoundArea">Район / улица / ориентир</label><input id="lostFoundArea" placeholder="Например: Балка, район рынка, ул. Карла Либкнехта"></div>
+  <div class="field"><label for="lostFoundMarks">Особые приметы (ошейник, окрас, кличка)</label><input id="lostFoundMarks" placeholder="Например: Рыжий кот, красный ошейник, откликается на Барсик"></div>
+</div>
+
 <label class="check-row"><input type="checkbox" id="isShop"><span><b>🏪 Это магазин</b><span class="muted" style="display:block">Покупатели смогут добавить товар/услугу в корзину и оформить заказ</span></span></label>
 <label class="check-row"><input type="checkbox" id="isGrooming"><span><b>✂️ Это груминг (запись по слотам)</b><span class="muted" style="display:block">Клиенты выберут дату, свободное время и опишут питомца и процедуры</span></span></label>
 
 <div id="groomingMasterBox" class="hidden">
+  <div class="card" style="background:var(--panel2)">
+    <b>⚡ Шаблон расписания (быстрое заполнение)</b>
+    <div class="row" style="margin-top:8px">
+      <div class="field" style="margin-bottom:0"><label>С даты</label><input id="groomTplStart" type="date"></div>
+      <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="groomTplDays" type="number" min="1" max="30" value="5"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="field" style="margin-bottom:0"><label>Дни недели</label>
+        <select id="groomTplMode">
+          <option value="weekdays">Только будни (Пн–Пт)</option>
+          <option value="all">Все дни подряд</option>
+          <option value="every2">Через день</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Часы приёма</label><input id="groomTplHours" value="10:00, 12:00, 14:00, 16:00, 18:00"></div>
+    </div>
+    <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyGroomTplBtn">✨ Сформировать расписание</button>
+  </div>
+
   <div class="field">
     <label for="groomDayPicker">Гибкое расписание по дням — выберите дату и добавьте часы</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -151,6 +275,25 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <label class="check-row"><input type="checkbox" id="isVet"><span><b>🩺 Это приём ветеринара</b><span class="muted" style="display:block">Укажите свободные дни и время приёма — владельцы животных смогут записаться</span></span></label>
 
 <div id="vetDoctorBox" class="hidden">
+  <div class="card" style="background:var(--panel2)">
+    <b>⚡ Шаблон приёма врача (быстрое заполнение)</b>
+    <div class="row" style="margin-top:8px">
+      <div class="field" style="margin-bottom:0"><label>С даты</label><input id="vetTplStart" type="date"></div>
+      <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="vetTplDays" type="number" min="1" max="30" value="5"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="field" style="margin-bottom:0"><label>График</label>
+        <select id="vetTplMode">
+          <option value="weekdays">Только будни (Пн–Пт)</option>
+          <option value="all">Все дни подряд</option>
+          <option value="every2">Через день</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Часы приёма</label><input id="vetTplHours" value="10:00, 11:30, 13:00, 15:00, 17:00"></div>
+    </div>
+    <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyVetTplBtn">✨ Сформировать график приёма</button>
+  </div>
+
   <div class="field">
     <label for="vetDayPicker">Свободные дни и часы приёма по дням</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -170,14 +313,17 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
-<div class="field"><label>Что размещаем?</label><select id="kind"><option>Животное</option><option>Зоотовар</option><option>Услуга</option><option>Отдам даром</option><option>Ищу</option></select></div>
+<div class="field"><label>Что размещаем?</label><select id="kind"><option>Животное</option><option>Зоотовар</option><option>Услуга</option><option>Отдам даром</option><option>Ищу</option><option>Срочно нужен врач / помощь</option><option>Потерялся / найден питомец</option></select></div>
 <div class="field"><label>Название объявления</label><input id="title" placeholder="Например: Щенки корги / Груминг собак"></div>
 <div class="field"><label>Категория</label><select id="category"><option>Животные</option><option>Товары</option><option>Услуги</option></select></div>
 <div class="row">
   <div class="field"><label>Цена</label><input id="price" placeholder="Например: 500"></div>
   <div class="field"><label>Валюта</label><select id="currency"><option>руб.</option><option>лей</option><option>€</option><option>$</option><option>Бесплатно</option></select></div>
 </div>
-<div class="field"><label>Количество в наличии (шт.)</label><input id="stock" type="number" min="0" step="1" value="1" placeholder="Например: 5"></div>
+<div class="row">
+  <div class="field"><label>Количество в наличии (шт.)</label><input id="stock" type="number" min="0" step="1" value="1" placeholder="Например: 5"></div>
+  <div class="field"><label>Порог уведомления об остатке (шт.)</label><input id="lowStockThreshold" type="number" min="0" step="1" value="2" placeholder="2"></div>
+</div>
 <div class="field"><label>Город</label><input id="city" placeholder="Тирасполь, Бендеры..."></div>
 <div class="field"><label>Описание</label><textarea id="description" placeholder="Расскажите подробнее..."></textarea></div>
 <div class="field"><label>Контактный телефон</label><input id="phone" placeholder="+373..."></div>
@@ -187,23 +333,69 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <button class="primary" id="publish">📣 Опубликовать</button><p class="notice">Объявления сохраняются на сервере и публикуются в общей ленте.</p>
 </section>
 <section id="my" class="hidden">
-  <h2>Мои объявления</h2>
-  <p class="notice">Бесплатное поднятие на 24 часа доступно 1 раз в 30 дней. Дальше можно поднимать объявление в топ на 24 ч, 3, 7 или 14 дней за Telegram Stars (5–100 ⭐).</p>
-  <div id="mylist" class="empty">Пока нет объявлений.<strong>Создайте первое!</strong></div>
-  <div class="sectiontitle">ЗАПИСИ К ВЕТЕРИНАРУ</div>
-  <div id="vetAppointmentsList" class="muted">Загрузка записей...</div>
-  <div class="sectiontitle">ЗАПИСИ НА ГРУМИНГ</div>
-  <div id="groomingBookingsList" class="muted">Загрузка записей...</div>
-  <div class="sectiontitle">ЗАКАЗЫ МАГАЗИНА</div>
-  <div id="shopOrdersList" class="muted">Загрузка заказов...</div>
+  <h2>Мои объявления и история</h2>
+  <p class="notice">Бесплатное поднятие на 24 часа доступно 1 раз в 30 дней. Дальше можно поднимать объявление в топ на 24 ч, 3, 7 или 14 дней за Telegram Stars (5–100 ⭐), в категории/городе или в VIP-витрине.</p>
+  <div class="tabs" id="myRoleTabs">
+    <button type="button" class="chip active" data-mytab="all">Всё вместе</button>
+    <button type="button" class="chip" data-mytab="client">🛍️ Я как клиент (история)</button>
+    <button type="button" class="chip" data-mytab="seller">🏪 Мои объявления и продажи</button>
+  </div>
+  <div id="myClientHistoryBox" class="hidden">
+    <div class="sectiontitle">ИСТОРИЯ МОИХ ЗАКАЗОВ И ЗАПИСЕЙ</div>
+    <div id="clientHistoryUnifiedList" class="muted">Загрузка истории...</div>
+  </div>
+  <div id="mySellerSectionBox">
+    <div id="mylist" class="empty">Пока нет объявлений.<strong>Создайте первое!</strong></div>
+    <div class="sectiontitle">ЗАПИСИ К ВЕТЕРИНАРУ</div>
+    <div id="vetAppointmentsList" class="muted">Загрузка записей...</div>
+    <div class="sectiontitle">ЗАПИСИ НА ГРУМИНГ</div>
+    <div id="groomingBookingsList" class="muted">Загрузка записей...</div>
+    <div class="sectiontitle">ЗАКАЗЫ МАГАЗИНА</div>
+    <div id="shopOrdersList" class="muted">Загрузка заказов...</div>
+  </div>
 </section>
 <section id="saved" class="hidden"><h2>Избранное</h2><div id="savedlist" class="empty">❤️ Здесь будут сохранённые объявления.</div></section>
 
 <section id="profile" class="hidden">
   <h2>Профиль</h2>
   <div class="card">
-    <b id="username">Пользователь Telegram</b>
-    <p class="muted" style="margin:4px 0 0">🐾 ЗооМаркет — мгновенная публикация объявлений.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div>
+        <b id="username">Пользователь Telegram</b>
+        <span id="profileVerifiedBadge" class="verified-badge hidden">✓ ПРОВЕРЕН</span>
+      </div>
+      <button type="button" class="boost-btn small-btn" id="buyVerifiedBadgeBtn">✓ Значок «Проверен» (35 ⭐)</button>
+    </div>
+    <p class="muted" id="verifiedStatusText" style="margin:6px 0 0">🐾 ЗооМаркет — мгновенная публикация объявлений.</p>
+  </div>
+
+  <!-- ПОЛНЫЙ РАЗДЕЛ РЕФЕРАЛОВ -->
+  <div class="card" id="referralSectionCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b>🎁 Реферальная программа и бонусы</b>
+      <span class="tag" id="refLevelBadge">Новичок</span>
+    </div>
+    <p class="muted" style="margin:6px 0">Приглашайте продавцов, грумеров, врачей и покупателей. За каждого приглашённого друга, который опубликует объявление или оформит заказ/запись, вы получаете <b>+24 часа бесплатного поднятия в топ</b>!</p>
+    <div class="stat-grid">
+      <div class="stat-box"><b id="refInvitedCount">0</b><span>Приглашено</span></div>
+      <div class="stat-box"><b id="refActiveCount">0</b><span>Активных</span></div>
+      <div class="stat-box"><b id="refBonusHours">0 ч.</b><span>Бонус топа</span></div>
+    </div>
+    <div class="muted" style="font-size:12px">Ваша персональная ссылка для приглашения:</div>
+    <div class="ref-link-box" id="refLinkText">https://t.me/MarketZOO_bot</div>
+    <div class="row" style="gap:8px">
+      <button type="button" class="secondary small-btn" id="copyRefLinkBtn">📋 Скопировать ссылку</button>
+      <button type="button" class="primary small-btn" id="shareRefLinkBtn">📤 Пригласить в Telegram</button>
+    </div>
+    <div class="zm-block-title" style="margin-top:14px">ПРИГЛАШЁННЫЕ УЧАСТНИКИ</div>
+    <div id="refInvitedList" class="muted" style="margin-top:6px">Пока нет приглашённых друзей.</div>
+  </div>
+
+  <!-- ПРЯМАЯ ТЕХПОДДЕРЖКА -->
+  <div class="card" style="border-color:#2b6ea3">
+    <b>🆘 Техподдержка ЗооМаркета</b>
+    <p class="muted" style="margin:6px 0 10px">Возник вопрос, нужна помощь с публикацией, оплатой или работой бота? Напишите напрямую в техподдержку — мы ответим вам в Telegram.</p>
+    <button type="button" class="primary" id="openSupportBtn">💬 Связаться с техподдержкой</button>
   </div>
 
   <div class="zm-profile-wrap">
@@ -271,6 +463,32 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </section>
 </main>
+
+<!-- МОДАЛЬНОЕ ОКНО ТЕХПОДДЕРЖКИ -->
+<div id="supportModal" class="modal-bg" onclick="closeSupportModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h2 class="modal-title">🆘 Связаться с техподдержкой</h2>
+    <p class="muted">Опишите ваш вопрос или проблему — сообщение сразу поступит администратору техподдержки в Telegram, и ответ придёт вам в чат бота.</p>
+    <div class="field">
+      <label for="supportSectionInput">Раздел / тема</label>
+      <select id="supportSectionInput">
+        <option value="Общий вопрос">Общий вопрос</option>
+        <option value="Публикация объявления">Публикация объявления</option>
+        <option value="Оплата Telegram Stars / Топ">Оплата Telegram Stars / Топ</option>
+        <option value="Заказы / Запись к врачу или грумеру">Заказы / Запись к врачу или грумеру</option>
+        <option value="Срочная помощь / Потерялся питомец">Срочная помощь / Потерялся питомец</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="supportMessageInput">Ваше сообщение</label>
+      <textarea id="supportMessageInput" placeholder="Напишите подробно, чем мы можем помочь..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="secondary" onclick="closeSupportModal()">Отмена</button>
+      <button type="button" class="primary" id="sendSupportBtn">📨 Отправить в поддержку</button>
+    </div>
+  </div>
+</div>
 
 <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ К ВЕТЕРИНАРУ -->
 <div id="vetModal" class="modal-bg" onclick="closeVetModal(event)">
@@ -405,7 +623,11 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-photos" id="mPhotos"></div>
     <span class="tag" id="mTag"></span>
+    <span class="urgent-badge hidden" id="mUrgentBadge">🚨 СРОЧНО ВРАЧ / ПОМОЩЬ</span>
+    <span class="lost-badge hidden" id="mLostBadge">🔍 ПОТЕРЯЛСЯ / НАЙДЕН</span>
+    <span class="vip-badge hidden" id="mVipBadge">👑 VIP ТОВАР ДНЯ</span>
     <span class="boost-badge hidden" id="mBoostBadge">🚀 В ТОПЕ</span>
+    <span class="verified-badge hidden" id="mVerifiedBadge">✓ ПРОВЕРЕН</span>
     <span class="shop-badge hidden" id="mShopBadge">🏪 МАГАЗИН</span>
     <span class="groom-badge hidden" id="mGroomBadge">✂️ ГРУМИНГ</span>
     <span class="vet-badge hidden" id="mVetBadge">🩺 ВЕТЕРИНАР</span>
@@ -444,9 +666,9 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <div class="seller-box">
       <div>
         <b id="mSellerName">Продавец / Мастер</b>
-        <span id="mSellerRating">★ Профиль и отзывы</span>
+        <span id="mSellerRating">★ Витрина, товары, услуги и отзывы</span>
       </div>
-      <button type="button" class="secondary small-btn" id="mOpenSeller">👤 Профиль</button>
+      <button type="button" class="secondary small-btn" id="mOpenSeller">🏪 Витрина / Отзывы</button>
     </div>
 
     <div class="modal-btns">
@@ -458,10 +680,13 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ ПРОДАВЦА И ОТЗЫВОВ -->
+<!-- МОДАЛЬНОЕ ОКНО ВИТРИНЫ МАГАЗИНА / КЛИНИКИ / ПРОДАВЦА И ОТЗЫВОВ -->
 <div id="sellerModal" class="modal-bg" onclick="closeSellerModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <h2 class="modal-title" id="sName">Продавец</h2>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 class="modal-title" id="sName" style="margin:0">Продавец</h2>
+      <span class="verified-badge hidden" id="sVerifiedBadge">✓ ПРОВЕРЕН</span>
+    </div>
     <div class="modal-price" id="sRating">★ — · загрузка...</div>
     <div class="modal-line muted" id="sMeta"></div>
 
@@ -469,6 +694,15 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
       <button type="button" class="primary" id="sWriteBtn">💬 Написать</button>
       <button type="button" class="secondary" onclick="closeSellerModal()">Закрыть</button>
     </div>
+
+    <div class="sectiontitle">ТОВАРЫ МАГАЗИНА</div>
+    <div id="sShopGoodsList"></div>
+
+    <div class="sectiontitle">УСЛУГИ И ЗАПИСЬ (ГРУМИНГ / ВЕТЕРИНАР)</div>
+    <div id="sServicesList"></div>
+
+    <div class="sectiontitle">ВСЕ ОБЪЯВЛЕНИЯ</div>
+    <div id="sAdsList"></div>
 
     <div class="sectiontitle">ОСТАВИТЬ ОТЗЫВ</div>
     <div class="field">
@@ -489,9 +723,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 
     <div class="sectiontitle">ОТЗЫВЫ</div>
     <div id="sReviewsList"></div>
-
-    <div class="sectiontitle">ОБЪЯВЛЕНИЯ</div>
-    <div id="sAdsList"></div>
   </div>
 </div>
 
@@ -523,6 +754,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <h2 class="modal-title">🚀 Поднять объявление в топ</h2>
     <div class="modal-line muted" id="bAdTitle"></div>
     <div class="modal-line muted" id="bFreeHint"></div>
+    <label class="check-row" style="margin:10px 0"><input type="checkbox" id="bAutoRenewCheck"><span><b>🔄 Автопродление топа</b><span class="muted" style="display:block">Автоматически продлевать выбранный тариф при окончании срока</span></span></label>
     <div id="bTariffsList" style="display:flex;flex-direction:column;gap:10px;margin:14px 0"></div>
     <div class="modal-btns">
       <button type="button" class="secondary" onclick="closeBoostModal()">Закрыть</button>
@@ -538,18 +770,23 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <button class="nav" data-page="profile"><span>👤</span>Профиль</button>
 </nav>
 <script>
-const API_URL = "https://obligations-average-gcc-absence.trycloudflare.com";
+const API_URL = "https://gnu-zum-reduce-thu.trycloudflare.com";
+const VIP_FREE_BOOST_UID = "8286892848";
 const CART_KEY = "zoomarket_shop_cart_v1";
 const SAVED_KEY = "zoomarket_saved_ads_v1";
 const FREE_BOOST_KEY = "zoomarket_free_boosts_v1";
 const BOOST_DURATION_MS = 24 * 60 * 60 * 1000;
 const FREE_BOOST_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 const BOOST_TARIFFS = [
-  { id: "free_24h", title: "24 часа (1 сутки)", priceText: "Бесплатно · 1 раз в 30 дн.", hours: 24, isPaid: false, stars: 0 },
-  { id: "paid_24h", title: "24 часа (1 сутки)", priceText: "5 ⭐", hours: 24, isPaid: true, stars: 5 },
-  { id: "paid_72h", title: "3 дня (72 часа)", priceText: "15 ⭐", hours: 72, isPaid: true, stars: 15 },
-  { id: "paid_168h", title: "7 дней (168 часов)", priceText: "45 ⭐", hours: 168, isPaid: true, stars: 45 },
-  { id: "paid_336h", title: "14 дней (336 часов)", priceText: "100 ⭐", hours: 336, isPaid: true, stars: 100 },
+  { id: "free_24h", title: "24 часа (общий топ)", priceText: "Бесплатно · 1 раз в 30 дн.", hours: 24, isPaid: false, stars: 0, scope: "global" },
+  { id: "paid_24h", title: "24 часа (общий топ)", priceText: "5 ⭐", hours: 24, isPaid: true, stars: 5, scope: "global" },
+  { id: "paid_72h", title: "3 дня (общий топ)", priceText: "15 ⭐", hours: 72, isPaid: true, stars: 15, scope: "global" },
+  { id: "paid_168h", title: "7 дней (общий топ)", priceText: "45 ⭐", hours: 168, isPaid: true, stars: 45, scope: "global" },
+  { id: "paid_336h", title: "14 дней (общий топ)", priceText: "100 ⭐", hours: 336, isPaid: true, stars: 100, scope: "global" },
+  { id: "cat_72h", title: "3 дня · Топ в категории", priceText: "10 ⭐", hours: 72, isPaid: true, stars: 10, scope: "category" },
+  { id: "city_72h", title: "3 дня · Топ в городе", priceText: "10 ⭐", hours: 72, isPaid: true, stars: 10, scope: "city" },
+  { id: "vip_24h", title: "VIP-витрина / Товар дня (24 ч)", priceText: "25 ⭐", hours: 24, isPaid: true, stars: 25, scope: "vip" },
+  { id: "vip_72h", title: "VIP-витрина / Товар дня (3 дня)", priceText: "60 ⭐", hours: 72, isPaid: true, stars: 60, scope: "vip" },
 ];
 
 const tg = window.Telegram?.WebApp;
@@ -560,6 +797,11 @@ if (tg) {
     tg.setHeaderColor('#08111f');
     tg.setBackgroundColor('#08111f');
   } catch (e) {}
+}
+
+function isVipFreeBoostUser() {
+  const uid = String(tg?.initDataUnsafe?.user?.id || '').trim();
+  return uid === VIP_FREE_BOOST_UID;
 }
 
 let allAds = [];
@@ -574,6 +816,11 @@ let selectedPhotos = [];
 let current = 'Все';
 let currentCity = '';
 let currentDeal = 'all';
+let filterOnlyInStock = false;
+let filterOnlyWithPhoto = false;
+let filterOnlyUrgent = false;
+let filterOnlyLostFound = false;
+let currentMyTab = 'all';
 let editingAd = null;
 let activeSeller = null;
 let activeGroomingAd = null;
@@ -587,6 +834,16 @@ let selectedVetTime = '';
 let takenVetSlots = [];
 let vetScheduleByDateDraft = {};
 let modalSelectedQty = 1;
+let userReferralStats = {
+  bot_link: 'https://t.me/MarketZOO_bot',
+  app_link: 'https://t.me/MarketZOO_bot',
+  invited_count: 0,
+  active_count: 0,
+  bonus_boost_hours: 0,
+  level: 'Новичок',
+  invited_users: []
+};
+let userVerificationInfo = { is_verified: false, verified_until: null };
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({
@@ -608,6 +865,20 @@ function authHeaders() {
     headers['X-Telegram-Init-Data'] = tg.initData;
   }
   return headers;
+}
+
+function isUrgentAd(ad) {
+  if (!ad) return false;
+  if (ad.is_urgent === true || String(ad.is_urgent || '').toLowerCase() === 'true') return true;
+  const blob = `${ad.kind || ''} ${ad.title || ''} ${ad.description || ''}`.toLowerCase();
+  return blob.includes('срочно нужен врач') || blob.includes('срочно нужна помощь') || blob.includes('[🚨 срочно]');
+}
+
+function isLostFoundAd(ad) {
+  if (!ad) return false;
+  if (ad.is_lost_found === true || String(ad.is_lost_found || '').toLowerCase() === 'true') return true;
+  const blob = `${ad.kind || ''} ${ad.title || ''} ${ad.description || ''}`.toLowerCase();
+  return blob.includes('потерялся') || blob.includes('найден питомец') || blob.includes('[🔍 потерялся');
 }
 
 function isShopAd(ad) {
@@ -641,6 +912,7 @@ function isGroomingAd(ad) {
 }
 
 function isVetAd(ad) {
+  if (isUrgentAd(ad) && !ad?.is_vet) return false;
   if (Boolean(ad?.is_vet || ad?.vet || ad?.is_veterinary)) return true;
   const text = `${ad?.title || ''} ${ad?.category || ''} ${ad?.kind || ''}`.toLowerCase();
   return text.includes('ветеринар') || text.includes('ветуслуг') || text.includes('ветклиник');
@@ -782,7 +1054,7 @@ function getBoostInfo(ad) {
   const isActive = boostedUntilMs > now;
   const remainingBoostMs = Math.max(0, boostedUntilMs - now);
   const nextFreeAvailableMs = lastFreeAtMs ? (lastFreeAtMs + FREE_BOOST_COOLDOWN_MS) : 0;
-  const cooldownLeftMs = Math.max(0, nextFreeAvailableMs - now);
+  const cooldownLeftMs = isVipFreeBoostUser() ? 0 : Math.max(0, nextFreeAvailableMs - now);
 
   return {
     isActive,
@@ -791,7 +1063,7 @@ function getBoostInfo(ad) {
     lastFreeAtMs,
     remainingBoostMs,
     cooldownLeftMs,
-    canBoostFree: cooldownLeftMs <= 0
+    canBoostFree: isVipFreeBoostUser() || cooldownLeftMs <= 0
   };
 }
 
@@ -810,9 +1082,23 @@ function isBoostedAd(ad) {
   return getBoostInfo(ad).isActive;
 }
 
+function isVipShowcaseAd(ad) {
+  return isBoostedAd(ad) && (ad?.boost_scope === 'vip' || ad?.is_vip_showcase === true);
+}
+
 function getBoostSortValue(ad) {
   const info = getBoostInfo(ad);
-  return info.isActive ? (info.boostedAtMs || 1) : 0;
+  if (!info.isActive) return 0;
+  const scope = ad?.boost_scope || 'global';
+  if (scope === 'vip') return (info.boostedAtMs || 1) + 5e13;
+  if (scope === 'category' && current !== 'Все' && (ad?.category === current || ad?.cat === current)) {
+    return (info.boostedAtMs || 1) + 2e13;
+  }
+  if (scope === 'city' && currentCity && String(ad?.city || '').toLowerCase().includes(currentCity.toLowerCase())) {
+    return (info.boostedAtMs || 1) + 2e13;
+  }
+  if (scope === 'global') return (info.boostedAtMs || 1) + 1e13;
+  return info.boostedAtMs || 1;
 }
 
 let activeBoostAdIdx = -1;
@@ -823,25 +1109,47 @@ function openBoostModal(idx) {
   if (!ad) return;
   activeBoostAdIdx = idx;
   const info = getBoostInfo(ad);
+  const vipOwner = isVipFreeBoostUser();
+  const refHours = Number(userReferralStats?.bonus_boost_hours || 0);
 
   document.getElementById('bAdTitle').textContent = `Объявление: «${ad.title || 'Без названия'}»`;
-  document.getElementById('bFreeHint').textContent = info.canBoostFree
-    ? '✅ Бесплатное поднятие на 24 часа доступно сейчас (1 раз в 30 дней).'
-    : `⏳ Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}. Сейчас доступны платные тарифы в Telegram Stars:`;
+  if (vipOwner) {
+    document.getElementById('bFreeHint').textContent = '👑 Для вашего аккаунта все тарифы поднятия в топ всегда БЕСПЛАТНЫ!';
+  } else if (refHours >= 24) {
+    document.getElementById('bFreeHint').textContent = `🎁 У вас есть ${refHours} бонусных часов за рефералов! Можно поднять бесплатно на 24 ч.`;
+  } else {
+    document.getElementById('bFreeHint').textContent = info.canBoostFree
+      ? '✅ Бесплатное поднятие на 24 часа доступно сейчас (1 раз в 30 дней).'
+      : `⏳ Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}. Сейчас доступны платные тарифы в Telegram Stars:`;
+  }
+
+  const autoCheck = document.getElementById('bAutoRenewCheck');
+  if (autoCheck) autoCheck.checked = Boolean(ad.auto_renew_boost);
 
   const listEl = document.getElementById('bTariffsList');
-  listEl.innerHTML = BOOST_TARIFFS.map(t => {
-    const disabled = !t.isPaid && !info.canBoostFree;
-    const btnClass = t.isPaid ? 'boost-btn' : 'success-btn';
-    const subLabel = !t.isPaid && !info.canBoostFree
-      ? `Доступно через ${formatDurationLeft(info.cooldownLeftMs)}`
-      : t.priceText;
+  let html = '';
+  if (!vipOwner && refHours >= 24) {
+    html += `<button type="button" class="success-btn" style="display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%" onclick="selectBoostTariff('ref_bonus_24h')">
+      <span>🎁 Бонус за рефералов (24 часа)</span>
+      <span>Бесплатно (${refHours} ч.)</span>
+    </button>`;
+  }
+
+  html += BOOST_TARIFFS.map(t => {
+    const disabled = !vipOwner && !t.isPaid && !info.canBoostFree;
+    const btnClass = (vipOwner || !t.isPaid) ? 'success-btn' : 'boost-btn';
+    const subLabel = vipOwner
+      ? 'Бесплатно (ваш аккаунт)'
+      : (!t.isPaid && !info.canBoostFree
+          ? `Доступно через ${formatDurationLeft(info.cooldownLeftMs)}`
+          : t.priceText);
     return `<button type="button" class="${btnClass}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%" ${disabled ? 'disabled' : ''} onclick="selectBoostTariff('${t.id}')">
       <span>🚀 ${esc(t.title)}</span>
       <span>${esc(subLabel)}</span>
     </button>`;
   }).join('');
 
+  listEl.innerHTML = html;
   document.getElementById('boostModal').classList.add('open');
 }
 
@@ -855,11 +1163,17 @@ function closeBoostModal(e) {
 async function selectBoostTariff(tariffId) {
   if (boostRequestInFlight) return;
   const ad = userAds[activeBoostAdIdx];
-  const tariff = BOOST_TARIFFS.find(t => t.id === tariffId);
-  if (!ad || !tariff) return;
+  if (!ad) return;
 
+  const isRefBonus = tariffId === 'ref_bonus_24h';
+  const tariff = isRefBonus
+    ? { id: 'ref_bonus_24h', title: '24 часа (бонус за рефералов)', hours: 24, isPaid: false, stars: 0, scope: 'global' }
+    : BOOST_TARIFFS.find(t => t.id === tariffId);
+  if (!tariff) return;
+
+  const vipOwner = isVipFreeBoostUser();
   const info = getBoostInfo(ad);
-  if (!tariff.isPaid && !info.canBoostFree) {
+  if (!vipOwner && !isRefBonus && !tariff.isPaid && !info.canBoostFree) {
     alert(`Бесплатное поднятие будет доступно через ${formatDurationLeft(info.cooldownLeftMs)}. Выберите платный тариф в Stars.`);
     return;
   }
@@ -869,10 +1183,11 @@ async function selectBoostTariff(tariffId) {
     return;
   }
 
+  const autoRenew = Boolean(document.getElementById('bAutoRenewCheck')?.checked);
   boostRequestInFlight = true;
   try {
     let chargeId = '';
-    if (tariff.isPaid) {
+    if (tariff.isPaid && !vipOwner) {
       if (!tg || typeof tg.openInvoice !== 'function') {
         alert('Оплата Telegram Stars работает внутри Telegram Mini App.');
         return;
@@ -910,8 +1225,11 @@ async function selectBoostTariff(tariffId) {
       headers: authHeaders(),
       body: JSON.stringify({
         hours: tariff.hours,
-        is_paid: tariff.isPaid,
+        is_paid: vipOwner ? false : tariff.isPaid,
         plan_id: tariff.id,
+        boost_scope: tariff.scope || 'global',
+        auto_renew: autoRenew,
+        use_referral_bonus: isRefBonus,
         stars_payment_charge_id: chargeId || null,
         boosted_at: new Date(nowMs).toISOString(),
         boosted_until: new Date(untilMs).toISOString()
@@ -927,13 +1245,15 @@ async function selectBoostTariff(tariffId) {
     else {
       ad.boosted_at = data.boosted_at || new Date(nowMs).toISOString();
       ad.boosted_until = data.boosted_until || new Date(untilMs).toISOString();
-      if (!tariff.isPaid) ad.last_free_boost_at = ad.boosted_at;
+      ad.boost_scope = tariff.scope || 'global';
+      ad.auto_renew_boost = autoRenew;
+      if (!tariff.isPaid && !vipOwner && !isRefBonus) ad.last_free_boost_at = ad.boosted_at;
     }
 
     localBoostMap[key] = {
       boosted_at: parseTimestampMs(ad.boosted_at) || nowMs,
       boosted_until: parseTimestampMs(ad.boosted_until) || untilMs,
-      last_free_boost_at: !tariff.isPaid
+      last_free_boost_at: (!tariff.isPaid && !vipOwner && !isRefBonus)
         ? (parseTimestampMs(ad.last_free_boost_at) || nowMs)
         : (localBoostMap[key]?.last_free_boost_at || parseTimestampMs(ad.last_free_boost_at) || 0)
     };
@@ -943,9 +1263,10 @@ async function selectBoostTariff(tariffId) {
       ad_id: ad.id || key,
       title: ad.title || 'Объявление',
       hours: tariff.hours,
-      stars: tariff.stars
+      stars: vipOwner ? 0 : tariff.stars
     });
 
+    if (isRefBonus) await loadReferralStats();
     closeBoostModal();
     showMy();
     await loadAds();
@@ -1003,6 +1324,19 @@ function syncModalFavBtn(ad) {
   btn.onclick = () => toggleSaveAd(ad);
 }
 
+function buildAdBadgesHtml(x, stock, soldOut) {
+  const urgentTag = isUrgentAd(x) ? '<span class="urgent-badge">🚨 СРОЧНО ВРАЧ / ПОМОЩЬ</span>' : '';
+  const lostTag = isLostFoundAd(x) ? `<span class="lost-badge">🔍 ${esc((x.lost_found_status || 'ПОТЕРЯЛСЯ / НАЙДЕН').toUpperCase())}</span>` : '';
+  const vipTag = isVipShowcaseAd(x) ? '<span class="vip-badge">👑 VIP ТОВАР ДНЯ</span>' : '';
+  const boostTag = (!isVipShowcaseAd(x) && isBoostedAd(x)) ? '<span class="boost-badge">🚀 В ТОПЕ</span>' : '';
+  const verifiedTag = x.is_verified ? '<span class="verified-badge">✓ ПРОВЕРЕН</span>' : '';
+  const shopTag = isShopAd(x) ? '<span class="shop-badge">🏪 МАГАЗИН</span>' : '';
+  const groomTag = isGroomingAd(x) ? '<span class="groom-badge">✂️ ГРУМИНГ</span>' : '';
+  const vetTag = isVetAd(x) ? '<span class="vet-badge">🩺 ВЕТЕРИНАР</span>' : '';
+  const soldTag = soldOut ? '<span class="soldout-badge">❌ ЗАКОНЧИЛСЯ</span>' : '';
+  return `${urgentTag}${lostTag}${vipTag}${boostTag}${verifiedTag}${shopTag}${groomTag}${vetTag}${soldTag}`;
+}
+
 function renderSaved() {
   const box = document.getElementById('savedlist');
   if (!box) return;
@@ -1019,17 +1353,20 @@ function renderSaved() {
     const desc = x.desc || x.description || '';
     const price = x.price || 'Цена договорная';
     const stock = getAdStock(x);
+    const soldOut = isShopAd(x) && stock !== null && stock <= 0;
     const stockPart = stock !== null ? (stock > 0 ? ` · В наличии: ${stock} шт.` : ' · Закончился') : '';
-    const boostTag = isBoostedAd(x) ? '<span class="boost-badge">🚀 В ТОПЕ</span>' : '';
-    const shopTag = isShopAd(x) ? '<span class="shop-badge">🏪 МАГАЗИН</span>' : '';
-    const groomTag = isGroomingAd(x) ? '<span class="groom-badge">✂️ ГРУМИНГ</span>' : '';
-    const vetTag = isVetAd(x) ? '<span class="vet-badge">🩺 ВЕТЕРИНАР</span>' : '';
-    const soldTag = (isShopAd(x) && stock !== null && stock <= 0) ? '<span class="soldout-badge">❌ ЗАКОНЧИЛСЯ</span>' : '';
-    return `<div class="card listing ${isBoostedAd(x) ? 'is-boosted' : ''}" onclick="openAdByIndex(${realIdx})">
+    const cardClasses = [
+      'card',
+      'listing',
+      isBoostedAd(x) ? 'is-boosted' : '',
+      isVipShowcaseAd(x) ? 'is-vip' : '',
+      isUrgentAd(x) ? 'urgent-blink' : ''
+    ].filter(Boolean).join(' ');
+    return `<div class="${cardClasses}" onclick="openAdByIndex(${realIdx})">
       ${renderThumbHtml(x)}
       <div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <div><span class="tag">${esc(cat)}</span>${boostTag}${shopTag}${groomTag}${vetTag}${soldTag}</div>
+          <div><span class="tag">${esc(cat)}</span>${buildAdBadgesHtml(x, stock, soldOut)}</div>
           <button type="button" class="fav-btn active" onclick="toggleSaveAd(allAds[${realIdx}], event)">❤️</button>
         </div>
         <h3>${esc(x.title)}</h3>
@@ -1074,6 +1411,25 @@ function parseSlotList(val, fallbackList) {
   if (!raw) return fallbackList;
   const parts = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
   return parts.length ? [...new Set(parts)] : fallbackList;
+}
+
+function generateScheduleDatesFromTemplate(startDateStr, daysCount, mode, hoursList) {
+  const start = startDateStr ? new Date(`${startDateStr}T12:00:00`) : new Date();
+  const count = Math.max(1, Math.min(30, Number(daysCount) || 5));
+  const result = {};
+  let added = 0;
+  let offset = 0;
+  while (added < count && offset < 90) {
+    const d = new Date(start.getTime() + offset * 86400000);
+    offset += 1;
+    const dow = d.getDay();
+    if (mode === 'weekdays' && (dow === 0 || dow === 6)) continue;
+    if (mode === 'every2' && (offset - 1) % 2 !== 0) continue;
+    const isoDate = d.toISOString().slice(0, 10);
+    result[isoDate] = [...hoursList];
+    added += 1;
+  }
+  return result;
 }
 
 /* --- ГРУМИНГ --- */
@@ -1161,6 +1517,15 @@ function removeScheduleDay(dt) {
 }
 
 document.getElementById('addGroomDayBtn')?.addEventListener('click', addScheduleDay);
+document.getElementById('applyGroomTplBtn')?.addEventListener('click', () => {
+  const start = document.getElementById('groomTplStart')?.value || new Date().toISOString().slice(0, 10);
+  const days = document.getElementById('groomTplDays')?.value || 5;
+  const mode = document.getElementById('groomTplMode')?.value || 'weekdays';
+  const hours = parseSlotList(document.getElementById('groomTplHours')?.value, ['10:00', '12:00', '14:00', '16:00', '18:00']);
+  scheduleByDateDraft = generateScheduleDatesFromTemplate(start, days, mode, hours);
+  renderScheduleDraft();
+  updatePreview();
+});
 
 /* --- ВЕТЕРИНАР --- */
 function getVetScheduleMap(ad) {
@@ -1247,6 +1612,37 @@ function removeVetScheduleDay(dt) {
 }
 
 document.getElementById('addVetDayBtn')?.addEventListener('click', addVetScheduleDay);
+document.getElementById('applyVetTplBtn')?.addEventListener('click', () => {
+  const start = document.getElementById('vetTplStart')?.value || new Date().toISOString().slice(0, 10);
+  const days = document.getElementById('vetTplDays')?.value || 5;
+  const mode = document.getElementById('vetTplMode')?.value || 'weekdays';
+  const hours = parseSlotList(document.getElementById('vetTplHours')?.value, ['10:00', '11:30', '13:00', '15:00', '17:00']);
+  vetScheduleByDateDraft = generateScheduleDatesFromTemplate(start, days, mode, hours);
+  renderVetScheduleDraft();
+  updatePreview();
+});
+
+document.getElementById('isUrgent')?.addEventListener('change', () => {
+  const checked = Boolean(document.getElementById('isUrgent')?.checked);
+  document.getElementById('urgentDetailsBox')?.classList.toggle('hidden', !checked);
+  if (checked) {
+    document.getElementById('kind').value = 'Срочно нужен врач / помощь';
+    document.getElementById('category').value = 'Услуги';
+  }
+  updatePreview();
+  syncProfileUI();
+});
+
+document.getElementById('isLostFound')?.addEventListener('change', () => {
+  const checked = Boolean(document.getElementById('isLostFound')?.checked);
+  document.getElementById('lostFoundDetailsBox')?.classList.toggle('hidden', !checked);
+  if (checked) {
+    document.getElementById('kind').value = 'Потерялся / найден питомец';
+    document.getElementById('category').value = 'Животные';
+  }
+  updatePreview();
+  syncProfileUI();
+});
 
 document.getElementById('isVet')?.addEventListener('change', () => {
   const checked = Boolean(document.getElementById('isVet')?.checked);
@@ -1428,6 +1824,7 @@ document.getElementById('vSubmitBookingBtn')?.addEventListener('click', async ()
     document.getElementById('vProblem').value = '';
     closeVetModal();
     await loadVetAppointments();
+    renderClientHistoryUnified();
     alert('Запись на приём отправлена ветеринару в Telegram!');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -1459,6 +1856,7 @@ async function loadVetAppointments() {
     vetAppointments = [];
   }
   renderVetAppointments();
+  renderClientHistoryUnified();
 }
 
 function renderVetAppointments() {
@@ -1529,9 +1927,64 @@ async function updateVetAppointmentStatus(idx, status) {
       time: appt.time || ''
     });
     renderVetAppointments();
+    renderClientHistoryUnified();
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
   }
+}
+
+/* --- ЕДИНАЯ ИСТОРИЯ ЗАКАЗОВ И ЗАПИСЕЙ ДЛЯ КЛИЕНТА --- */
+function renderClientHistoryUnified() {
+  const box = document.getElementById('clientHistoryUnifiedList');
+  if (!box) return;
+  const tgUser = tg?.initDataUnsafe?.user;
+  const myId = tgUser?.id ? String(tgUser.id) : '';
+  const myUser = (tgUser?.username || '').toLowerCase();
+
+  const myOrders = shopOrders.filter(o =>
+    (myId && String(o.buyer_id || '') === myId) ||
+    (myUser && String(o.buyer_username || '').toLowerCase() === myUser) ||
+    (!myId && !myUser)
+  );
+  const myGroom = groomingBookings.filter(b =>
+    (myId && String(b.client_id || '') === myId) ||
+    (myUser && String(b.client_username || '').toLowerCase() === myUser)
+  );
+  const myVet = vetAppointments.filter(a =>
+    (myId && String(a.client_id || '') === myId) ||
+    (myUser && String(a.client_username || '').toLowerCase() === myUser)
+  );
+
+  const cards = [];
+  myOrders.forEach(ord => {
+    const statusMap = { new: '🟡 Новый', confirmed: '🔵 Подтверждён', completed: '🟢 Выполнен', rejected: '🔴 Отменён', cancelled: '🔴 Отменён' };
+    const itemsText = (ord.items || []).map(it => `${it.title} × ${it.qty}`).join(', ');
+    cards.push(`<div class="card">
+      <div><span class="shop-badge">🛒 ЗАКАЗ В МАГАЗИНЕ</span> <b>#${esc(String(ord.id || '').slice(0, 8))}</b> · ${statusMap[ord.status] || esc(ord.status || '')}</div>
+      <div class="muted" style="margin-top:6px">Магазин: ${esc(ord.shop_name || 'Магазин')} · Сумма: ${esc(String(ord.total_sum ?? 0))}</div>
+      <div class="muted">Товары: ${esc(itemsText)}</div>
+    </div>`);
+  });
+
+  myGroom.forEach(b => {
+    const statusMap = { pending: '⏳ Ожидает подтверждения', confirmed: '✅ Подтверждена', completed: '🏁 Выполнено', rejected: '❌ Отменена', cancelled: '❌ Отменена' };
+    cards.push(`<div class="card">
+      <div><span class="groom-badge">✂️ ЗАПИСЬ К ГРУМЕРУ</span> <b>${esc(b.date || '')} в ${esc(b.time || '')}</b> · ${statusMap[b.status] || esc(b.status || '')}</div>
+      <div class="muted" style="margin-top:6px">Мастер: ${esc(b.groomer_name || 'Мастер')}</div>
+      <div class="muted">${esc(b.pet_and_tasks || '')}</div>
+    </div>`);
+  });
+
+  myVet.forEach(a => {
+    const statusMap = { pending: '⏳ Ожидает подтверждения', confirmed: '✅ Подтверждён', completed: '🏁 Приём прошёл', rejected: '❌ Отменён', cancelled: '❌ Отменён' };
+    cards.push(`<div class="card">
+      <div><span class="vet-badge">🩺 ПРИЁМ У ВЕТЕРИНАРА</span> <b>${esc(a.date || '')} в ${esc(a.time || '')}</b> · ${statusMap[a.status] || esc(a.status || '')}</div>
+      <div class="muted" style="margin-top:6px">Врач: ${esc(a.vet_name || 'Ветеринар')} · Питомец: ${esc(a.pet_species || '')}</div>
+      <div class="muted">Повод: ${esc(a.problem || '')}</div>
+    </div>`);
+  });
+
+  box.innerHTML = cards.length ? cards.join('') : '<div class="muted">У вас пока нет оформленных заказов или записей.</div>';
 }
 
 /* --- КОРЗИНА И ЗАКАЗЫ --- */
@@ -1934,6 +2387,7 @@ document.getElementById('gSubmitBookingBtn')?.addEventListener('click', async ()
     document.getElementById('gPetAndTasks').value = '';
     closeGroomingModal();
     await loadGroomingBookings();
+    renderClientHistoryUnified();
     alert('Заявка отправлена мастеру! Запись станет актуальной только после подтверждения мастером.');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2001,7 +2455,8 @@ function renderThumbHtml(ad) {
   if (photos.length) {
     return `<div class="photo"><img src="${esc(photos[0])}" alt=""></div>`;
   }
-  return `<div class="photo">${esc(ad.emoji || '🐾')}</div>`;
+  const fallbackEmoji = isUrgentAd(ad) ? '🚨' : (isLostFoundAd(ad) ? '🔍' : (ad.emoji || '🐾'));
+  return `<div class="photo">${esc(fallbackEmoji)}</div>`;
 }
 
 function openAdObj(ad, myIdx = -1) {
@@ -2023,7 +2478,16 @@ function openAdObj(ad, myIdx = -1) {
 
   document.getElementById('mTag').textContent = `${cat}${kind}`;
   const vetFlag = isVetAd(ad);
-  document.getElementById('mBoostBadge').classList.toggle('hidden', !isBoostedAd(ad));
+  const urgentFlag = isUrgentAd(ad);
+  const lostFlag = isLostFoundAd(ad);
+  document.getElementById('mUrgentBadge').classList.toggle('hidden', !urgentFlag);
+  document.getElementById('mLostBadge').classList.toggle('hidden', !lostFlag);
+  if (lostFlag) {
+    document.getElementById('mLostBadge').textContent = `🔍 ${(ad.lost_found_status || 'ПОТЕРЯЛСЯ / НАЙДЕН').toUpperCase()}`;
+  }
+  document.getElementById('mVipBadge').classList.toggle('hidden', !isVipShowcaseAd(ad));
+  document.getElementById('mBoostBadge').classList.toggle('hidden', !isBoostedAd(ad) || isVipShowcaseAd(ad));
+  document.getElementById('mVerifiedBadge').classList.toggle('hidden', !ad.is_verified);
   document.getElementById('mShopBadge').classList.toggle('hidden', !shopFlag);
   document.getElementById('mGroomBadge').classList.toggle('hidden', !isGroomingAd(ad));
   document.getElementById('mVetBadge').classList.toggle('hidden', !vetFlag);
@@ -2102,8 +2566,8 @@ function openAdObj(ad, myIdx = -1) {
     openVetModal(ad);
   };
 
-  document.getElementById('mSellerName').textContent = getSellerDisplayName(ad);
-  document.getElementById('mSellerRating').textContent = '★ Открыть профиль и отзывы';
+  document.getElementById('mSellerName').textContent = `${getSellerDisplayName(ad)}${ad.is_verified ? ' ✓' : ''}`;
+  document.getElementById('mSellerRating').textContent = '★ Открыть витрину магазина/клиники и отзывы';
   document.getElementById('mOpenSeller').onclick = () => {
     closeAdModal();
     openSellerProfile(ad);
@@ -2187,23 +2651,37 @@ async function openSellerProfile(ad) {
   activeSeller = { id: sellerId, name: sellerName, ad };
 
   document.getElementById('sName').textContent = sellerName;
+  document.getElementById('sVerifiedBadge').classList.toggle('hidden', !ad.is_verified);
   document.getElementById('sRating').textContent = '★ — · загрузка...';
   document.getElementById('sMeta').textContent = [ad.city ? `📍 ${ad.city}` : '', ad.phone ? `📞 ${ad.phone}` : ''].filter(Boolean).join(' · ');
 
   const sellerAds = allAds.filter(item => !isAdHidden(item) && getSellerKey(item) === sellerId);
+  const shopGoods = sellerAds.filter(item => isShopAd(item));
+  const serviceItems = sellerAds.filter(item => isGroomingAd(item) || isVetAd(item));
+
+  const renderShowcaseCard = (item) => {
+    const idx = allAds.indexOf(item);
+    return `<div class="card listing" onclick="closeSellerModal();openAdByIndex(${idx})">
+      ${renderThumbHtml(item)}
+      <div>
+        <b>${esc(item.title)}</b>
+        <div class="muted">${esc(item.city || 'Город не указан')}</div>
+        <div class="price">${esc(item.price || 'Цена договорная')}</div>
+      </div>
+    </div>`;
+  };
+
+  document.getElementById('sShopGoodsList').innerHTML = shopGoods.length
+    ? shopGoods.map(renderShowcaseCard).join('')
+    : '<div class="muted">Товаров магазина пока нет.</div>';
+
+  document.getElementById('sServicesList').innerHTML = serviceItems.length
+    ? serviceItems.map(renderShowcaseCard).join('')
+    : '<div class="muted">Услуг с онлайн-записью пока нет.</div>';
+
   document.getElementById('sAdsList').innerHTML = sellerAds.length
-    ? sellerAds.map(item => {
-        const idx = allAds.indexOf(item);
-        return `<div class="card listing" onclick="closeSellerModal();openAdByIndex(${idx})">
-          ${renderThumbHtml(item)}
-          <div>
-            <b>${esc(item.title)}</b>
-            <div class="muted">${esc(item.city || 'Город не указан')}</div>
-            <div class="price">${esc(item.price || 'Цена договорная')}</div>
-          </div>
-        </div>`;
-      }).join('')
-    : '<div class="muted">Других объявлений пока нет.</div>';
+    ? sellerAds.map(renderShowcaseCard).join('')
+    : '<div class="muted">Объявлений пока нет.</div>';
 
   document.getElementById('sWriteBtn').onclick = () => contactSellerDirect(ad);
   document.getElementById('sellerModal').classList.add('open');
@@ -2220,6 +2698,9 @@ async function openSellerProfile(ad) {
             : '0.0');
       const count = typeof data.reviews_count === 'number' ? data.reviews_count : reviews.length;
       if (data.seller_name) document.getElementById('sName').textContent = data.seller_name;
+      if (typeof data.is_verified === 'boolean') {
+        document.getElementById('sVerifiedBadge').classList.toggle('hidden', !data.is_verified);
+      }
       document.getElementById('sRating').textContent = `★ ${avg} · ${count} отзывов`;
       renderSellerReviews(reviews);
       return;
@@ -2346,7 +2827,8 @@ document.getElementById('saveEditBtn').onclick = async () => {
     Object.assign(editingAd, payload);
   }
 
-  if (isShopAd(editingAd) && stockVal <= 2) {
+  const threshold = Number(editingAd.low_stock_threshold ?? 2);
+  if (isShopAd(editingAd) && stockVal <= threshold) {
     await sendTelegramNotification('low_stock', {
       ad_id: editingAd.id || '',
       seller_id: getSellerKey(editingAd),
@@ -2360,6 +2842,35 @@ document.getElementById('saveEditBtn').onclick = async () => {
   await loadAds();
   alert('Объявление обновлено!');
 };
+
+async function quickRestockAd(idx, delta) {
+  const ad = userAds[idx];
+  if (!ad) return;
+  const currentStock = getAdStock(ad) ?? 0;
+  const nextStock = Math.max(0, currentStock + delta);
+  if (ad.id) {
+    try {
+      const res = await fetch(`${API_URL}/api/ads/${encodeURIComponent(ad.id)}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ stock: nextStock })
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(`Ошибка обновления остатка (${res.status}): ${result.detail || 'проверьте сервер'}`);
+        return;
+      }
+      Object.assign(ad, result.item || { stock: nextStock });
+    } catch (err) {
+      alert(`Ошибка сети: ${err.message}`);
+      return;
+    }
+  } else {
+    ad.stock = nextStock;
+  }
+  showMy();
+  await loadAds();
+}
 
 async function toggleAdStatus(idx) {
   const ad = userAds[idx];
@@ -2426,9 +2937,14 @@ async function deleteAd(idx) {
 
 function render(items = allAds) {
   const sorted = [...items].sort((a, b) => {
+    const bUrgent = isUrgentAd(b) ? 1 : 0;
+    const aUrgent = isUrgentAd(a) ? 1 : 0;
+    if (bUrgent !== aUrgent) return bUrgent - aUrgent;
+
     const bBoost = getBoostSortValue(b);
     const aBoost = getBoostSortValue(a);
     if (bBoost !== aBoost) return bBoost - aBoost;
+
     const bTs = parseTimestampMs(b?.created_at || b?.updated_at) || (Number(b?.id) || 0);
     const aTs = parseTimestampMs(a?.created_at || a?.updated_at) || (Number(a?.id) || 0);
     return bTs - aTs;
@@ -2442,18 +2958,20 @@ function render(items = allAds) {
     const stock = getAdStock(x);
     const soldOut = isShopAd(x) && stock !== null && stock <= 0;
     const stockPart = stock !== null ? (stock > 0 ? ` · В наличии: ${stock} шт.` : ' · Закончился') : '';
-    const boostTag = isBoostedAd(x) ? '<span class="boost-badge">🚀 В ТОПЕ</span>' : '';
-    const shopTag = isShopAd(x) ? '<span class="shop-badge">🏪 МАГАЗИН</span>' : '';
-    const groomTag = isGroomingAd(x) ? '<span class="groom-badge">✂️ ГРУМИНГ</span>' : '';
-    const vetTag = isVetAd(x) ? '<span class="vet-badge">🩺 ВЕТЕРИНАР</span>' : '';
-    const soldTag = soldOut ? '<span class="soldout-badge">❌ ЗАКОНЧИЛСЯ</span>' : '';
     const favActive = isSavedAd(x);
+    const cardClasses = [
+      'card',
+      'listing',
+      isBoostedAd(x) ? 'is-boosted' : '',
+      isVipShowcaseAd(x) ? 'is-vip' : '',
+      isUrgentAd(x) ? 'urgent-blink' : ''
+    ].filter(Boolean).join(' ');
 
-    return `<div class="card listing ${isBoostedAd(x) ? 'is-boosted' : ''}" onclick="openAdByIndex(${realIdx})">
+    return `<div class="${cardClasses}" onclick="openAdByIndex(${realIdx})">
       ${renderThumbHtml(x)}
       <div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <div><span class="tag">${esc(cat)}</span>${boostTag}${shopTag}${groomTag}${vetTag}${soldTag}</div>
+          <div><span class="tag">${esc(cat)}</span>${buildAdBadgesHtml(x, stock, soldOut)}</div>
           <button type="button" class="fav-btn ${favActive ? 'active' : ''}" onclick="toggleSaveAd(allAds[${realIdx}], event)">${favActive ? '❤️' : '🤍'}</button>
         </div>
         <h3>${esc(x.title)}</h3>
@@ -2468,21 +2986,45 @@ function applyFilters() {
   const q = (document.getElementById('search').value || '').toLowerCase();
   const citySel = (document.getElementById('cityFilter')?.value || currentCity || '').trim().toLowerCase();
   const dealSel = document.getElementById('dealFilter')?.value || currentDeal || 'all';
+  const minPriceRaw = document.getElementById('priceMinFilter')?.value;
+  const maxPriceRaw = document.getElementById('priceMaxFilter')?.value;
+  const minPrice = minPriceRaw !== '' && minPriceRaw != null ? Number(minPriceRaw) : null;
+  const maxPrice = maxPriceRaw !== '' && maxPriceRaw != null ? Number(maxPriceRaw) : null;
 
   const filtered = allAds.filter(x => {
     if (isAdHidden(x)) return false;
     const cat = x.cat || x.category || '';
-    const matchesCat = current === 'Все' || cat === current;
+    let matchesCat = true;
+    if (current === 'Срочно') matchesCat = isUrgentAd(x);
+    else if (current === 'Потеряшки') matchesCat = isLostFoundAd(x);
+    else if (current !== 'Все') matchesCat = cat === current;
+
     const adCity = String(x.city || '').trim().toLowerCase();
     const matchesCity = !citySel || adCity.includes(citySel);
 
     let matchesDeal = true;
-    if (dealSel === 'shop') matchesDeal = isShopAd(x);
+    if (dealSel === 'urgent') matchesDeal = isUrgentAd(x);
+    else if (dealSel === 'lost_found') matchesDeal = isLostFoundAd(x);
+    else if (dealSel === 'shop') matchesDeal = isShopAd(x);
     else if (dealSel === 'grooming') matchesDeal = isGroomingAd(x);
     else if (dealSel === 'vet') matchesDeal = isVetAd(x);
     else if (dealSel === 'free') matchesDeal = isFreeAd(x);
 
-    const text = `${x.title || ''} ${x.desc || x.description || ''} ${x.city || ''}`.toLowerCase();
+    if (filterOnlyUrgent && !isUrgentAd(x)) return false;
+    if (filterOnlyLostFound && !isLostFoundAd(x)) return false;
+    if (filterOnlyWithPhoto && !getAdPhotos(x).length) return false;
+    if (filterOnlyInStock) {
+      const st = getAdStock(x);
+      if (st === null || st <= 0) return false;
+    }
+
+    if (minPrice !== null || maxPrice !== null) {
+      const pNum = parsePriceNum(x.price);
+      if (minPrice !== null && pNum < minPrice) return false;
+      if (maxPrice !== null && pNum > maxPrice) return false;
+    }
+
+    const text = `${x.title || ''} ${x.desc || x.description || ''} ${x.city || ''} ${x.lost_found_area || ''} ${x.lost_found_marks || ''}`.toLowerCase();
     return matchesCat && matchesCity && matchesDeal && text.includes(q);
   });
   render(filtered);
@@ -2521,6 +3063,7 @@ async function loadGroomingBookings() {
     groomingBookings = [];
   }
   renderGroomingBookings();
+  renderClientHistoryUnified();
 }
 
 function renderGroomingBookings() {
@@ -2617,6 +3160,7 @@ async function confirmGrooming(idx) {
       time: b.time || ''
     });
     renderGroomingBookings();
+    renderClientHistoryUnified();
     alert('Запись отмечена как подтверждённая!');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2646,6 +3190,7 @@ async function completeGrooming(idx) {
       time: b.time || ''
     });
     renderGroomingBookings();
+    renderClientHistoryUnified();
     alert('Запись отмечена как выполненная!');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2685,6 +3230,7 @@ async function cancelGrooming(idx) {
       time: b.time || ''
     });
     renderGroomingBookings();
+    renderClientHistoryUnified();
     alert('Запись отменена, время снова свободно.');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2710,6 +3256,7 @@ async function loadShopOrders() {
     shopOrders = [];
   }
   renderShopOrders();
+  renderClientHistoryUnified();
 }
 
 function renderShopOrders() {
@@ -2811,6 +3358,7 @@ async function confirmShopOrder(idx) {
       total_sum: ord.total_sum ?? 0
     });
     renderShopOrders();
+    renderClientHistoryUnified();
     alert('Заказ подтверждён!');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2839,6 +3387,7 @@ async function completeShopOrder(idx) {
       total_sum: ord.total_sum ?? 0
     });
     renderShopOrders();
+    renderClientHistoryUnified();
     alert('Заказ отмечен как переданный / выполненный!');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
@@ -2868,6 +3417,7 @@ async function cancelShopOrder(idx) {
       total_sum: ord.total_sum ?? 0
     });
     renderShopOrders();
+    renderClientHistoryUnified();
     await loadAds();
     alert('Заказ отменён, остатки возвращены.');
   } catch (err) {
@@ -2921,7 +3471,11 @@ function page(p) {
   if (p === 'home') loadAds();
   if (p === 'my') loadMyAds();
   if (p === 'saved') renderSaved();
-  if (p === 'profile') syncProfileUI();
+  if (p === 'profile') {
+    syncProfileUI();
+    loadReferralStats();
+    loadUserVerification();
+  }
 }
 
 document.querySelectorAll('.nav').forEach(b => b.onclick = () => page(b.dataset.page));
@@ -2939,9 +3493,63 @@ document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
   applyFilters();
 });
 
+document.querySelectorAll('#cityQuickRow .city-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentCity = btn.dataset.city || '';
+    const citySel = document.getElementById('cityFilter');
+    if (citySel) citySel.value = currentCity;
+    document.querySelectorAll('#cityQuickRow .city-pill').forEach(x => x.classList.toggle('active', x === btn));
+    applyFilters();
+  });
+});
+
+document.getElementById('filterInStockBtn')?.addEventListener('click', (e) => {
+  filterOnlyInStock = !filterOnlyInStock;
+  e.currentTarget.classList.toggle('active', filterOnlyInStock);
+  applyFilters();
+});
+document.getElementById('filterWithPhotoBtn')?.addEventListener('click', (e) => {
+  filterOnlyWithPhoto = !filterOnlyWithPhoto;
+  e.currentTarget.classList.toggle('active', filterOnlyWithPhoto);
+  applyFilters();
+});
+document.getElementById('filterUrgentBtn')?.addEventListener('click', (e) => {
+  filterOnlyUrgent = !filterOnlyUrgent;
+  e.currentTarget.classList.toggle('active', filterOnlyUrgent);
+  applyFilters();
+});
+document.getElementById('filterLostFoundBtn')?.addEventListener('click', (e) => {
+  filterOnlyLostFound = !filterOnlyLostFound;
+  e.currentTarget.classList.toggle('active', filterOnlyLostFound);
+  applyFilters();
+});
+
+document.querySelectorAll('#myRoleTabs [data-mytab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentMyTab = btn.dataset.mytab || 'all';
+    document.querySelectorAll('#myRoleTabs [data-mytab]').forEach(x => x.classList.toggle('active', x === btn));
+    const clientBox = document.getElementById('myClientHistoryBox');
+    const sellerBox = document.getElementById('mySellerSectionBox');
+    if (currentMyTab === 'client') {
+      clientBox?.classList.remove('hidden');
+      sellerBox?.classList.add('hidden');
+    } else if (currentMyTab === 'seller') {
+      clientBox?.classList.add('hidden');
+      sellerBox?.classList.remove('hidden');
+    } else {
+      clientBox?.classList.remove('hidden');
+      sellerBox?.classList.remove('hidden');
+    }
+    renderClientHistoryUnified();
+  });
+});
+
 document.getElementById('search').oninput = applyFilters;
+document.getElementById('priceMinFilter')?.addEventListener('input', applyFilters);
+document.getElementById('priceMaxFilter')?.addEventListener('input', applyFilters);
 document.getElementById('cityFilter')?.addEventListener('change', (e) => {
   currentCity = e.target.value;
+  document.querySelectorAll('#cityQuickRow .city-pill').forEach(x => x.classList.toggle('active', (x.dataset.city || '') === currentCity));
   applyFilters();
 });
 document.getElementById('dealFilter')?.addEventListener('change', (e) => {
@@ -2949,7 +3557,7 @@ document.getElementById('dealFilter')?.addEventListener('change', (e) => {
   applyFilters();
 });
 
-['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes'].forEach(id => {
+['title', 'kind', 'category', 'price', 'currency', 'stock', 'city', 'description', 'phone', 'contact', 'groomDates', 'groomTimes', 'vetDates', 'vetTimes', 'urgentType', 'lostFoundStatus', 'lostFoundArea', 'lostFoundMarks'].forEach(id => {
   document.getElementById(id)?.addEventListener('input', () => {
     updatePreview();
     syncProfileUI();
@@ -2979,6 +3587,8 @@ document.getElementById('isGrooming')?.addEventListener('change', () => {
 
 function updatePreview() {
   const v = id => document.getElementById(id)?.value || '';
+  const urgentMark = document.getElementById('isUrgent')?.checked ? ` [🚨 ${v('urgentType') || 'СРОЧНО ВРАЧ / ПОМОЩЬ'}]` : '';
+  const lostMark = document.getElementById('isLostFound')?.checked ? ` [🔍 ${v('lostFoundStatus') || 'ПОТЕРЯЛСЯ / НАЙДЕН'}]` : '';
   const shopMark = document.getElementById('isShop')?.checked ? ' [🏪 МАГАЗИН]' : '';
   const groomChecked = Boolean(document.getElementById('isGrooming')?.checked);
   const groomMark = groomChecked ? ' [✂️ ГРУМИНГ]' : '';
@@ -3005,7 +3615,7 @@ function updatePreview() {
   }
 
   document.getElementById('preview').textContent =
-    `${v('kind')}${shopMark}${groomMark}${vetMark}: ${v('title') || 'Название объявления'}\n` +
+    `${v('kind')}${urgentMark}${lostMark}${shopMark}${groomMark}${vetMark}: ${v('title') || 'Название объявления'}\n` +
     `Категория: ${v('category')}\n` +
     `Город: ${v('city') || 'не указан'}\n` +
     `Цена: ${v('price') ? v('price') + ' ' + v('currency') : v('currency')}\n` +
@@ -3191,13 +3801,20 @@ document.getElementById('publish').onclick = async () => {
   const priceRaw = document.getElementById('price').value.trim();
   const currency = document.getElementById('currency').value;
   const stockVal = Math.max(0, Math.floor(Number(document.getElementById('stock')?.value) || 0));
+  const thresholdVal = Math.max(0, Math.floor(Number(document.getElementById('lowStockThreshold')?.value) || 2));
   const phoneVal = document.getElementById('phone').value.trim() || profileState.phone;
   const channelsStr = profileState.channels.join(', ');
+  const isUrgent = Boolean(document.getElementById('isUrgent')?.checked);
+  const urgentType = document.getElementById('urgentType')?.value || '';
+  const isLostFound = Boolean(document.getElementById('isLostFound')?.checked);
+  const lostFoundStatus = document.getElementById('lostFoundStatus')?.value || '';
+  const lostFoundArea = document.getElementById('lostFoundArea')?.value.trim() || '';
+  const lostFoundMarks = document.getElementById('lostFoundMarks')?.value.trim() || '';
   const isGrooming = Boolean(document.getElementById('isGrooming')?.checked);
   const isVet = Boolean(document.getElementById('isVet')?.checked);
   const rawShopChecked = Boolean(document.getElementById('isShop')?.checked);
   const sellerHintText = `${profileState.name || ''} ${title} ${document.getElementById('description')?.value || ''}`.toLowerCase();
-  const isShop = rawShopChecked || (!isGrooming && !isVet && (
+  const isShop = rawShopChecked || (!isGrooming && !isVet && !isUrgent && !isLostFound && (
     sellerHintText.includes('магазин') ||
     sellerHintText.includes('зоомагазин') ||
     (profileState.role === 'ПРЕДЛАГАЮ / ПРОДАЮ' && document.getElementById('category')?.value === 'Товары')
@@ -3246,10 +3863,16 @@ document.getElementById('publish').onclick = async () => {
 
   const baseDesc = document.getElementById('description').value.trim();
   const extraParts = [];
+  if (isUrgent && urgentType) extraParts.push(`🚨 ${urgentType}`);
+  if (isLostFound) {
+    if (lostFoundStatus) extraParts.push(`🔍 ${lostFoundStatus}`);
+    if (lostFoundArea) extraParts.push(`Район: ${lostFoundArea}`);
+    if (lostFoundMarks) extraParts.push(`Приметы: ${lostFoundMarks}`);
+  }
   if (profileState.role) extraParts.push(`Режим: ${profileState.role}`);
   if (profileState.name) extraParts.push(`Имя: ${profileState.name}`);
   if (channelsStr) extraParts.push(`Связь: ${channelsStr}`);
-  if (stockVal > 0) extraParts.push(`В наличии: ${stockVal} шт.`);
+  if (stockVal > 0 && isShop) extraParts.push(`В наличии: ${stockVal} шт.`);
   if (isGrooming) {
     extraParts.push(`Даты: ${groomingDates.join(', ')}`);
     extraParts.push(`Время: ${groomingTimes.join(', ')}`);
@@ -3267,11 +3890,18 @@ document.getElementById('publish').onclick = async () => {
     price: priceRaw || currency,
     currency,
     stock: stockVal,
+    low_stock_threshold: thresholdVal,
     city: document.getElementById('city').value.trim(),
     description: fullDesc,
     phone: phoneVal,
     contact: channelsStr || document.getElementById('contact').value,
     photos: selectedPhotos,
+    is_urgent: isUrgent,
+    urgent_type: urgentType,
+    is_lost_found: isLostFound,
+    lost_found_status: lostFoundStatus,
+    lost_found_area: lostFoundArea,
+    lost_found_marks: lostFoundMarks,
     is_shop: isShop,
     shop_id: tgUser?.id ? String(tgUser.id) : undefined,
     shop_name: isShop ? sellerName : undefined,
@@ -3312,6 +3942,7 @@ document.getElementById('publish').onclick = async () => {
       price: priceRaw ? `${priceRaw} ${currency}` : currency,
       city: createdItem.city,
       stock: stockVal,
+      is_urgent: isUrgent,
       is_shop: isShop,
       is_grooming: isGrooming,
       seller_name: sellerName
@@ -3335,6 +3966,7 @@ document.getElementById('publish').onclick = async () => {
 function showMy() {
   const el = document.getElementById('mylist');
   el.className = userAds.length ? '' : 'empty';
+  const vipOwner = isVipFreeBoostUser();
   el.innerHTML = userAds.length
     ? userAds.map((a, idx) => {
         const stock = getAdStock(a);
@@ -3347,16 +3979,23 @@ function showMy() {
         if (boostInfo.isActive) {
           boostStatusText = ` · В топе ещё ${formatDurationLeft(boostInfo.remainingBoostMs)}`;
         }
-        if (!boostInfo.canBoostFree) {
+        if (!vipOwner && !boostInfo.canBoostFree) {
           boostStatusText += ` · Беспл. через ${formatDurationLeft(boostInfo.cooldownLeftMs)}`;
         }
 
-        const boostBtnLabel = boostInfo.canBoostFree
-          ? '🚀 Поднять в топ (беспл. / ⭐)'
-          : '🚀 Поднять в топ (от 5 ⭐)';
+        const boostBtnLabel = vipOwner
+          ? '👑 Поднять в топ (бесплатно)'
+          : (boostInfo.canBoostFree ? '🚀 Поднять в топ (беспл. / ⭐)' : '🚀 Поднять в топ (от 5 ⭐)');
 
-        return `<div class="card my-card" onclick="openMyAdByIndex(${idx})">
+        const restockBtns = isShopAd(a)
+          ? `<button class="secondary small-btn" onclick="quickRestockAd(${idx}, 1)">+1 шт.</button>
+             <button class="secondary small-btn" onclick="quickRestockAd(${idx}, 5)">+5 шт.</button>`
+          : '';
+
+        return `<div class="card my-card ${isUrgentAd(a) ? 'urgent-blink' : ''}" onclick="openMyAdByIndex(${idx})">
           <b>${esc(a.title)}</b>
+          ${isUrgentAd(a) ? '<span class="urgent-badge">🚨 СРОЧНО</span>' : ''}
+          ${isLostFoundAd(a) ? '<span class="lost-badge">🔍 ПОТЕРЯЛСЯ/НАЙДЕН</span>' : ''}
           ${boostInfo.isActive ? '<span class="boost-badge">🚀 В ТОПЕ</span>' : ''}
           ${isShopAd(a) ? '<span class="shop-badge">🏪 МАГАЗИН</span>' : ''}
           ${isGroomingAd(a) ? '<span class="groom-badge">✂️ ГРУМИНГ</span>' : ''}
@@ -3364,14 +4003,157 @@ function showMy() {
           <p class="muted">${esc(a.city || 'Город не указан')} · ${esc(a.price || '')}${esc(stockLine)} · ${esc(statusLabel)}${esc(boostStatusText)}</p>
           <div class="my-actions" onclick="event.stopPropagation()">
             <button class="boost-btn small-btn" onclick="openBoostModal(${idx})">${esc(boostBtnLabel)}</button>
+            ${restockBtns}
             <button class="secondary small-btn" onclick="openEditModal(${idx})">✏️ Редактировать</button>
-            <button class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть / Снято с продажи'}</button>
+            <button class="secondary small-btn" onclick="toggleAdStatus(${idx})">${hiddenNow ? '✅ Актуально' : '⏸ Скрыть'}</button>
             <button class="danger-btn small-btn" onclick="deleteAd(${idx})">🗑 Удалить</button>
           </div>
         </div>`;
       }).join('')
     : 'Пока нет объявлений.<strong>Создайте первое!</strong>';
 }
+
+/* --- РЕФЕРАЛЫ, ЗНАЧОК ПРОВЕРЕННОГО И ТЕХПОДДЕРЖКА --- */
+async function loadReferralStats() {
+  const tgUser = tg?.initDataUnsafe?.user;
+  const uid = tgUser?.id ? String(tgUser.id) : '';
+  if (!uid) return;
+  try {
+    const res = await fetch(`${API_URL}/api/referrals/${encodeURIComponent(uid)}`);
+    if (!res.ok) return;
+    userReferralStats = await res.json();
+    document.getElementById('refLevelBadge').textContent = userReferralStats.level || 'Новичок';
+    document.getElementById('refInvitedCount').textContent = String(userReferralStats.invited_count || 0);
+    document.getElementById('refActiveCount').textContent = String(userReferralStats.active_count || 0);
+    document.getElementById('refBonusHours').textContent = `${userReferralStats.bonus_boost_hours || 0} ч.`;
+    document.getElementById('refLinkText').textContent = userReferralStats.bot_link || `https://t.me/MarketZOO_bot?start=ref_${uid}`;
+
+    const listEl = document.getElementById('refInvitedList');
+    const invited = userReferralStats.invited_users || [];
+    if (!invited.length) {
+      listEl.innerHTML = 'Пока нет приглашённых друзей.';
+    } else {
+      listEl.innerHTML = invited.map(inv => {
+        const badge = inv.is_active ? '<span style="color:var(--green)">✅ Активен (+24 ч.)</span>' : '<span style="color:var(--muted)">⏳ Перешёл по ссылке</span>';
+        return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(inv.full_name || inv.username || 'Участник')}</b> · ${badge}</div>`;
+      }).join('');
+    }
+  } catch (_) {}
+}
+
+document.getElementById('copyRefLinkBtn')?.addEventListener('click', () => {
+  const link = document.getElementById('refLinkText')?.textContent || 'https://t.me/MarketZOO_bot';
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(link).then(() => alert('Реферальная ссылка скопирована!')).catch(() => alert(link));
+  } else {
+    alert(link);
+  }
+});
+
+document.getElementById('shareRefLinkBtn')?.addEventListener('click', () => {
+  const link = document.getElementById('refLinkText')?.textContent || 'https://t.me/MarketZOO_bot';
+  const shareText = encodeURIComponent('🐾 Присоединяйся к ЗооМаркету — питомцы, зоотовары, груминг и ветеринары!');
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${shareText}`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, '_blank');
+});
+
+async function loadUserVerification() {
+  const tgUser = tg?.initDataUnsafe?.user;
+  const uid = tgUser?.id ? String(tgUser.id) : '';
+  if (!uid) return;
+  try {
+    const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(uid)}/verification`);
+    if (!res.ok) return;
+    userVerificationInfo = await res.json();
+    const isVer = Boolean(userVerificationInfo.is_verified);
+    document.getElementById('profileVerifiedBadge')?.classList.toggle('hidden', !isVer);
+    if (isVer && userVerificationInfo.verified_until) {
+      document.getElementById('verifiedStatusText').textContent = `✓ Статус «Проверенный продавец / мастер» активен до ${String(userVerificationInfo.verified_until).slice(0, 10)}`;
+    }
+  } catch (_) {}
+}
+
+document.getElementById('buyVerifiedBadgeBtn')?.addEventListener('click', async () => {
+  const vipOwner = isVipFreeBoostUser();
+  try {
+    let chargeId = '';
+    if (!vipOwner) {
+      if (!tg || typeof tg.openInvoice !== 'function') {
+        alert('Оплата Telegram Stars доступна внутри Telegram Mini App.');
+        return;
+      }
+      const invRes = await fetch(`${API_URL}/api/users/verify-invoice`, {
+        method: 'POST',
+        headers: authHeaders()
+      });
+      const invData = await invRes.json().catch(() => ({}));
+      if (!invRes.ok || !invData.invoice_link) {
+        alert(invData.detail || 'Не удалось создать счёт Telegram Stars.');
+        return;
+      }
+      const status = await new Promise((resolve) => tg.openInvoice(invData.invoice_link, resolve));
+      if (status !== 'paid') return;
+      chargeId = `verify_${Date.now()}`;
+    }
+
+    const res = await fetch(`${API_URL}/api/users/verify-confirm`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ stars_payment_charge_id: chargeId })
+    });
+    if (res.ok) {
+      await loadUserVerification();
+      await loadAds();
+      alert('✓ Значок «Проверен» успешно активирован на 30 дней!');
+    }
+  } catch (err) {
+    alert(`Ошибка: ${err.message}`);
+  }
+});
+
+document.getElementById('openSupportBtn')?.addEventListener('click', () => {
+  document.getElementById('supportModal')?.classList.add('open');
+});
+
+function closeSupportModal(e) {
+  if (!e || e.target.id === 'supportModal') {
+    document.getElementById('supportModal')?.classList.remove('open');
+  }
+}
+
+document.getElementById('sendSupportBtn')?.addEventListener('click', async () => {
+  const msg = document.getElementById('supportMessageInput')?.value.trim() || '';
+  const section = document.getElementById('supportSectionInput')?.value || 'Общий вопрос';
+  if (!msg) {
+    alert('Напишите сообщение для техподдержки');
+    return;
+  }
+  const tgUser = tg?.initDataUnsafe?.user;
+  try {
+    const res = await fetch(`${API_URL}/api/support/send`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        message: msg,
+        section,
+        user_id: tgUser?.id ? String(tgUser.id) : '',
+        username: tgUser?.username || '',
+        full_name: tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : (profileState?.name || '')
+      })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert(errData.detail || 'Ошибка отправки в поддержку');
+      return;
+    }
+    document.getElementById('supportMessageInput').value = '';
+    closeSupportModal();
+    alert('✅ Сообщение отправлено в техподдержку! Ответ придёт вам в чат бота.');
+  } catch (err) {
+    alert(`Ошибка сети: ${err.message}`);
+  }
+});
 
 function applyDeepLinkStartParam() {
   const startParam =
@@ -3380,6 +4162,24 @@ function applyDeepLinkStartParam() {
     '';
 
   if (!startParam) return;
+
+  if (startParam.startsWith('ref_')) {
+    const refId = startParam.replace(/^ref_/, '').trim();
+    const tgUser = tg?.initDataUnsafe?.user;
+    if (refId && tgUser?.id && String(tgUser.id) !== refId) {
+      fetch(`${API_URL}/api/referrals/register`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          referrer_id: refId,
+          user_id: String(tgUser.id),
+          username: tgUser.username || '',
+          full_name: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+        })
+      }).catch(() => {});
+    }
+    return;
+  }
 
   if (startParam === 'my' || startParam.startsWith('order_') || startParam.startsWith('grooming_')) {
     page('my');
@@ -3406,6 +4206,8 @@ if (u) {
   if (!profileState.name) {
     profileState.name = [u.first_name, u.last_name].filter(Boolean).join(' ') || '';
   }
+  loadReferralStats();
+  loadUserVerification();
 }
 loadAds().then(() => applyDeepLinkStartParam());
 </script>
