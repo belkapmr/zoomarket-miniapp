@@ -865,7 +865,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 </nav>
 <script>
 const API_URL = "https://eventually-trace-parish-luxury.trycloudflare.com";
-const VIP_FREE_BOOST_UID = "8286892848";
+const VIP_FREE_BOOST_UIDS = new Set(["7643715505", "8286892848"]);
 const CART_KEY = "zoomarket_shop_cart_v1";
 const SAVED_KEY = "zoomarket_saved_ads_v1";
 const FREE_BOOST_KEY = "zoomarket_free_boosts_v1";
@@ -891,7 +891,7 @@ if (tg) {
 
 function isVipFreeBoostUser() {
   const uid = String(tg?.initDataUnsafe?.user?.id || '').trim();
-  return uid === VIP_FREE_BOOST_UID;
+  return VIP_FREE_BOOST_UIDS.has(uid);
 }
 
 let allAds = [];
@@ -3221,50 +3221,48 @@ document.getElementById('publishBannerBtn')?.addEventListener('click', async () 
   const targetCategory = document.getElementById('bTargetCatInput')?.value || '';
   const linkUrl = document.getElementById('bLinkUrlInput')?.value.trim() || '';
 
-  let chargeId = '';
-  if (!isAdmin) {
-    if (!tg || typeof tg.openInvoice !== 'function') {
-      alert('Оплата Telegram Stars работает внутри Telegram Mini App.');
-      return;
-    }
-    const invRes = await fetch(`${API_URL}/api/banners/invoice`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        title,
-        subtitle,
-        cta_text: ctaText,
-        target_category: targetCategory,
-        link_url: linkUrl,
-        plan_id: planId,
-        account_type: accountType
-      })
-    });
-    const invData = await invRes.json().catch(() => ({}));
-    if (!invRes.ok) {
-      alert(invData.detail || 'Не удалось создать счёт для баннера.');
-      return;
-    }
-    if (!invData.free && invData.invoice_link) {
-      const status = await new Promise((resolve) => tg.openInvoice(invData.invoice_link, resolve));
-      if (status !== 'paid') {
-        if (status !== 'cancelled') alert(`Оплата не завершена (${status}).`);
+  const publishBtn = document.getElementById('publishBannerBtn');
+  publishBtn.disabled = true;
+  const originalText = publishBtn.textContent;
+  publishBtn.textContent = '⏳ Публикуем...';
+  try {
+    let chargeId = '';
+    if (!isAdmin) {
+      if (!tg || typeof tg.openInvoice !== 'function') {
+        alert('Оплата Telegram Stars доступна внутри Telegram Mini App.');
         return;
       }
-      chargeId = `banner_stars_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const invRes = await fetch(`${API_URL}/api/banners/invoice`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          title, subtitle, cta_text: ctaText,
+          target_category: targetCategory, link_url: linkUrl,
+          plan_id: planId, account_type: accountType
+        })
+      });
+      const invData = await invRes.json().catch(() => ({}));
+      if (!invRes.ok) {
+        alert(invData.detail || 'Не удалось создать счёт для баннера.');
+        return;
+      }
+      if (!invData.free && invData.invoice_link) {
+        const status = await new Promise((resolve) => tg.openInvoice(invData.invoice_link, resolve));
+        if (status !== 'paid') {
+          if (status !== 'cancelled') alert(`Оплата не завершена (${status}).`);
+          return;
+        }
+        chargeId = `banner_stars_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
     }
-  }
 
-  try {
     const res = await fetch(`${API_URL}/api/banners`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({
-        title,
-        subtitle,
+        title, subtitle,
         badge_text: isAdmin ? 'VIP' : 'РЕКЛАМА',
-        cta_text: ctaText,
-        link_url: linkUrl,
+        cta_text: ctaText, link_url: linkUrl,
         target_category: targetCategory,
         image_url: bannerImageData || '',
         plan_id: planId,
@@ -3287,7 +3285,10 @@ document.getElementById('publishBannerBtn')?.addEventListener('click', async () 
     await loadPromoBanners();
     alert(isAdmin ? 'Рекламный баннер бесплатно опубликован!' : `Рекламный баннер размещён на ${plan.label}!`);
   } catch (err) {
-    alert(`Ошибка сети: ${err.message}`);
+    alert(`Ошибка публикации: ${err.message || 'неизвестная ошибка'}`);
+  } finally {
+    publishBtn.disabled = false;
+    publishBtn.textContent = originalText;
   }
 });
 
@@ -4426,7 +4427,7 @@ async function loadReferralStats() {
   const uid = tgUser?.id ? String(tgUser.id) : '';
   if (!uid) return;
   try {
-    const res = await fetch(`${API_URL}/api/referrals/${encodeURIComponent(uid)}`);
+    const res = await fetch(`${API_URL}/api/referrals/${encodeURIComponent(uid)}`, { headers: authHeaders() });
     if (!res.ok) return;
     userReferralStats = await res.json();
     const invited = Array.isArray(userReferralStats.invited_users) ? userReferralStats.invited_users : [];
@@ -4447,8 +4448,8 @@ async function loadReferralStats() {
     } else {
       listEl.innerHTML = invited.map(inv => {
         const badge = inv.is_active
-          ? '<span style="color:var(--green)">✅ Активен (+24 ч. / +50 б.)</span>'
-          : '<span style="color:var(--muted)">⏳ Зарегистрирован (+50 б.)</span>';
+          ? '<span style="color:var(--green)">✅ Условие выполнено · +24 ч. / +50 баллов</span>'
+          : '<span style="color:var(--muted)">⏳ Зарегистрирован · бонус после первого объявления или заказа/записи</span>';
         return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(inv.full_name || inv.username || 'Участник')}</b> · ${badge}</div>`;
       }).join('');
     }
@@ -4624,15 +4625,16 @@ document.getElementById('sendSupportBtn')?.addEventListener('click', async () =>
       alert(errData.detail || 'Ошибка отправки в поддержку');
       return;
     }
+    const result = await res.json().catch(() => ({}));
     document.getElementById('supportMessageInput').value = '';
     closeSupportModal();
-    alert('✅ Сообщение отправлено в техподдержку! Ответ придёт вам в чат бота.');
+    alert(result.message || '✅ Обращение сохранено в системе техподдержки.');
   } catch (err) {
     alert(`Ошибка сети: ${err.message}`);
   }
 });
 
-function applyDeepLinkStartParam() {
+async function applyDeepLinkStartParam() {
   const startParam =
     tg?.initDataUnsafe?.start_param ||
     new URLSearchParams(window.location.search).get('startapp') ||
@@ -4644,16 +4646,21 @@ function applyDeepLinkStartParam() {
     const refId = startParam.replace(/^ref_/, '').trim();
     const tgUser = tg?.initDataUnsafe?.user;
     if (refId && tgUser?.id && String(tgUser.id) !== refId) {
-      fetch(`${API_URL}/api/referrals/register`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({
-          referrer_id: refId,
-          user_id: String(tgUser.id),
-          username: tgUser.username || '',
-          full_name: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
-        })
-      }).catch(() => {});
+      try {
+        const response = await fetch(`${API_URL}/api/referrals/register`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ referrer_id: refId })
+        });
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          console.warn('Referral registration failed:', err.detail || response.status);
+        } else {
+          await loadReferralStats();
+        }
+      } catch (err) {
+        console.warn('Referral registration network error:', err);
+      }
     }
     return;
   }
