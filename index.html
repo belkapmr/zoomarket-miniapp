@@ -268,138 +268,192 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <div class="sectiontitle">ПОСЛЕДНИЕ ОБЪЯВЛЕНИЯ</div><div id="listings"></div>
 </section>
 <section id="create" class="hidden">
-<h2>Разместить объявление</h2><p class="muted">Заполните информацию — объявление сразу появится в ленте.</p>
+<h2>Разместить объявление</h2>
+<p class="muted">Выберите раздел — нужные поля и выбор дат/времени появятся сразу под ним, без лишних повторов.</p>
 
-<label class="check-row" style="border-color:#8a1c24"><input type="checkbox" id="isUrgent"><span><b>🚨 Срочно нужен врач / помощь</b><span class="muted" style="display:block">Карточка выделится ярким красным мигающим сигналом в ленте</span></span></label>
-<div id="urgentDetailsBox" class="hidden">
-  <div class="field">
-    <label for="urgentType">Что случилось?</label>
-    <select id="urgentType">
-      <option value="Срочно нужен ветеринар">Срочно нужен ветеринар</option>
-      <option value="Травма / ДТП">Травма / ДТП</option>
-      <option value="Отравление / тяжёлое состояние">Отравление / тяжёлое состояние</option>
-      <option value="Нужна срочная передержка / помощь">Нужна срочная передержка / помощь</option>
-    </select>
+<div class="field">
+  <label for="publishMode">Раздел размещения</label>
+  <select id="publishMode">
+    <option value="standard">🐾 Обычное объявление (животное, товар, услуга, даром)</option>
+    <option value="shop">🏪 Магазин / Товары</option>
+    <option value="urgent">🚨 Срочно нужен врач / помощь</option>
+    <option value="lost_found">🔍 Потерялся / найден питомец</option>
+    <option value="grooming">✂️ Груминг (расписание / одна дата и время)</option>
+    <option value="vet">🩺 Приём ветеринара (расписание / одна дата и время)</option>
+    <option value="zoo">🦁 Зоопарк / контактный зоопарк</option>
+  </select>
+</div>
+
+<!-- СПЕЦИАЛЬНЫЕ БЛОКИ СРАЗУ ПОД ВЫБОРОМ РАЗДЕЛА -->
+<div id="modeUrgentBox" class="hidden">
+  <div class="card" style="background:var(--panel2);border-color:#8a1c24">
+    <b>🚨 Срочно нужен врач / помощь</b>
+    <div class="field" style="margin-top:8px">
+      <label for="urgentType">Что случилось?</label>
+      <select id="urgentType">
+        <option value="Срочно нужен ветеринар">Срочно нужен ветеринар</option>
+        <option value="Травма / ДТП">Травма / ДТП</option>
+        <option value="Отравление / тяжёлое состояние">Отравление / тяжёлое состояние</option>
+        <option value="Нужна срочная передержка / помощь">Нужна срочная передержка / помощь</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label for="urgentDate">Когда актуально (дата)</label><input id="urgentDate" type="date"></div>
+      <div class="field" style="margin-bottom:0"><label for="urgentTime">Время / с какого часа</label><input id="urgentTime" type="time"></div>
+    </div>
   </div>
 </div>
 
-<label class="check-row" style="border-color:#8a5612"><input type="checkbox" id="isLostFound"><span><b>🔍 Потерялся / найден питомец</b><span class="muted" style="display:block">Специальный бейдж, приметы, район и быстрый поиск в городе</span></span></label>
-<div id="lostFoundDetailsBox" class="hidden">
-  <div class="field">
-    <label for="lostFoundStatus">Статус питомца</label>
-    <select id="lostFoundStatus">
-      <option value="Потерялся питомец">Потерялся питомец</option>
-      <option value="Найден питомец">Найден питомец</option>
-    </select>
+<div id="modeLostFoundBox" class="hidden">
+  <div class="card" style="background:var(--panel2);border-color:#8a5612">
+    <b>🔍 Потерялся / найден питомец</b>
+    <div class="field" style="margin-top:8px">
+      <label for="lostFoundStatus">Статус питомца</label>
+      <select id="lostFoundStatus">
+        <option value="Потерялся питомец">Потерялся питомец</option>
+        <option value="Найден питомец">Найден питомец</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label for="lostFoundDate">Дата (когда потерялся / найден)</label><input id="lostFoundDate" type="date"></div>
+      <div class="field" style="margin-bottom:0"><label for="lostFoundTime">Примерное время</label><input id="lostFoundTime" type="time"></div>
+    </div>
+    <div class="field" style="margin-top:8px"><label for="lostFoundArea">Район / улица / ориентир</label><input id="lostFoundArea" placeholder="Например: Балка, район рынка, ул. Карла Либкнехта"></div>
+    <div class="field" style="margin-bottom:0"><label for="lostFoundMarks">Особые приметы (ошейник, окрас, кличка)</label><input id="lostFoundMarks" placeholder="Например: Рыжий кот, красный ошейник, откликается на Барсик"></div>
   </div>
-  <div class="field"><label for="lostFoundArea">Район / улица / ориентир</label><input id="lostFoundArea" placeholder="Например: Балка, район рынка, ул. Карла Либкнехта"></div>
-  <div class="field"><label for="lostFoundMarks">Особые приметы (ошейник, окрас, кличка)</label><input id="lostFoundMarks" placeholder="Например: Рыжий кот, красный ошейник, откликается на Барсик"></div>
 </div>
-
-<label class="check-row"><input type="checkbox" id="isShop"><span><b>🏪 Это магазин</b><span class="muted" style="display:block">Покупатели смогут добавить товар/услугу в корзину и оформить заказ</span></span></label>
-<label class="check-row"><input type="checkbox" id="isGrooming"><span><b>✂️ Это груминг (запись по слотам)</b><span class="muted" style="display:block">Клиенты выберут дату, свободное время и опишут питомца и процедуры</span></span></label>
 
 <div id="groomingMasterBox" class="hidden">
   <div class="card" style="background:var(--panel2)">
-    <b>⚡ Шаблон расписания (быстрое заполнение)</b>
-    <div class="row" style="margin-top:8px">
-      <div class="field" style="margin-bottom:0"><label>С даты</label><input id="groomTplStart" type="date"></div>
-      <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="groomTplDays" type="number" min="1" max="30" value="5"></div>
+    <b>✂️ График груминга: на неделю/несколько дней или одна свободная дата и время</b>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button type="button" class="chip active" id="groomModeMultiBtn" data-sched-mode="multi">📅 Несколько дней / На неделю</button>
+      <button type="button" class="chip" id="groomModeSingleBtn" data-sched-mode="single">🕒 Только одна дата и время</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <div class="field" style="margin-bottom:0"><label>Дни недели</label>
-        <select id="groomTplMode">
-          <option value="weekdays">Только будни (Пн–Пт)</option>
-          <option value="all">Все дни подряд</option>
-          <option value="every2">Через день</option>
-        </select>
+
+    <div id="groomSingleBox" class="hidden" style="margin-top:10px">
+      <div class="row">
+        <div class="field" style="margin-bottom:0"><label for="groomSingleDate">Свободная дата</label><input id="groomSingleDate" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label for="groomSingleTime">Свободное время</label><input id="groomSingleTime" type="time"></div>
       </div>
-      <div class="field" style="margin-bottom:0"><label>Часы приёма</label><input id="groomTplHours" value="10:00, 12:00, 14:00, 16:00, 18:00"></div>
     </div>
-    <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyGroomTplBtn">✨ Сформировать расписание</button>
-  </div>
 
-  <div class="field">
-    <label for="groomDayPicker">Гибкое расписание по дням — выберите дату и добавьте часы</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input id="groomDayPicker" type="date" style="flex:1;min-width:150px">
-      <button type="button" class="secondary small-btn" id="addGroomDayBtn">+ Добавить день</button>
+    <div id="groomMultiBox" style="margin-top:10px">
+      <div class="row">
+        <div class="field" style="margin-bottom:0"><label>С даты</label><input id="groomTplStart" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="groomTplDays" type="number" min="1" max="30" value="7"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field" style="margin-bottom:0"><label>Дни недели</label>
+          <select id="groomTplMode">
+            <option value="all">Все выбранные дни</option>
+            <option value="weekdays">Только будни (Пн–Пт)</option>
+            <option value="every2">Через день</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0"><label>Свободные часы в день</label><input id="groomTplHours" value="10:00, 12:00, 14:00, 16:00, 18:00"></div>
+      </div>
+      <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyGroomTplBtn">✨ Применить график</button>
+
+      <div class="field" style="margin-top:10px">
+        <label for="groomDayPicker">Добавить или изменить свободное время на конкретный день</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="groomDayPicker" type="date" style="flex:1;min-width:150px">
+          <button type="button" class="secondary small-btn" id="addGroomDayBtn">+ Добавить день</button>
+        </div>
+      </div>
+      <div id="groomScheduleDaysBox"></div>
+
+      <div class="field"><label for="groomDates">Даты (через запятую)</label><input id="groomDates" placeholder="Например: 2026-11-30, 2026-12-01, 2026-12-02"></div>
+      <div class="field" style="margin-bottom:0"><label for="groomTimes">Свободное время (через запятую)</label><input id="groomTimes" placeholder="Например: 10:00, 12:30, 15:00, 17:30"></div>
     </div>
-  </div>
-  <div id="groomScheduleDaysBox"></div>
-
-  <div class="field">
-    <label for="groomDates">Общие даты (если не заданы по дням, через запятую)</label>
-    <input id="groomDates" placeholder="Например: 2026-11-23, 2026-11-24">
-  </div>
-  <div class="field">
-    <label for="groomTimes">Общее время на эти даты (через запятую)</label>
-    <input id="groomTimes" placeholder="Например: 10:00, 12:30, 15:00, 17:30">
   </div>
 </div>
-
-<label class="check-row"><input type="checkbox" id="isVet"><span><b>🩺 Это приём ветеринара</b><span class="muted" style="display:block">Укажите свободные дни и время приёма — владельцы животных смогут записаться</span></span></label>
 
 <div id="vetDoctorBox" class="hidden">
   <div class="card" style="background:var(--panel2)">
-    <b>⚡ Шаблон приёма врача (быстрое заполнение)</b>
-    <div class="row" style="margin-top:8px">
-      <div class="field" style="margin-bottom:0"><label>С даты</label><input id="vetTplStart" type="date"></div>
-      <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="vetTplDays" type="number" min="1" max="30" value="5"></div>
+    <b>🩺 График приёма ветеринара: на неделю/несколько дней или одна свободная дата и время</b>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button type="button" class="chip active" id="vetModeMultiBtn" data-sched-mode="multi">📅 Несколько дней / На неделю</button>
+      <button type="button" class="chip" id="vetModeSingleBtn" data-sched-mode="single">🕒 Только одна дата и время</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <div class="field" style="margin-bottom:0"><label>График</label>
-        <select id="vetTplMode">
-          <option value="weekdays">Только будни (Пн–Пт)</option>
-          <option value="all">Все дни подряд</option>
-          <option value="every2">Через день</option>
-        </select>
+
+    <div id="vetSingleBox" class="hidden" style="margin-top:10px">
+      <div class="row">
+        <div class="field" style="margin-bottom:0"><label for="vetSingleDate">Свободная дата приёма</label><input id="vetSingleDate" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label for="vetSingleTime">Свободное время приёма</label><input id="vetSingleTime" type="time"></div>
       </div>
-      <div class="field" style="margin-bottom:0"><label>Часы приёма</label><input id="vetTplHours" value="10:00, 11:30, 13:00, 15:00, 17:00"></div>
     </div>
-    <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyVetTplBtn">✨ Сформировать график приёма</button>
-  </div>
 
-  <div class="field">
-    <label for="vetDayPicker">Свободные дни и часы приёма по дням</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input id="vetDayPicker" type="date" style="flex:1;min-width:150px">
-      <button type="button" class="secondary small-btn" id="addVetDayBtn">+ Добавить день</button>
+    <div id="vetMultiBox" style="margin-top:10px">
+      <div class="row">
+        <div class="field" style="margin-bottom:0"><label>С даты</label><input id="vetTplStart" type="date"></div>
+        <div class="field" style="margin-bottom:0"><label>На сколько дней</label><input id="vetTplDays" type="number" min="1" max="30" value="7"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field" style="margin-bottom:0"><label>График</label>
+          <select id="vetTplMode">
+            <option value="all">Все выбранные дни</option>
+            <option value="weekdays">Только будни (Пн–Пт)</option>
+            <option value="every2">Через день</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0"><label>Свободные часы приёма</label><input id="vetTplHours" value="10:00, 11:30, 13:00, 15:00, 17:00"></div>
+      </div>
+      <button type="button" class="success-btn small-btn" style="margin-top:10px;width:100%" id="applyVetTplBtn">✨ Применить график приёма</button>
+
+      <div class="field" style="margin-top:10px">
+        <label for="vetDayPicker">Добавить или изменить свободное время на конкретный день</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="vetDayPicker" type="date" style="flex:1;min-width:150px">
+          <button type="button" class="secondary small-btn" id="addVetDayBtn">+ Добавить день</button>
+        </div>
+      </div>
+      <div id="vetScheduleDaysBox"></div>
+
+      <div class="field"><label for="vetDates">Свободные дни приёма (через запятую)</label><input id="vetDates" placeholder="Например: 2026-11-30, 2026-12-01"></div>
+      <div class="field" style="margin-bottom:0"><label for="vetTimes">Свободное время приёма (через запятую)</label><input id="vetTimes" placeholder="Например: 09:30, 11:00, 14:00, 16:30"></div>
     </div>
-  </div>
-  <div id="vetScheduleDaysBox"></div>
-
-  <div class="field">
-    <label for="vetDates">Общие свободные дни приёма (через запятую)</label>
-    <input id="vetDates" placeholder="Например: 2026-11-26, 2026-11-27">
-  </div>
-  <div class="field">
-    <label for="vetTimes">Общее свободное время приёма (через запятую)</label>
-    <input id="vetTimes" placeholder="Например: 09:30, 11:00, 14:00, 16:30">
   </div>
 </div>
 
-<label class="check-row" style="border-color:#257a52"><input type="checkbox" id="isZoo"><span><b>🦁 Это зоопарк / контактный зоопарк</b><span class="muted" style="display:block">Укажите животных, часы работы, стоимость билета или экскурсий и контактные зоопарки</span></span></label>
 <div id="zooDetailsBox" class="hidden">
   <div class="card" style="background:var(--panel2)">
     <b>🦁 Информация о зоопарке</b>
     <div class="field" style="margin-top:8px"><label for="zooName">Название зоопарка / эко-парка</label><input id="zooName" placeholder="Например: Контактный зоопарк «Белка»"></div>
     <div class="field"><label for="zooAnimals">Какие животные и обитатели есть</label><input id="zooAnimals" placeholder="Например: еноты, сурикаты, мартышки, кролики, совёнок, попугаи"></div>
     <div class="row">
-      <div class="field" style="margin-bottom:0"><label for="zooHours">Часы работы</label><input id="zooHours" placeholder="Ежедневно 10:00–20:00"></div>
+      <div class="field" style="margin-bottom:0"><label for="zooHours">Часы работы / дата экскурсии</label><input id="zooHours" placeholder="Ежедневно 10:00–20:00"></div>
       <div class="field" style="margin-bottom:0"><label for="zooTicketPrice">Билет / экскурсия / кормление</label><input id="zooTicketPrice" placeholder="Например: вход 50 руб., корм 20 руб."></div>
     </div>
   </div>
 </div>
 
-<div class="field"><label>Что размещаем?</label><select id="kind"><option>Животное</option><option>Зоотовар</option><option>Услуга</option><option>Отдам даром</option><option>Ищу</option><option>Срочно нужен врач / помощь</option><option>Потерялся / найден питомец</option><option>Зоопарк</option></select></div>
+<div id="standardScheduleBox" class="card" style="background:var(--panel2)">
+  <b>🗓️ Актуальность по дате и времени (необязательно)</b>
+  <div class="row" style="margin-top:8px">
+    <div class="field" style="margin-bottom:0"><label for="commonDate">Дата</label><input id="commonDate" type="date"></div>
+    <div class="field" style="margin-bottom:0"><label for="commonTime">Время (если нужно одно конкретное)</label><input id="commonTime" type="time"></div>
+  </div>
+</div>
+
+<!-- СКРЫТЫЕ СОВМЕСТИМЫЕ ПОЛЯ -->
+<select id="kind" class="hidden"><option>Животное</option><option>Зоотовар</option><option>Услуга</option><option>Отдам даром</option><option>Ищу</option><option>Срочно нужен врач / помощь</option><option>Потерялся / найден питомец</option><option>Зоопарк</option></select>
+<input type="checkbox" id="isUrgent" class="hidden">
+<input type="checkbox" id="isLostFound" class="hidden">
+<input type="checkbox" id="isShop" class="hidden">
+<input type="checkbox" id="isGrooming" class="hidden">
+<input type="checkbox" id="isVet" class="hidden">
+<input type="checkbox" id="isZoo" class="hidden">
+
+<!-- ОСНОВНЫЕ ДАННЫЕ ОБЪЯВЛЕНИЯ -->
 <div class="field"><label>Название объявления</label><input id="title" placeholder="Например: Щенки корги / Груминг собак"></div>
 <div class="field"><label>Категория</label><select id="category"><option>Животные</option><option>Товары</option><option>Услуги</option><option>Зоопарки</option></select></div>
 <div class="row">
   <div class="field"><label>Цена</label><input id="price" placeholder="Например: 500"></div>
   <div class="field"><label>Валюта</label><select id="currency"><option>руб.</option><option>лей</option><option>€</option><option>$</option><option>Бесплатно</option></select></div>
 </div>
-<div class="row">
+<div class="row" id="stockFieldsRow">
   <div class="field"><label>Количество в наличии (шт.)</label><input id="stock" type="number" min="0" step="1" value="1" placeholder="Например: 5"></div>
   <div class="field"><label>Порог уведомления об остатке (шт.)</label><input id="lowStockThreshold" type="number" min="0" step="1" value="2" placeholder="2"></div>
 </div>
@@ -3988,32 +4042,36 @@ document.getElementById('publish').onclick = async () => {
   }
 
   const tgUser = tg?.initDataUnsafe?.user;
+  const mode = document.getElementById('publishMode')?.value || 'standard';
   const priceRaw = document.getElementById('price').value.trim();
   const currency = document.getElementById('currency').value;
   const stockVal = Math.max(0, Math.floor(Number(document.getElementById('stock')?.value) || 0));
   const thresholdVal = Math.max(0, Math.floor(Number(document.getElementById('lowStockThreshold')?.value) || 2));
   const phoneVal = document.getElementById('phone').value.trim() || profileState.phone;
   const channelsStr = profileState.channels.join(', ');
-  const isUrgent = Boolean(document.getElementById('isUrgent')?.checked);
+  const isUrgent = mode === 'urgent';
   const urgentType = document.getElementById('urgentType')?.value || '';
-  const isLostFound = Boolean(document.getElementById('isLostFound')?.checked);
+  const urgentDate = document.getElementById('urgentDate')?.value || '';
+  const urgentTime = document.getElementById('urgentTime')?.value || '';
+
+  const isLostFound = mode === 'lost_found';
   const lostFoundStatus = document.getElementById('lostFoundStatus')?.value || '';
+  const lostFoundDate = document.getElementById('lostFoundDate')?.value || '';
+  const lostFoundTime = document.getElementById('lostFoundTime')?.value || '';
   const lostFoundArea = document.getElementById('lostFoundArea')?.value.trim() || '';
   const lostFoundMarks = document.getElementById('lostFoundMarks')?.value.trim() || '';
-  const isGrooming = Boolean(document.getElementById('isGrooming')?.checked);
-  const isVet = Boolean(document.getElementById('isVet')?.checked);
-  const isZoo = Boolean(document.getElementById('isZoo')?.checked) || document.getElementById('category')?.value === 'Зоопарки';
+
+  const isGrooming = mode === 'grooming';
+  const isVet = mode === 'vet';
+  const isZoo = mode === 'zoo' || document.getElementById('category')?.value === 'Зоопарки';
   const zooNameVal = document.getElementById('zooName')?.value.trim() || '';
   const zooAnimalsVal = document.getElementById('zooAnimals')?.value.trim() || '';
   const zooHoursVal = document.getElementById('zooHours')?.value.trim() || '';
   const zooTicketVal = document.getElementById('zooTicketPrice')?.value.trim() || '';
-  const rawShopChecked = Boolean(document.getElementById('isShop')?.checked);
-  const sellerHintText = `${profileState.name || ''} ${title} ${document.getElementById('description')?.value || ''}`.toLowerCase();
-  const isShop = rawShopChecked || (!isGrooming && !isVet && !isUrgent && !isLostFound && (
-    sellerHintText.includes('магазин') ||
-    sellerHintText.includes('зоомагазин') ||
-    (profileState.role === 'ПРЕДЛАГАЮ / ПРОДАЮ' && document.getElementById('category')?.value === 'Товары')
-  ));
+  const isShop = mode === 'shop';
+
+  const commonDate = document.getElementById('commonDate')?.value || '';
+  const commonTime = document.getElementById('commonTime')?.value || '';
 
   let groomingDates = [];
   let groomingTimes = [];
@@ -4023,54 +4081,47 @@ document.getElementById('publish').onclick = async () => {
   let vetSchedulePayload = {};
 
   if (isGrooming) {
-    const customDays = Object.keys(scheduleByDateDraft).filter(d => Array.isArray(scheduleByDateDraft[d]) && scheduleByDateDraft[d].length);
-    if (customDays.length) {
-      customDays.sort();
-      groomingDates = customDays;
-      const allT = [];
-      for (const d of customDays) {
-        schedulePayload[d] = [...new Set(scheduleByDateDraft[d])];
-        allT.push(...schedulePayload[d]);
-      }
-      groomingTimes = [...new Set(allT)];
-    } else {
-      groomingDates = parseSlotList(document.getElementById('groomDates')?.value, getGroomDates({}));
-      groomingTimes = parseSlotList(document.getElementById('groomTimes')?.value, getGroomTimes({}));
-    }
+    const gRes = resolveGroomingSchedule();
+    groomingDates = gRes.dates;
+    groomingTimes = gRes.times;
+    schedulePayload = gRes.scheduleByDate;
   }
 
   if (isVet) {
-    const customVetDays = Object.keys(vetScheduleByDateDraft).filter(d => Array.isArray(vetScheduleByDateDraft[d]) && vetScheduleByDateDraft[d].length);
-    if (customVetDays.length) {
-      customVetDays.sort();
-      vetDates = customVetDays;
-      const allVT = [];
-      for (const d of customVetDays) {
-        vetSchedulePayload[d] = [...new Set(vetScheduleByDateDraft[d])];
-        allVT.push(...vetSchedulePayload[d]);
-      }
-      vetTimes = [...new Set(allVT)];
-    } else {
-      vetDates = parseSlotList(document.getElementById('vetDates')?.value, getVetDates({}));
-      vetTimes = parseSlotList(document.getElementById('vetTimes')?.value, getVetTimes({}));
-    }
+    const vRes = resolveVetSchedule();
+    vetDates = vRes.dates;
+    vetTimes = vRes.times;
+    vetSchedulePayload = vRes.scheduleByDate;
   }
 
   const baseDesc = document.getElementById('description').value.trim();
   const extraParts = [];
-  if (isUrgent && urgentType) extraParts.push(`🚨 ${urgentType}`);
+  if (isUrgent) {
+    if (urgentType) extraParts.push(`🚨 ${urgentType}`);
+    const uWhen = [urgentDate, urgentTime].filter(Boolean).join(' в ');
+    if (uWhen) extraParts.push(`Когда: ${uWhen}`);
+  }
   if (isLostFound) {
     if (lostFoundStatus) extraParts.push(`🔍 ${lostFoundStatus}`);
+    const lfWhen = [lostFoundDate, lostFoundTime].filter(Boolean).join(' в ');
+    if (lfWhen) extraParts.push(`Когда: ${lfWhen}`);
     if (lostFoundArea) extraParts.push(`Район: ${lostFoundArea}`);
     if (lostFoundMarks) extraParts.push(`Приметы: ${lostFoundMarks}`);
+  }
+  if (!isGrooming && !isVet && !isUrgent && !isLostFound) {
+    const cWhen = [commonDate, commonTime].filter(Boolean).join(' в ');
+    if (cWhen) extraParts.push(`Дата/время: ${cWhen}`);
   }
   if (profileState.role) extraParts.push(`Режим: ${profileState.role}`);
   if (profileState.name) extraParts.push(`Имя: ${profileState.name}`);
   if (channelsStr) extraParts.push(`Связь: ${channelsStr}`);
-  if (stockVal > 0 && isShop) extraParts.push(`В наличии: ${stockVal} шт.`);
-  if (isGrooming) {
-    extraParts.push(`Даты: ${groomingDates.join(', ')}`);
-    extraParts.push(`Время: ${groomingTimes.join(', ')}`);
+  if (isGrooming && (groomingDates.length || groomingTimes.length)) {
+    if (groomingDates.length) extraParts.push(`Даты: ${groomingDates.join(', ')}`);
+    if (groomingTimes.length) extraParts.push(`Время: ${groomingTimes.join(', ')}`);
+  }
+  if (isVet && (vetDates.length || vetTimes.length)) {
+    if (vetDates.length) extraParts.push(`Дни приёма: ${vetDates.join(', ')}`);
+    if (vetTimes.length) extraParts.push(`Время приёма: ${vetTimes.join(', ')}`);
   }
   if (isZoo) {
     if (zooNameVal) extraParts.push(`Зоопарк: ${zooNameVal}`);
@@ -4084,11 +4135,15 @@ document.getElementById('publish').onclick = async () => {
     || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim() : '')
     || 'Мастер / Продавец';
 
+  const finalPriceStr = priceRaw
+    ? (currency && currency !== 'Бесплатно' ? `${priceRaw} ${currency}`.trim() : priceRaw)
+    : currency;
+
   const payload = {
     kind: document.getElementById('kind').value,
     title,
     category: document.getElementById('category').value,
-    price: priceRaw || currency,
+    price: finalPriceStr,
     currency,
     stock: stockVal,
     low_stock_threshold: thresholdVal,
@@ -4099,8 +4154,12 @@ document.getElementById('publish').onclick = async () => {
     photos: selectedPhotos,
     is_urgent: isUrgent,
     urgent_type: urgentType,
+    urgent_date: urgentDate,
+    urgent_time: urgentTime,
     is_lost_found: isLostFound,
     lost_found_status: lostFoundStatus,
+    lost_found_date: lostFoundDate,
+    lost_found_time: lostFoundTime,
     lost_found_area: lostFoundArea,
     lost_found_marks: lostFoundMarks,
     is_shop: isShop,
@@ -4123,50 +4182,79 @@ document.getElementById('publish').onclick = async () => {
     owner_username: tgUser?.username || '',
     seller_id: tgUser?.id ? String(tgUser.id) : undefined,
     seller_name: sellerName,
-    seller_username: tgUser?.username || ''
+    seller_username: tgUser?.username || '',
+    created_at: new Date().toISOString()
   };
 
-  try {
-    const res = await fetch(`${API_URL}/api/ads`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      alert(`Ошибка отправки (${res.status}): ${result.detail || result.message || 'проверьте данные'}`);
-      return;
+  const fs = await waitForFirestoreReady(1000).catch(() => null);
+  const colName = window.ZOOMARKET_FIREBASE_COLLECTION || fs?.colName || 'ads';
+
+  let savedOk = false;
+  let createdItem = { ...payload, status: 'approved' };
+
+  if (fs) {
+    try {
+      const docRef = await fs.addDoc(fs.collection(fs.db, colName), payload);
+      createdItem.id = docRef.id;
+      savedOk = true;
+    } catch (fsErr) {
+      console.warn('Firestore addDoc error, trying API:', fsErr);
     }
-    const createdItem = { ...payload, ...(result.item || {}), id: result.id || result.item?.id, status: result.status || 'approved' };
-    userAds.unshift(createdItem);
-
-    await sendTelegramNotification('ad_published', {
-      ad_id: createdItem.id || '',
-      title: createdItem.title,
-      category: createdItem.category,
-      kind: createdItem.kind,
-      price: priceRaw ? `${priceRaw} ${currency}` : currency,
-      city: createdItem.city,
-      stock: stockVal,
-      is_urgent: isUrgent,
-      is_shop: isShop,
-      is_grooming: isGrooming,
-      seller_name: sellerName
-    });
-
-    selectedPhotos = [];
-    scheduleByDateDraft = {};
-    vetScheduleByDateDraft = {};
-    renderScheduleDraft();
-    renderVetScheduleDraft();
-    document.getElementById('photos').value = '';
-    renderThumbs();
-    alert('Объявление опубликовано!');
-    await loadAds();
-    page('home');
-  } catch (err) {
-    alert(`Ошибка сети: ${err.message}`);
   }
+
+  if (!savedOk) {
+    try {
+      const res = await fetch(`${API_URL}/api/ads`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json().catch(() => ({}));
+      if (res.ok) {
+        createdItem = { ...payload, ...(result.item || {}), id: result.id || result.item?.id, status: result.status || 'approved' };
+        savedOk = true;
+      } else if (!fs) {
+        alert(`Ошибка отправки (${res.status}): ${result.detail || result.message || 'проверьте данные'}`);
+        return;
+      }
+    } catch (apiErr) {
+      if (!fs) {
+        alert(`Ошибка сети: ${apiErr.message}`);
+        return;
+      }
+    }
+  }
+
+  if (!savedOk) {
+    alert('Не удалось сохранить объявление. Проверьте подключение к интернету.');
+    return;
+  }
+
+  userAds.unshift(createdItem);
+  await sendTelegramNotification('ad_published', {
+    ad_id: createdItem.id || '',
+    title: createdItem.title,
+    category: createdItem.category,
+    kind: createdItem.kind,
+    price: finalPriceStr,
+    city: createdItem.city,
+    stock: stockVal,
+    is_urgent: isUrgent,
+    is_shop: isShop,
+    is_grooming: isGrooming,
+    seller_name: sellerName
+  });
+
+  selectedPhotos = [];
+  scheduleByDateDraft = {};
+  vetScheduleByDateDraft = {};
+  renderScheduleDraft();
+  renderVetScheduleDraft();
+  document.getElementById('photos').value = '';
+  renderThumbs();
+  alert('Объявление опубликовано!');
+  await loadAds();
+  page('home');
 };
 
 function showMy() {
@@ -4332,6 +4420,144 @@ if (u) {
     loadReferralStats();
 }
 
+
+let groomScheduleMode = 'multi'; // 'multi' | 'single'
+let vetScheduleMode = 'multi';   // 'multi' | 'single'
+
+function setGroomScheduleMode(mode) {
+  groomScheduleMode = mode === 'single' ? 'single' : 'multi';
+  document.getElementById('groomModeMultiBtn')?.classList.toggle('active', groomScheduleMode === 'multi');
+  document.getElementById('groomModeSingleBtn')?.classList.toggle('active', groomScheduleMode === 'single');
+  document.getElementById('groomMultiBox')?.classList.toggle('hidden', groomScheduleMode !== 'multi');
+  document.getElementById('groomSingleBox')?.classList.toggle('hidden', groomScheduleMode !== 'single');
+  updatePreview();
+}
+
+function setVetScheduleMode(mode) {
+  vetScheduleMode = mode === 'single' ? 'single' : 'multi';
+  document.getElementById('vetModeMultiBtn')?.classList.toggle('active', vetScheduleMode === 'multi');
+  document.getElementById('vetModeSingleBtn')?.classList.toggle('active', vetScheduleMode === 'single');
+  document.getElementById('vetMultiBox')?.classList.toggle('hidden', vetScheduleMode !== 'multi');
+  document.getElementById('vetSingleBox')?.classList.toggle('hidden', vetScheduleMode !== 'single');
+  updatePreview();
+}
+
+function resolveGroomingSchedule() {
+  if (groomScheduleMode === 'single') {
+    const dt = (document.getElementById('groomSingleDate')?.value || '').trim();
+    const tm = (document.getElementById('groomSingleTime')?.value || '').trim();
+    const dates = dt ? [dt] : [];
+    const times = tm ? [tm] : [];
+    const sched = (dt && tm) ? { [dt]: [tm] } : {};
+    return { dates, times, scheduleByDate: sched, isSingle: true };
+  }
+  const customDays = Object.keys(scheduleByDateDraft).filter(d => Array.isArray(scheduleByDateDraft[d]) && scheduleByDateDraft[d].length);
+  if (customDays.length) {
+    customDays.sort();
+    const sched = {};
+    const allTimes = [];
+    for (const d of customDays) {
+      sched[d] = [...new Set(scheduleByDateDraft[d])];
+      allTimes.push(...sched[d]);
+    }
+    return { dates: customDays, times: [...new Set(allTimes)], scheduleByDate: sched, isSingle: false };
+  }
+  const dates = parseSlotList(document.getElementById('groomDates')?.value, getGroomDates({}));
+  const times = parseSlotList(document.getElementById('groomTimes')?.value, getGroomTimes({}));
+  return { dates, times, scheduleByDate: {}, isSingle: false };
+}
+
+function resolveVetSchedule() {
+  if (vetScheduleMode === 'single') {
+    const dt = (document.getElementById('vetSingleDate')?.value || '').trim();
+    const tm = (document.getElementById('vetSingleTime')?.value || '').trim();
+    const dates = dt ? [dt] : [];
+    const times = tm ? [tm] : [];
+    const sched = (dt && tm) ? { [dt]: [tm] } : {};
+    return { dates, times, scheduleByDate: sched, isSingle: true };
+  }
+  const customDays = Object.keys(vetScheduleByDateDraft).filter(d => Array.isArray(vetScheduleByDateDraft[d]) && vetScheduleByDateDraft[d].length);
+  if (customDays.length) {
+    customDays.sort();
+    const sched = {};
+    const allTimes = [];
+    for (const d of customDays) {
+      sched[d] = [...new Set(vetScheduleByDateDraft[d])];
+      allTimes.push(...sched[d]);
+    }
+    return { dates: customDays, times: [...new Set(allTimes)], scheduleByDate: sched, isSingle: false };
+  }
+  const dates = parseSlotList(document.getElementById('vetDates')?.value, getVetDates({}));
+  const times = parseSlotList(document.getElementById('vetTimes')?.value, getVetTimes({}));
+  return { dates, times, scheduleByDate: {}, isSingle: false };
+}
+
+function applyPublishModeUI() {
+  const mode = document.getElementById('publishMode')?.value || 'standard';
+  const isUrgent = mode === 'urgent';
+  const isLostFound = mode === 'lost_found';
+  const isShop = mode === 'shop';
+  const isGrooming = mode === 'grooming';
+  const isVet = mode === 'vet';
+  const isZoo = mode === 'zoo';
+
+  const cbUrgent = document.getElementById('isUrgent');
+  const cbLost = document.getElementById('isLostFound');
+  const cbShop = document.getElementById('isShop');
+  const cbGroom = document.getElementById('isGrooming');
+  const cbVet = document.getElementById('isVet');
+  const cbZoo = document.getElementById('isZoo');
+  const kindEl = document.getElementById('kind');
+  const catEl = document.getElementById('category');
+
+  if (cbUrgent) cbUrgent.checked = isUrgent;
+  if (cbLost) cbLost.checked = isLostFound;
+  if (cbShop) cbShop.checked = isShop;
+  if (cbGroom) cbGroom.checked = isGrooming;
+  if (cbVet) cbVet.checked = isVet;
+  if (cbZoo) cbZoo.checked = isZoo;
+
+  document.getElementById('modeUrgentBox')?.classList.toggle('hidden', !isUrgent);
+  document.getElementById('modeLostFoundBox')?.classList.toggle('hidden', !isLostFound);
+  document.getElementById('groomingMasterBox')?.classList.toggle('hidden', !isGrooming);
+  document.getElementById('vetDoctorBox')?.classList.toggle('hidden', !isVet);
+  document.getElementById('zooDetailsBox')?.classList.toggle('hidden', !isZoo);
+  document.getElementById('standardScheduleBox')?.classList.toggle('hidden', isGrooming || isVet);
+  document.getElementById('stockFieldsRow')?.classList.toggle('hidden', isGrooming || isVet);
+
+  if (kindEl) {
+    if (isUrgent) kindEl.value = 'Срочно нужен врач / помощь';
+    else if (isLostFound) kindEl.value = 'Потерялся / найден питомец';
+    else if (isShop) kindEl.value = 'Зоотовар';
+    else if (isGrooming || isVet) kindEl.value = 'Услуга';
+    else if (isZoo) kindEl.value = 'Зоопарк';
+    else kindEl.value = 'Животное';
+  }
+
+  if (catEl) {
+    if (isShop) catEl.value = 'Товары';
+    else if (isGrooming || isVet || isUrgent) catEl.value = 'Услуги';
+    else if (isZoo) catEl.value = 'Зоопарки';
+    else if (isLostFound) catEl.value = 'Животные';
+  }
+
+  if (isGrooming) renderScheduleDraft();
+  if (isVet) renderVetScheduleDraft();
+  updatePreview();
+  syncProfileUI();
+}
+
+document.getElementById('publishMode')?.addEventListener('change', applyPublishModeUI);
+document.getElementById('groomModeMultiBtn')?.addEventListener('click', () => setGroomScheduleMode('multi'));
+document.getElementById('groomModeSingleBtn')?.addEventListener('click', () => setGroomScheduleMode('single'));
+document.getElementById('vetModeMultiBtn')?.addEventListener('click', () => setVetScheduleMode('multi'));
+document.getElementById('vetModeSingleBtn')?.addEventListener('click', () => setVetScheduleMode('single'));
+['groomSingleDate', 'groomSingleTime', 'vetSingleDate', 'vetSingleTime', 'urgentDate', 'urgentTime', 'lostFoundDate', 'lostFoundTime', 'commonDate', 'commonTime'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updatePreview);
+  document.getElementById(id)?.addEventListener('change', updatePreview);
+});
+
+applyPublishModeUI();
 loadAds().then(() => applyDeepLinkStartParam());
 setInterval(() => {
   const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
