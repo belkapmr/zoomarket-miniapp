@@ -183,6 +183,22 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .bottom .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;line-height:1.15}
 .nav-icon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:3px}
 .nav-badge{position:absolute;top:-5px;right:-10px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--yellow);color:#111;font-style:normal;font-size:10px;font-weight:900;line-height:16px;text-align:center;box-shadow:0 0 0 2px #0b1728}
+
+.mode-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode-select-card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:14px 13px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;color:var(--white);transition:transform .12s ease,border-color .15s ease,background .15s ease;min-height:92px}
+.mode-select-card:active{transform:scale(.98)}
+.mode-select-card.is-selected{border-color:var(--yellow);background:linear-gradient(155deg,#1d334f,#132238);box-shadow:0 0 0 1px rgba(255,201,0,.35)}
+.mode-select-card.is-wide{grid-column:1 / -1}
+.mode-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mode-card-emoji{font-size:24px;line-height:1}
+.mode-card-radio{width:18px;height:18px;border-radius:50%;border:2px solid #486588;display:grid;place-items:center;flex-shrink:0;margin-top:2px;font-size:11px;font-weight:900;color:#111}
+.mode-select-card.is-selected .mode-card-radio{background:var(--yellow);border-color:var(--yellow)}
+.mode-card-title{font-size:14px;font-weight:800;line-height:1.25;color:var(--white)}
+.mode-card-sub{font-size:11.5px;line-height:1.35;color:var(--muted)}
+.section-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.selected-mode-pill{background:rgba(255,201,0,.14);color:var(--yellow);border:1px solid rgba(255,201,0,.45);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+.schedule-mode-banner{background:var(--panel2);border:1px dashed rgba(255,201,0,.5);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
 </style></head>
 <body>
 <header>
@@ -269,17 +285,106 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <h2>Разместить объявление</h2>
 <p class="muted">Выберите раздел — нужные поля и выбор дат/времени появятся сразу под ним, без лишних повторов.</p>
 
-<div class="field">
-  <label for="publishMode">Раздел размещения</label>
-  <select id="publishMode">
-    <option value="standard">🐾 Обычное объявление (животное, товар, услуга, даром)</option>
-    <option value="shop">🏪 Магазин / Товары</option>
-    <option value="urgent">🚨 Срочно нужен врач / помощь</option>
-    <option value="lost_found">🔍 Потерялся / найден питомец</option>
-    <option value="grooming">✂️ Груминг (расписание / одна дата и время)</option>
-    <option value="vet">🩺 Приём ветеринара (расписание / одна дата и время)</option>
-    <option value="zoo">🦁 Зоопарк / контактный зоопарк</option>
-  </select>
+<div class="section-header-row">
+  <span class="sectiontitle" style="margin:0">РАЗДЕЛ РАЗМЕЩЕНИЯ</span>
+  <span class="selected-mode-pill" id="selectedModeBadge">Выбрано: Обычное объявление</span>
+</div>
+
+<select id="publishMode" class="hidden" aria-hidden="true">
+  <option value="standard">Обычное объявление</option>
+  <option value="shop">Магазин / Товары</option>
+  <option value="urgent">Срочно нужен врач / помощь</option>
+  <option value="lost_found">Потерялся / найден питомец</option>
+  <option value="grooming">Груминг</option>
+  <option value="vet">Приём ветеринара</option>
+  <option value="zoo">Зоопарк / контактный зоопарк</option>
+</select>
+
+<div class="mode-cards-grid" id="publishModeCards">
+  <button type="button" class="mode-select-card is-selected" data-mode="standard">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🐾</span>
+      <span class="mode-card-radio">✓</span>
+    </div>
+    <div>
+      <div class="mode-card-title">Обычное объявление</div>
+      <div class="mode-card-sub">животное, товар, услуга, даром</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card" data-mode="shop">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🏪</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Магазин / Товары</div>
+      <div class="mode-card-sub">корма, клетки, наличие</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card" data-mode="urgent">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🚨</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Срочно нужен врач / помощь</div>
+      <div class="mode-card-sub">экстренная помощь питомцу</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card" data-mode="lost_found">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🔍</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Потерялся / найден питомец</div>
+      <div class="mode-card-sub">розыск и находки</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card" data-mode="grooming">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">✂️</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Груминг</div>
+      <div class="mode-card-sub">расписание / одна дата и время</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card" data-mode="vet">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🩺</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Приём ветеринара</div>
+      <div class="mode-card-sub">расписание / одна дата и время</div>
+    </div>
+  </button>
+
+  <button type="button" class="mode-select-card is-wide" data-mode="zoo">
+    <div class="mode-card-top">
+      <span class="mode-card-emoji">🦁</span>
+      <span class="mode-card-radio"></span>
+    </div>
+    <div>
+      <div class="mode-card-title">Зоопарк / контактный зоопарк</div>
+      <div class="mode-card-sub">посещение, экскурсии</div>
+    </div>
+  </button>
+</div>
+
+<div class="schedule-mode-banner" id="scheduleModeBanner">
+  <div>
+    <div style="font-size:12px;font-weight:900;letter-spacing:.5px;color:var(--yellow)">🕒 РАСПИСАНИЕ / ОДНА ДАТА И ВРЕМЯ</div>
+    <div class="muted" style="font-size:12px" id="scheduleModeBannerSub">Выберите «Груминг» или «Приём ветеринара» для настройки слотов, либо задайте дату ниже</div>
+  </div>
+  <span class="selected-mode-pill" id="scheduleModeBannerBadge">Режим: Обычный</span>
 </div>
 
 <div id="modeUrgentBox" class="hidden">
@@ -4464,8 +4569,59 @@ function resolveVetSchedule() {
   return { dates, times, scheduleByDate: {}, isSingle: false };
 }
 
+const MODE_LABELS = {
+  standard: 'Обычное объявление',
+  shop: 'Магазин / Товары',
+  urgent: 'Срочно нужен врач / помощь',
+  lost_found: 'Потерялся / найден питомец',
+  grooming: 'Груминг',
+  vet: 'Приём ветеринара',
+  zoo: 'Зоопарк / контактный зоопарк'
+};
+
+function selectPublishMode(mode) {
+  const sel = document.getElementById('publishMode');
+  if (sel) {
+    sel.value = mode;
+  }
+  document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
+    const radio = card.querySelector('.mode-card-radio');
+    if (radio) radio.textContent = active ? '✓' : '';
+  });
+  const badge = document.getElementById('selectedModeBadge');
+  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  const bannerBadge = document.getElementById('scheduleModeBannerBadge');
+  const bannerSub = document.getElementById('scheduleModeBannerSub');
+  if (bannerBadge) bannerBadge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  if (bannerSub) {
+    if (mode === 'grooming' || mode === 'vet') {
+      bannerSub.textContent = 'Настройте график на несколько дней или укажите одну дату и время ниже';
+    } else {
+      bannerSub.textContent = 'Укажите дату/время в блоке актуальности или выберите «Груминг» / «Приём ветеринара»';
+    }
+  }
+  applyPublishModeUI();
+}
+
+document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const mode = card.dataset.mode || 'standard';
+    selectPublishMode(mode);
+  });
+});
+
 function applyPublishModeUI() {
   const mode = document.getElementById('publishMode')?.value || 'standard';
+  document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
+    const radio = card.querySelector('.mode-card-radio');
+    if (radio) radio.textContent = active ? '✓' : '';
+  });
+  const badge = document.getElementById('selectedModeBadge');
+  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
   const isUrgent = mode === 'urgent';
   const isLostFound = mode === 'lost_found';
   const isShop = mode === 'shop';
