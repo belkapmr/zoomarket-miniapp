@@ -13,22 +13,7 @@ header{padding:18px 18px 10px;position:sticky;top:0;background:rgba(8,17,31,.96)
 main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.chip{border:1px solid var(--line);background:var(--panel);color:#bdc9d8;padding:10px 15px;border-radius:24px;white-space:nowrap;font-weight:600;cursor:pointer}.chip.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
 .searchbox,.card,.field,.preview{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:13px}.searchbox input{background:none;border:0;color:white;font-size:16px;width:100%;outline:0}.sectiontitle{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:22px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.category{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;text-align:center;cursor:pointer}.category .emoji{font-size:30px}.category b{display:block;margin-top:7px}.listing{display:flex;gap:12px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;position:relative}.listing.is-boosted{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,201,0,.22)}.listing.is-vip{border-color:#ff9f1c;box-shadow:0 0 14px rgba(255,159,28,.28);background:linear-gradient(145deg,#182942,#132238)}
-.promo-banner-wrap{margin-bottom:12px}
-.promo-banner-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#ff9f1c 0%,#ffc900 58%,#ffb703 100%);color:#111;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(255,180,0,.22);cursor:pointer;position:relative;overflow:hidden}
-.promo-banner-card.is-free-vip{background:linear-gradient(115deg,#1d2e4a 0%,#122036 100%);color:#f4f7fb;border:1px solid var(--yellow);box-shadow:0 8px 22px rgba(255,201,0,.18)}
-.promo-banner-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.promo-banner-img{width:54px;height:54px;border-radius:14px;object-fit:cover;flex-shrink:0;background:rgba(0,0,0,.15);display:grid;place-items:center;font-size:26px}
-.promo-banner-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:900;text-transform:uppercase;background:rgba(17,17,17,.16);color:#111;margin-bottom:4px}
-.promo-banner-card.is-free-vip .promo-banner-tag{background:var(--yellow);color:#111}
-.promo-banner-title{font-size:15px;font-weight:900;line-height:1.25}
-.promo-banner-sub{font-size:12px;opacity:.88;margin-top:2px;line-height:1.3}
-.promo-banner-cta{background:#111;color:var(--yellow);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:900;white-space:nowrap;flex-shrink:0}
-.promo-banner-card.is-free-vip .promo-banner-cta{background:var(--yellow);color:#111}
-.promo-banner-dots{display:flex;gap:6px;justify-content:center;margin-top:7px}
-.promo-dot{width:7px;height:7px;border-radius:50%;background:#355070;border:0;padding:0;cursor:pointer}
-.promo-dot.active{width:18px;border-radius:6px;background:var(--yellow)}
-.promo-manage-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.vip-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scroll-snap-type:x mandatory}
+.promo-banner-card.is-free-vip .promo-banner-card.is-free-vip .vip-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scroll-snap-type:x mandatory}
 .vip-card-tile{min-width:176px;max-width:188px;flex-shrink:0;scroll-snap-align:start;background:linear-gradient(150deg,#1a2c47,#111d30);border:1.5px solid #ff9f1c;border-radius:18px;padding:11px;cursor:pointer;box-shadow:0 6px 18px rgba(255,159,28,.16);display:flex;flex-direction:column;justify-content:space-between}
 .vip-card-tile.hot-pink{border-color:#ff3b8d;box-shadow:0 6px 18px rgba(255,59,141,.2)}
 .vip-card-top{position:relative;width:100%;height:112px;border-radius:13px;overflow:hidden;background:#213852;display:grid;place-items:center;font-size:38px;margin-bottom:8px}
@@ -38,7 +23,7 @@ main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.ch
 .vip-card-title{font-size:14px;font-weight:800;line-height:1.25;margin-bottom:4px}
 .vip-card-price{font-size:14px;font-weight:900;color:var(--yellow)}
 .vip-card-city{font-size:12px;color:var(--muted);margin-top:2px}
-.zoo-badge{display:inline-block;background:#133d29;color:#6ef2a8;border:1px solid #257a52;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.listing:active,.my-card:active{transform:scale(.99);border-color:var(--yellow)}.my-card{cursor:pointer;transition:transform .12s ease,border-color .12s ease}.photo{width:100px;height:100px;flex-shrink:0;border-radius:15px;background:#213852;display:grid;place-items:center;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.listing>div:last-child{min-width:0;flex:1}.listing h3{font-size:16px;margin:2px 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.price{color:var(--yellow);font-weight:800;margin-top:8px}.tag{display:inline-block;background:#103b2d;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.shop-badge{display:inline-block;background:#2b2308;color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.groom-badge{display:inline-block;background:#1d1938;color:#c2b2ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.boost-badge{display:inline-block;background:var(--yellow);color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.vip-badge{display:inline-block;background:#ff9f1c;color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.verified-badge{display:inline-block;background:#113654;color:#62c4ff;border:1px solid #2b6ea3;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.lost-badge{display:inline-block;background:#4a2b09;color:#ffbe55;border:1px solid #a86819;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.soldout-badge{display:inline-block;background:#3a171c;color:#ff9ea2;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.hidden-badge{display:inline-block;background:#2c2a14;color:#ffd84d;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
+.zoo-badge{display:inline-block;background:#133d29;color:#6ef2a8;border:1px solid #257a52;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.listing:active,.my-card:active{transform:scale(.99);border-color:var(--yellow)}.my-card{cursor:pointer;transition:transform .12s ease,border-color .12s ease}.photo{width:100px;height:100px;flex-shrink:0;border-radius:15px;background:#213852;display:grid;place-items:center;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.listing>div:last-child{min-width:0;flex:1}.listing h3{font-size:16px;margin:2px 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.price{color:var(--yellow);font-weight:800;margin-top:8px}.tag{display:inline-block;background:#103b2d;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.shop-badge{display:inline-block;background:#2b2308;color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.groom-badge{display:inline-block;background:#1d1938;color:#c2b2ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.boost-badge{display:inline-block;background:var(--yellow);color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.vip-badge{display:inline-block;background:#ff9f1c;color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.lost-badge{display:inline-block;background:#4a2b09;color:#ffbe55;border:1px solid #a86819;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.soldout-badge{display:inline-block;background:#3a171c;color:#ff9ea2;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.hidden-badge{display:inline-block;background:#2c2a14;color:#ffd84d;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
 
 /* Быстрое яркое красное мигание для «Срочно нужен врач / помощь» */
 @keyframes urgentFastRedBlink {
@@ -143,20 +128,34 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .stat-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .stat-box b{display:block;font-size:18px;color:var(--yellow)}
 .stat-box span{font-size:11px;color:var(--muted)}
+.more-menu-wrap{position:relative}
+.more-menu-btn{background:var(--panel2);color:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:18px;font-weight:900;line-height:1;cursor:pointer;white-space:nowrap}
+.more-menu-dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:265px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:25;display:none;flex-direction:column;gap:4px}
+.more-menu-dropdown.open{display:flex}
+.more-menu-header{padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--muted)}
+.more-menu-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:transparent;color:var(--white);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.more-menu-item:hover{background:var(--panel2)}
+.more-menu-divider{height:1px;background:var(--line);margin:4px 6px}
 </style></head>
 <body>
 <header>
   <div class="brand"><div class="logo">🐾</div><div><h1>ЗооМаркет</h1><p>Животные · товары · услуги</p></div></div>
-  <button type="button" class="cart-top-btn" id="openCartBtn">🛒 Корзина (<span id="cartCount">0</span>)</button>
+  <div class="more-menu-wrap" id="moreMenuWrap">
+    <button type="button" class="more-menu-btn" id="moreMenuBtn" aria-label="Меню и техподдержка" aria-expanded="false">⋮</button>
+    <div class="more-menu-dropdown" id="moreMenuDropdown" role="menu">
+      <div class="more-menu-header">🆘 ТЕХПОДДЕРЖКА (АУДИ)</div>
+      <button type="button" class="more-menu-item" data-support-topic="Общий вопрос">💬 Общий вопрос</button>
+      <button type="button" class="more-menu-item" data-support-topic="Публикация объявления">📣 Публикация объявления</button>
+      <button type="button" class="more-menu-item" data-support-topic="Оплата Telegram Stars / Топ">⭐ Оплата Stars / Топ</button>
+      <button type="button" class="more-menu-item" data-support-topic="Заказы и запись к врачу/грумеру">🩺 Заказы и запись</button>
+      <button type="button" class="more-menu-item" data-support-topic="Срочная помощь / Потерялся питомец">🚨 Срочная помощь / Потеряшки</button>
+      <div class="more-menu-divider"></div>
+      <button type="button" class="more-menu-item" id="menuOpenCartBtn">🛒 Корзина (<span id="menuCartCount">0</span>)</button>
+    </div>
+  </div>
 </header>
 <main>
 <section id="home">
-<div id="promoBannerSection" class="promo-banner-wrap"></div>
-<div id="promoAdminBar" class="promo-manage-row hidden">
-  <button type="button" class="boost-btn small-btn" id="openBannerModalBtn">📢 Разместить / управлять рекламой</button>
-  <button type="button" class="secondary small-btn hidden" id="deleteCurrentBannerBtn">🗑 Удалить баннер</button>
-</div>
-
 <div class="searchbox"><input id="search" placeholder="🔎 Найти животное, товар или услугу"></div>
 
 <div class="row" style="margin-bottom:10px">
@@ -395,11 +394,9 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div>
         <b id="username">Пользователь Telegram</b>
-        <span id="profileVerifiedBadge" class="verified-badge hidden">✓ ПРОВЕРЕН</span>
       </div>
-      <button type="button" class="boost-btn small-btn" id="buyVerifiedBadgeBtn">✓ Значок «Проверен» (35 ⭐)</button>
     </div>
-    <p class="muted" id="verifiedStatusText" style="margin:6px 0 0">🐾 ЗооМаркет — мгновенная публикация объявлений.</p>
+    <p class="muted" style="margin:6px 0 0">🐾 ЗооМаркет — мгновенная публикация объявлений.</p>
   </div>
 
   <!-- ПОЛНЫЙ РАЗДЕЛ РЕФЕРАЛОВ -->
@@ -422,13 +419,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     </div>
     <div class="zm-block-title" style="margin-top:14px">ПРИГЛАШЁННЫЕ УЧАСТНИКИ</div>
     <div id="refInvitedList" class="muted" style="margin-top:6px">Пока нет приглашённых друзей.</div>
-  </div>
-
-  <!-- ПРЯМАЯ ТЕХПОДДЕРЖКА -->
-  <div class="card" style="border-color:#2b6ea3">
-    <b>🆘 Техподдержка ЗооМаркета</b>
-    <p class="muted" style="margin:6px 0 10px">Возник вопрос, нужна помощь с публикацией, оплатой или работой бота? Напишите напрямую в техподдержку — мы ответим вам в Telegram.</p>
-    <button type="button" class="primary" id="openSupportBtn">💬 Связаться с техподдержкой</button>
   </div>
 
   <div class="zm-profile-wrap">
@@ -497,30 +487,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 </section>
 </main>
 
-<!-- МОДАЛЬНОЕ ОКНО ТЕХПОДДЕРЖКИ -->
-<div id="supportModal" class="modal-bg" onclick="closeSupportModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h2 class="modal-title">🆘 Связаться с техподдержкой</h2>
-    <p class="muted">Опишите ваш вопрос или проблему — сообщение сразу поступит администратору техподдержки в Telegram, и ответ придёт вам в чат бота.</p>
-    <div class="field">
-      <label for="supportSectionInput">Раздел / тема</label>
-      <select id="supportSectionInput">
-        <option value="Общий вопрос">Общий вопрос</option>
-        <option value="Публикация объявления">Публикация объявления</option>
-        <option value="Оплата Telegram Stars / Топ">Оплата Telegram Stars / Топ</option>
-        <option value="Заказы / Запись к врачу или грумеру">Заказы / Запись к врачу или грумеру</option>
-        <option value="Срочная помощь / Потерялся питомец">Срочная помощь / Потерялся питомец</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="supportMessageInput">Ваше сообщение</label>
-      <textarea id="supportMessageInput" placeholder="Напишите подробно, чем мы можем помочь..."></textarea>
-    </div>
-    <div class="modal-btns">
-      <button type="button" class="secondary" onclick="closeSupportModal()">Отмена</button>
-      <button type="button" class="primary" id="sendSupportBtn">📨 Отправить в поддержку</button>
-    </div>
-  </div>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ К ВЕТЕРИНАРУ -->
@@ -660,7 +626,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <span class="lost-badge hidden" id="mLostBadge">🔍 ПОТЕРЯЛСЯ / НАЙДЕН</span>
     <span class="vip-badge hidden" id="mVipBadge">👑 VIP ТОВАР ДНЯ</span>
     <span class="boost-badge hidden" id="mBoostBadge">🚀 В ТОПЕ</span>
-    <span class="verified-badge hidden" id="mVerifiedBadge">✓ ПРОВЕРЕН</span>
     <span class="shop-badge hidden" id="mShopBadge">🏪 МАГАЗИН</span>
     <span class="groom-badge hidden" id="mGroomBadge">✂️ ГРУМИНГ</span>
     <span class="vet-badge hidden" id="mVetBadge">🩺 ВЕТЕРИНАР</span>
@@ -719,7 +684,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   <div class="modal-box" onclick="event.stopPropagation()">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <h2 class="modal-title" id="sName" style="margin:0">Продавец</h2>
-      <span class="verified-badge hidden" id="sVerifiedBadge">✓ ПРОВЕРЕН</span>
     </div>
     <div class="modal-price" id="sRating">★ — · загрузка...</div>
     <div class="modal-line muted" id="sMeta"></div>
@@ -796,36 +760,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
-
-<!-- МОДАЛЬНОЕ ОКНО РАЗМЕЩЕНИЯ РЕКЛАМНОГО БАННЕРА -->
-<div id="bannerModal" class="modal-bg" onclick="closeBannerModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h2 class="modal-title">📢 Разместить рекламный баннер</h2>
-    <p class="muted" id="bannerAccessInfo">Для вашего аккаунта публикация рекламы всегда бесплатна. Для остальных доступно только ветеринарам, салонам груминга, магазинам и зоопаркам: 1 день — 20 ⭐, 7 дней — 50 ⭐, 14 дней — 70 ⭐, 30 дней — 100 ⭐.</p>
-    <div class="field">
-      <label for="bTitleInput">Заголовок баннера</label>
-      <input id="bTitleInput" placeholder="Например: Скидка -15% на все корма! / Контактный зоопарк">
-    </div>
-    <div class="field">
-      <label for="bSubtitleInput">Подзаголовок / описание акции</label>
-      <input id="bSubtitleInput" placeholder="Короткий текст под заголовком">
-    </div>
-    <div class="row">
-      <div class="field">
-        <label for="bCtaInput">Текст кнопки</label>
-        <input id="bCtaInput" value="Открыть" placeholder="Купить / Записаться / Открыть">
-      </div>
-      <div class="field">
-        <label for="bAccountTypeInput">Ваш статус (для оплаты Stars)</label>
-        <select id="bAccountTypeInput">
-          <option value="shop">🏪 Магазин</option>
-          <option value="vet">🩺 Ветеринар / клиника</option>
-          <option value="grooming">✂️ Салон груминга</option>
-          <option value="zoo">🦁 Зоопарк</option>
-        </select>
-      </div>
-    </div>
-    <div class="field" id="bPlanField">
+<div class="field" id="bPlanField">
       <label for="bPlanSelect">Срок и стоимость размещения</label>
       <select id="bPlanSelect">
         <option value="banner_1d">1 сутки — 20 ⭐</option>
@@ -860,6 +795,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <button class="nav active" data-page="home"><span>🔎</span>Поиск</button>
 <button class="nav" data-page="create"><span>📣</span>Разместить</button>
 <button class="nav" data-page="my"><span>📋</span>Мои</button>
+<button type="button" class="nav" id="openCartBtn"><span>🛒</span>Корзина (<span id="cartCount">0</span>)</button>
 <button class="nav" data-page="saved"><span>❤️</span>Избранное</button>
 <button class="nav" data-page="profile"><span>👤</span>Профиль</button>
 </nav>
@@ -906,9 +842,6 @@ let selectedPhotos = [];
 let current = 'Все';
 let currentCity = '';
 let currentDeal = 'all';
-let promoBanners = [];
-let activeBannerIdx = 0;
-let bannerImageData = '';
 let currentMyTab = 'all';
 let editingAd = null;
 let activeSeller = null;
@@ -932,7 +865,6 @@ let userReferralStats = {
   level: 'Новичок',
   invited_users: []
 };
-let userVerificationInfo = { is_verified: false, verified_until: null };
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({
@@ -1425,13 +1357,12 @@ function buildAdBadgesHtml(x, stock, soldOut) {
   const lostTag = isLostFoundAd(x) ? `<span class="lost-badge">🔍 ${esc((x.lost_found_status || 'ПОТЕРЯЛСЯ / НАЙДЕН').toUpperCase())}</span>` : '';
   const vipTag = isVipShowcaseAd(x) ? '<span class="vip-badge">👑 VIP ТОВАР ДНЯ</span>' : '';
   const boostTag = (!isVipShowcaseAd(x) && isBoostedAd(x)) ? '<span class="boost-badge">🚀 В ТОПЕ</span>' : '';
-  const verifiedTag = x.is_verified ? '<span class="verified-badge">✓ ПРОВЕРЕН</span>' : '';
   const shopTag = isShopAd(x) ? '<span class="shop-badge">🏪 МАГАЗИН</span>' : '';
   const groomTag = isGroomingAd(x) ? '<span class="groom-badge">✂️ ГРУМИНГ</span>' : '';
   const vetTag = isVetAd(x) ? '<span class="vet-badge">🩺 ВЕТЕРИНАР</span>' : '';
   const zooTag = isZooAd(x) ? '<span class="zoo-badge">🦁 ЗООПАРК</span>' : '';
   const soldTag = soldOut ? '<span class="soldout-badge">❌ ЗАКОНЧИЛСЯ</span>' : '';
-  return `${urgentTag}${lostTag}${vipTag}${boostTag}${verifiedTag}${shopTag}${groomTag}${vetTag}${zooTag}${soldTag}`;
+  return `${urgentTag}${lostTag}${vipTag}${boostTag}${shopTag}${groomTag}${vetTag}${zooTag}${soldTag}`;
 }
 
 function renderSaved() {
@@ -2119,6 +2050,8 @@ function updateCartBadge() {
   const totalQty = cartItems.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
   const el = document.getElementById('cartCount');
   if (el) el.textContent = String(totalQty);
+  const menuEl = document.getElementById('menuCartCount');
+  if (menuEl) menuEl.textContent = String(totalQty);
 }
 
 function addAdToCart(ad, qtyToAdd = 1, openCheckoutAfter = false) {
@@ -2259,6 +2192,59 @@ function closeCartModal(e) {
 }
 
 document.getElementById('openCartBtn')?.addEventListener('click', openCartModal);
+
+const SUPPORT_AUDI_CHAT_URL = "https://t.me/MarketZOO_bot?start=support_audi";
+const SUPPORT_AUDI_USER_ID = "8286892848";
+
+function closeMoreMenu() {
+  const dd = document.getElementById('moreMenuDropdown');
+  const btn = document.getElementById('moreMenuBtn');
+  if (dd) dd.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function openAudiSupportChat(topic = 'Общий вопрос') {
+  closeMoreMenu();
+  const text = encodeURIComponent(`Здравствуйте, техподдержка (Ауди)! Раздел: ${topic}`);
+  const botUrl = `${SUPPORT_AUDI_CHAT_URL}&text=${text}`;
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(botUrl);
+  } else if (tg?.openLink) {
+    tg.openLink(`tg://user?id=${SUPPORT_AUDI_USER_ID}`);
+  } else {
+    window.open(botUrl, '_blank');
+  }
+}
+
+document.getElementById('moreMenuBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const dd = document.getElementById('moreMenuDropdown');
+  const btn = document.getElementById('moreMenuBtn');
+  if (!dd || !btn) return;
+  const isOpen = dd.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+});
+
+document.querySelectorAll('[data-support-topic]').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAudiSupportChat(item.dataset.supportTopic || 'Общий вопрос');
+  });
+});
+
+document.getElementById('menuOpenCartBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeMoreMenu();
+  openCartModal();
+});
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('moreMenuWrap');
+  if (wrap && !wrap.contains(e.target)) {
+    closeMoreMenu();
+  }
+});
+
 
 document.getElementById('submitOrderBtn')?.addEventListener('click', async () => {
   if (!cartItems.length) {
@@ -2596,7 +2582,6 @@ function openAdObj(ad, myIdx = -1) {
   }
   document.getElementById('mVipBadge').classList.toggle('hidden', !isVipShowcaseAd(ad));
   document.getElementById('mBoostBadge').classList.toggle('hidden', !isBoostedAd(ad) || isVipShowcaseAd(ad));
-  document.getElementById('mVerifiedBadge').classList.toggle('hidden', !ad.is_verified);
   document.getElementById('mShopBadge').classList.toggle('hidden', !shopFlag);
   document.getElementById('mGroomBadge').classList.toggle('hidden', !isGroomingAd(ad));
   document.getElementById('mVetBadge').classList.toggle('hidden', !vetFlag);
@@ -2683,7 +2668,7 @@ function openAdObj(ad, myIdx = -1) {
     openVetModal(ad);
   };
 
-  document.getElementById('mSellerName').textContent = `${getSellerDisplayName(ad)}${ad.is_verified ? ' ✓' : ''}`;
+  document.getElementById('mSellerName').textContent = getSellerDisplayName(ad);
   document.getElementById('mSellerRating').textContent = '★ Открыть витрину магазина/клиники и отзывы';
   document.getElementById('mOpenSeller').onclick = () => {
     closeAdModal();
@@ -2768,7 +2753,6 @@ async function openSellerProfile(ad) {
   activeSeller = { id: sellerId, name: sellerName, ad };
 
   document.getElementById('sName').textContent = sellerName;
-  document.getElementById('sVerifiedBadge').classList.toggle('hidden', !ad.is_verified);
   document.getElementById('sRating').textContent = '★ — · загрузка...';
   document.getElementById('sMeta').textContent = [ad.city ? `📍 ${ad.city}` : '', ad.phone ? `📞 ${ad.phone}` : ''].filter(Boolean).join(' · ');
 
@@ -2815,9 +2799,6 @@ async function openSellerProfile(ad) {
             : '0.0');
       const count = typeof data.reviews_count === 'number' ? data.reviews_count : reviews.length;
       if (data.seller_name) document.getElementById('sName').textContent = data.seller_name;
-      if (typeof data.is_verified === 'boolean') {
-        document.getElementById('sVerifiedBadge').classList.toggle('hidden', !data.is_verified);
-      }
       document.getElementById('sRating').textContent = `★ ${avg} · ${count} отзывов`;
       renderSellerReviews(reviews);
       return;
@@ -3053,263 +3034,6 @@ async function deleteAd(idx) {
 }
 
 
-function getBannerPlanById(planId) {
-  const map = {
-    banner_1d: { id: 'banner_1d', label: '1 сутки', days: 1, stars: 20 },
-    banner_7d: { id: 'banner_7d', label: '7 дней', days: 7, stars: 50 },
-    banner_14d: { id: 'banner_14d', label: '14 дней', days: 14, stars: 70 },
-    banner_30d: { id: 'banner_30d', label: '30 дней', days: 30, stars: 100 },
-  };
-  return map[planId] || map.banner_1d;
-}
-
-function canUserPublishBanner() {
-  if (isVipFreeBoostUser()) return true;
-  const uid = String(tg?.initDataUnsafe?.user?.id || '').trim();
-  const hasProAd = [...allAds, ...userAds].some(ad => {
-    const ids = [ad?.author_id, ad?.owner_id, ad?.seller_id, ad?.user_id].map(v => String(v || '').trim());
-    if (!uid || !ids.includes(uid)) return false;
-    return isVetAd(ad) || isGroomingAd(ad) || isShopAd(ad) || isZooAd(ad);
-  });
-  const selectedRole = document.getElementById('bAccountTypeInput')?.value || '';
-  return hasProAd || ['vet', 'grooming', 'shop', 'zoo'].includes(selectedRole);
-}
-
-async function loadPromoBanners() {
-  try {
-    const res = await fetch(`${API_URL}/api/banners`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    promoBanners = Array.isArray(data) ? data : (data.items || []);
-  } catch (_) {
-    promoBanners = [];
-  }
-  if (activeBannerIdx >= promoBanners.length) activeBannerIdx = 0;
-  renderPromoBannerSection();
-}
-
-function renderPromoBannerSection() {
-  const wrap = document.getElementById('promoBannerSection');
-  const bar = document.getElementById('promoAdminBar');
-  const delBtn = document.getElementById('deleteCurrentBannerBtn');
-  const uid = String(tg?.initDataUnsafe?.user?.id || '').trim();
-  const isAdmin = isVipFreeBoostUser();
-
-  if (!wrap) return;
-  if (!promoBanners.length) {
-    wrap.innerHTML = '';
-    if (bar) bar.classList.toggle('hidden', !canUserPublishBanner());
-    if (delBtn) delBtn.classList.add('hidden');
-    return;
-  }
-
-  const b = promoBanners[activeBannerIdx] || promoBanners[0];
-  const imgSrc = safeImgSrc(b.image_url || '');
-  const leftMedia = imgSrc
-    ? `<img class="promo-banner-img" src="${esc(imgSrc)}" alt="">`
-    : `<div class="promo-banner-img">📢</div>`;
-  const badgeTxt = b.badge_text || (b.is_free_admin ? 'VIP' : 'РЕКЛАМА');
-  const titleTxt = b.title || 'Специальное предложение';
-  const subTxt = b.subtitle || '';
-  const ctaTxt = b.cta_text || 'Открыть';
-
-  const dotsHtml = promoBanners.length > 1
-    ? `<div class="promo-banner-dots">${promoBanners.map((_, i) => `<button type="button" class="promo-dot ${i === activeBannerIdx ? 'active' : ''}" onclick="setActiveBanner(${i})"></button>`).join('')}</div>`
-    : '';
-
-  wrap.innerHTML = `
-    <div class="promo-banner-card ${b.is_free_admin ? 'is-free-vip' : ''}" onclick="handleBannerClick(${activeBannerIdx})">
-      <div class="promo-banner-left">
-        ${leftMedia}
-        <div>
-          <span class="promo-banner-tag">${esc(badgeTxt)}</span>
-          <div class="promo-banner-title">${esc(titleTxt)}</div>
-          ${subTxt ? `<div class="promo-banner-sub">${esc(subTxt)}</div>` : ''}
-        </div>
-      </div>
-      <span class="promo-banner-cta">${esc(ctaTxt)}</span>
-    </div>
-    ${dotsHtml}
-  `;
-
-  if (bar) bar.classList.toggle('hidden', !canUserPublishBanner());
-  if (delBtn) {
-    const canDelete = isAdmin || (uid && String(b.owner_id || '') === uid);
-    delBtn.classList.toggle('hidden', !canDelete || !b.id);
-    delBtn.onclick = (ev) => {
-      ev.stopPropagation();
-      deletePromoBannerById(b.id);
-    };
-  }
-}
-
-function setActiveBanner(idx) {
-  activeBannerIdx = idx;
-  renderPromoBannerSection();
-}
-
-function handleBannerClick(idx) {
-  const b = promoBanners[idx];
-  if (!b) return;
-  if (b.target_ad_id) {
-    const adIdx = allAds.findIndex(a => String(a.id) === String(b.target_ad_id));
-    if (adIdx >= 0) {
-      openAdByIndex(adIdx);
-      return;
-    }
-  }
-  if (b.target_category) {
-    current = b.target_category;
-    document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === current));
-    applyFilters();
-    return;
-  }
-  if (b.link_url) {
-    const url = String(b.link_url).trim();
-    if (url.startsWith('https://t.me/') && tg?.openTelegramLink) tg.openTelegramLink(url);
-    else if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank');
-  }
-}
-
-document.getElementById('openBannerModalBtn')?.addEventListener('click', () => {
-  const isAdmin = isVipFreeBoostUser();
-  const infoEl = document.getElementById('bannerAccessInfo');
-  const planField = document.getElementById('bPlanField');
-  const roleField = document.getElementById('bAccountTypeInput')?.closest('.field');
-  if (infoEl) {
-    infoEl.textContent = isAdmin
-      ? '👑 Для вашего аккаунта публикация рекламных баннеров всегда БЕСПЛАТНА.'
-      : 'Рекламу могут размещать только ветеринары, салоны груминга, магазины и зоопарки. Тарифы: 1 день — 20 ⭐, 7 дней — 50 ⭐, 14 дней — 70 ⭐, 30 дней — 100 ⭐.';
-  }
-  if (planField) planField.classList.toggle('hidden', isAdmin);
-  if (roleField) roleField.classList.toggle('hidden', isAdmin);
-  document.getElementById('bannerModal')?.classList.add('open');
-});
-
-function closeBannerModal(e) {
-  if (!e || e.target.id === 'bannerModal') {
-    document.getElementById('bannerModal')?.classList.remove('open');
-  }
-}
-
-document.getElementById('bPhotoInput')?.addEventListener('change', async (e) => {
-  const file = (e.target.files || [])[0];
-  bannerImageData = '';
-  const prevBox = document.getElementById('bPhotoPreview');
-  if (!file) {
-    if (prevBox) prevBox.innerHTML = '';
-    return;
-  }
-  try {
-    bannerImageData = await compressImage(file, 640, 0.72);
-    if (prevBox) prevBox.innerHTML = `<img src="${esc(bannerImageData)}" alt="">`;
-  } catch (_) {}
-});
-
-document.getElementById('publishBannerBtn')?.addEventListener('click', async () => {
-  const title = document.getElementById('bTitleInput')?.value.trim() || '';
-  if (!title) {
-    alert('Введите заголовок баннера');
-    return;
-  }
-  const isAdmin = isVipFreeBoostUser();
-  const planId = document.getElementById('bPlanSelect')?.value || 'banner_1d';
-  const plan = getBannerPlanById(planId);
-  const accountType = document.getElementById('bAccountTypeInput')?.value || 'shop';
-  const subtitle = document.getElementById('bSubtitleInput')?.value.trim() || '';
-  const ctaText = document.getElementById('bCtaInput')?.value.trim() || 'Открыть';
-  const targetCategory = document.getElementById('bTargetCatInput')?.value || '';
-  const linkUrl = document.getElementById('bLinkUrlInput')?.value.trim() || '';
-
-  const publishBtn = document.getElementById('publishBannerBtn');
-  publishBtn.disabled = true;
-  const originalText = publishBtn.textContent;
-  publishBtn.textContent = '⏳ Публикуем...';
-  try {
-    let chargeId = '';
-    if (!isAdmin) {
-      if (!tg || typeof tg.openInvoice !== 'function') {
-        alert('Оплата Telegram Stars доступна внутри Telegram Mini App.');
-        return;
-      }
-      const invRes = await fetch(`${API_URL}/api/banners/invoice`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({
-          title, subtitle, cta_text: ctaText,
-          target_category: targetCategory, link_url: linkUrl,
-          plan_id: planId, account_type: accountType
-        })
-      });
-      const invData = await invRes.json().catch(() => ({}));
-      if (!invRes.ok) {
-        alert(invData.detail || 'Не удалось создать счёт для баннера.');
-        return;
-      }
-      if (!invData.free && invData.invoice_link) {
-        const status = await new Promise((resolve) => tg.openInvoice(invData.invoice_link, resolve));
-        if (status !== 'paid') {
-          if (status !== 'cancelled') alert(`Оплата не завершена (${status}).`);
-          return;
-        }
-        chargeId = `banner_stars_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      }
-    }
-
-    const res = await fetch(`${API_URL}/api/banners`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        title, subtitle,
-        badge_text: isAdmin ? 'VIP' : 'РЕКЛАМА',
-        cta_text: ctaText, link_url: linkUrl,
-        target_category: targetCategory,
-        image_url: bannerImageData || '',
-        plan_id: planId,
-        account_type: isAdmin ? 'admin' : accountType,
-        stars_payment_charge_id: chargeId || null
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      alert(data.detail || 'Ошибка публикации баннера');
-      return;
-    }
-    document.getElementById('bTitleInput').value = '';
-    document.getElementById('bSubtitleInput').value = '';
-    document.getElementById('bLinkUrlInput').value = '';
-    bannerImageData = '';
-    if (document.getElementById('bPhotoPreview')) document.getElementById('bPhotoPreview').innerHTML = '';
-    closeBannerModal();
-    activeBannerIdx = 0;
-    await loadPromoBanners();
-    alert(isAdmin ? 'Рекламный баннер бесплатно опубликован!' : `Рекламный баннер размещён на ${plan.label}!`);
-  } catch (err) {
-    alert(`Ошибка публикации: ${err.message || 'неизвестная ошибка'}`);
-  } finally {
-    publishBtn.disabled = false;
-    publishBtn.textContent = originalText;
-  }
-});
-
-async function deletePromoBannerById(bannerId) {
-  if (!bannerId || !confirm('Удалить этот рекламный баннер?')) return;
-  try {
-    const res = await fetch(`${API_URL}/api/banners/${encodeURIComponent(bannerId)}`, {
-      method: 'DELETE',
-      headers: authHeaders()
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      alert(errData.detail || 'Не удалось удалить баннер');
-      return;
-    }
-    activeBannerIdx = 0;
-    await loadPromoBanners();
-  } catch (err) {
-    alert(`Ошибка сети: ${err.message}`);
-  }
-}
 
 function renderVipShowcase(items = allAds) {
   const strip = document.getElementById('vipListings');
@@ -3877,13 +3601,12 @@ async function loadMyAds() {
 function page(p) {
   document.querySelectorAll('main>section').forEach(s => s.classList.toggle('hidden', s.id !== p));
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === p));
-  if (p === 'home') { loadPromoBanners(); loadAds(); }
+  if (p === 'home') { loadAds(); }
   if (p === 'my') loadMyAds();
   if (p === 'saved') renderSaved();
   if (p === 'profile') {
     syncProfileUI();
     loadReferralStats();
-    loadUserVerification();
   }
 }
 
@@ -4421,7 +4144,7 @@ function showMy() {
     : 'Пока нет объявлений.<strong>Создайте первое!</strong>';
 }
 
-/* --- РЕФЕРАЛЫ, ЗНАЧОК ПРОВЕРЕННОГО И ТЕХПОДДЕРЖКА --- */
+/* --- РЕФЕРАЛЫ --- */
 async function loadReferralStats() {
   const tgUser = tg?.initDataUnsafe?.user;
   const uid = tgUser?.id ? String(tgUser.id) : '';
@@ -4473,166 +4196,7 @@ document.getElementById('shareRefLinkBtn')?.addEventListener('click', () => {
   else window.open(shareUrl, '_blank');
 });
 
-async function loadUserVerification() {
-  const localVer = getLocalVerification();
-  applyVerificationToUI(localVer);
-  const tgUser = tg?.initDataUnsafe?.user;
-  const uid = tgUser?.id ? String(tgUser.id) : '';
-  if (!uid) return;
-  try {
-    const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(uid)}/verification`);
-    if (!res.ok) return;
-    const remoteVer = await res.json();
-    if (remoteVer && remoteVer.is_verified) {
-      saveLocalVerification(remoteVer);
-      applyVerificationToUI(remoteVer);
-    } else if (!localVer.is_verified) {
-      applyVerificationToUI(remoteVer);
-    }
-  } catch (_) {}
-}
 
-const VERIFIED_LOCAL_KEY = "zoomarket_verified_v1";
-
-function saveLocalVerification(info) {
-  try {
-    const uid = String(tg?.initDataUnsafe?.user?.id || 'default');
-    const raw = localStorage.getItem(VERIFIED_LOCAL_KEY);
-    const map = raw ? JSON.parse(raw) : {};
-    map[uid] = info;
-    localStorage.setItem(VERIFIED_LOCAL_KEY, JSON.stringify(map));
-  } catch (_) {}
-}
-
-function getLocalVerification() {
-  try {
-    const uid = String(tg?.initDataUnsafe?.user?.id || 'default');
-    const raw = localStorage.getItem(VERIFIED_LOCAL_KEY);
-    const map = raw ? JSON.parse(raw) : {};
-    const rec = map[uid];
-    if (rec && rec.is_verified && (!rec.verified_until || Date.parse(rec.verified_until) > Date.now())) {
-      return rec;
-    }
-  } catch (_) {}
-  return { is_verified: false, verified_until: null };
-}
-
-function applyVerificationToUI(info) {
-  const isVer = Boolean(info?.is_verified);
-  userVerificationInfo = {
-    is_verified: isVer,
-    verified_until: info?.verified_until || null
-  };
-  document.getElementById('profileVerifiedBadge')?.classList.toggle('hidden', !isVer);
-  const statusEl = document.getElementById('verifiedStatusText');
-  if (statusEl) {
-    if (isVer) {
-      const untilStr = info.verified_until ? ` до ${String(info.verified_until).slice(0, 10)}` : '';
-      statusEl.textContent = `✓ Статус «Проверенный продавец / мастер» активен${untilStr}`;
-    } else {
-      statusEl.textContent = '🐾 ЗооМаркет — мгновенная публикация объявлений.';
-    }
-  }
-  const btnEl = document.getElementById('buyVerifiedBadgeBtn');
-  if (btnEl) {
-    btnEl.textContent = isVer ? '✓ Значок «Проверен» активен' : '✓ Значок «Проверен» (35 ⭐)';
-  }
-}
-
-document.getElementById('buyVerifiedBadgeBtn')?.addEventListener('click', async () => {
-  const vipOwner = isVipFreeBoostUser();
-  try {
-    let chargeId = '';
-    if (!vipOwner) {
-      if (!tg || typeof tg.openInvoice !== 'function') {
-        alert('Оплата Telegram Stars доступна внутри Telegram Mini App.');
-        return;
-      }
-      const invRes = await fetch(`${API_URL}/api/users/verify-invoice`, {
-        method: 'POST',
-        headers: authHeaders()
-      });
-      const invData = await invRes.json().catch(() => ({}));
-      if (!invRes.ok || !invData.invoice_link) {
-        alert(invData.detail || 'Не удалось создать счёт Telegram Stars.');
-        return;
-      }
-      const status = await new Promise((resolve) => tg.openInvoice(invData.invoice_link, resolve));
-      if (status !== 'paid') return;
-      chargeId = `verify_${Date.now()}`;
-    }
-
-    const fallbackUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-    const res = await fetch(`${API_URL}/api/users/verify-confirm`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ stars_payment_charge_id: chargeId })
-    });
-    const data = await res.json().catch(() => ({}));
-    const info = {
-      is_verified: true,
-      verified_until: data.verified_until || fallbackUntil
-    };
-    saveLocalVerification(info);
-    applyVerificationToUI(info);
-    await loadAds();
-    alert('✓ Значок «Проверен» успешно активирован на 30 дней!');
-  } catch (err) {
-    alert(`Ошибка: ${err.message}`);
-  }
-});
-
-document.getElementById('openSupportBtn')?.addEventListener('click', () => {
-  document.getElementById('supportModal')?.classList.add('open');
-});
-
-function closeSupportModal(e) {
-  if (!e || e.target.id === 'supportModal') {
-    document.getElementById('supportModal')?.classList.remove('open');
-  }
-}
-
-document.getElementById('sendSupportBtn')?.addEventListener('click', async () => {
-  const msg = document.getElementById('supportMessageInput')?.value.trim() || '';
-  const section = document.getElementById('supportSectionInput')?.value || 'Общий вопрос';
-  if (!msg) {
-    alert('Напишите сообщение для техподдержки');
-    return;
-  }
-  const tgUser = tg?.initDataUnsafe?.user;
-  try {
-    const supportBody = JSON.stringify({
-      message: msg,
-      section,
-      user_id: tgUser?.id ? String(tgUser.id) : '',
-      username: tgUser?.username || '',
-      full_name: tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : (profileState?.name || '')
-    });
-    let res = await fetch(`${API_URL}/api/support/send`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: supportBody
-    });
-    if (res.status === 404) {
-      res = await fetch(`${API_URL}/api/support`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: supportBody
-      });
-    }
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      alert(errData.detail || 'Ошибка отправки в поддержку');
-      return;
-    }
-    const result = await res.json().catch(() => ({}));
-    document.getElementById('supportMessageInput').value = '';
-    closeSupportModal();
-    alert(result.message || '✅ Обращение сохранено в системе техподдержки.');
-  } catch (err) {
-    alert(`Ошибка сети: ${err.message}`);
-  }
-});
 
 async function applyDeepLinkStartParam() {
   const startParam =
@@ -4690,15 +4254,13 @@ if (u) {
   if (!profileState.name) {
     profileState.name = [u.first_name, u.last_name].filter(Boolean).join(' ') || '';
   }
-  loadReferralStats();
-  loadUserVerification();
+    loadReferralStats();
 }
 loadPromoBanners();
 loadAds().then(() => applyDeepLinkStartParam());
 setInterval(() => {
   const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
   if (homeVisible && !document.querySelector('.modal-bg.open')) {
-    loadPromoBanners();
     loadAds();
   }
 }, 45000);
