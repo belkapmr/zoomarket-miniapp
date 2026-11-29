@@ -70,7 +70,6 @@ main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.ch
 .vip-card-city{font-size:12px;color:var(--muted);margin-top:2px}
 .zoo-badge{display:inline-block;background:#133d29;color:#6ef2a8;border:1px solid #257a52;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.listing:active,.my-card:active{transform:scale(.99);border-color:var(--yellow)}.my-card{cursor:pointer;transition:transform .12s ease,border-color .12s ease}.photo{width:100px;height:100px;flex-shrink:0;border-radius:15px;background:#213852;display:grid;place-items:center;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.listing>div:last-child{min-width:0;flex:1}.listing h3{font-size:16px;margin:2px 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.price{color:var(--yellow);font-weight:800;margin-top:8px}.tag{display:inline-block;background:#103b2d;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.shop-badge{display:inline-block;background:#2b2308;color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.groom-badge{display:inline-block;background:#1d1938;color:#c2b2ff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.boost-badge{display:inline-block;background:var(--yellow);color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.vip-badge{display:inline-block;background:#ff9f1c;color:#111;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.lost-badge{display:inline-block;background:#4a2b09;color:#ffbe55;border:1px solid #a86819;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:900;margin-bottom:7px;margin-right:6px}.soldout-badge{display:inline-block;background:#3a171c;color:#ff9ea2;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}.hidden-badge{display:inline-block;background:#2c2a14;color:#ffd84d;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:7px;margin-right:6px}
 
-/* Быстрое яркое красное мигание для «Срочно нужен врач / помощь» */
 @keyframes urgentFastRedBlink {
   0%, 100% {
     background: #520911;
@@ -197,7 +196,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
       <button type="button" class="more-menu-item" data-support-topic="Оплата Telegram Stars / Топ">⭐ Оплата Stars / Топ</button>
       <button type="button" class="more-menu-item" data-support-topic="Заказы и запись к врачу/грумеру">🩺 Заказы и запись</button>
       <button type="button" class="more-menu-item" data-support-topic="Срочная помощь / Потерялся питомец">🚨 Срочная помощь / Потеряшки</button>
-
     </div>
   </div>
 </header>
@@ -284,7 +282,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </select>
 </div>
 
-<!-- СПЕЦИАЛЬНЫЕ БЛОКИ СРАЗУ ПОД ВЫБОРОМ РАЗДЕЛА -->
 <div id="modeUrgentBox" class="hidden">
   <div class="card" style="background:var(--panel2);border-color:#8a1c24">
     <b>🚨 Срочно нужен врач / помощь</b>
@@ -437,7 +434,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </div>
 
-<!-- СКРЫТЫЕ СОВМЕСТИМЫЕ ПОЛЯ -->
 <select id="kind" class="hidden"><option>Животное</option><option>Зоотовар</option><option>Услуга</option><option>Отдам даром</option><option>Ищу</option><option>Срочно нужен врач / помощь</option><option>Потерялся / найден питомец</option><option>Зоопарк</option></select>
 <input type="checkbox" id="isUrgent" class="hidden">
 <input type="checkbox" id="isLostFound" class="hidden">
@@ -446,7 +442,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <input type="checkbox" id="isVet" class="hidden">
 <input type="checkbox" id="isZoo" class="hidden">
 
-<!-- ОСНОВНЫЕ ДАННЫЕ ОБЪЯВЛЕНИЯ -->
 <div class="field"><label>Название объявления</label><input id="title" placeholder="Например: Щенки корги / Груминг собак"></div>
 <div class="field"><label>Категория</label><select id="category"><option>Животные</option><option>Товары</option><option>Услуги</option><option>Зоопарки</option></select></div>
 <div class="row">
@@ -500,7 +495,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     <p class="muted" style="margin:6px 0 0">🐾 ЗооМаркет — мгновенная публикация объявлений.</p>
   </div>
 
-  <!-- ПОЛНЫЙ РАЗДЕЛ РЕФЕРАЛОВ -->
   <div class="card" id="referralSectionCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <b>🎁 Реферальная программа и бонусы</b>
@@ -587,8 +581,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
   </div>
 </section>
 </main>
-
-</div>
 
 <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ К ВЕТЕРИНАРУ -->
 <div id="vetModal" class="modal-bg" onclick="closeVetModal(event)">
@@ -859,7 +851,6 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
       <button type="button" class="secondary" onclick="closeBoostModal()">Закрыть</button>
     </div>
   </div>
-</div>
 </div>
 
 <nav class="bottom">
@@ -1531,7 +1522,6 @@ function generateScheduleDatesFromTemplate(startDateStr, daysCount, mode, hoursL
   return result;
 }
 
-/* --- ГРУМИНГ --- */
 function getScheduleMap(ad) {
   const map = ad?.grooming_schedule_by_date;
   if (map && typeof map === 'object' && !Array.isArray(map)) {
@@ -1626,7 +1616,6 @@ document.getElementById('applyGroomTplBtn')?.addEventListener('click', () => {
   updatePreview();
 });
 
-/* --- ВЕТЕРИНАР --- */
 function getVetScheduleMap(ad) {
   const map = ad?.vet_schedule_by_date;
   if (map && typeof map === 'object' && !Array.isArray(map)) {
@@ -1723,7 +1712,7 @@ document.getElementById('applyVetTplBtn')?.addEventListener('click', () => {
 
 document.getElementById('isUrgent')?.addEventListener('change', () => {
   const checked = Boolean(document.getElementById('isUrgent')?.checked);
-  document.getElementById('urgentDetailsBox')?.classList.toggle('hidden', !checked);
+  document.getElementById('modeUrgentBox')?.classList.toggle('hidden', !checked);
   if (checked) {
     document.getElementById('kind').value = 'Срочно нужен врач / помощь';
     document.getElementById('category').value = 'Услуги';
@@ -1734,7 +1723,7 @@ document.getElementById('isUrgent')?.addEventListener('change', () => {
 
 document.getElementById('isLostFound')?.addEventListener('change', () => {
   const checked = Boolean(document.getElementById('isLostFound')?.checked);
-  document.getElementById('lostFoundDetailsBox')?.classList.toggle('hidden', !checked);
+  document.getElementById('modeLostFoundBox')?.classList.toggle('hidden', !checked);
   if (checked) {
     document.getElementById('kind').value = 'Потерялся / найден питомец';
     document.getElementById('category').value = 'Животные';
@@ -1742,7 +1731,6 @@ document.getElementById('isLostFound')?.addEventListener('change', () => {
   updatePreview();
   syncProfileUI();
 });
-
 
 document.getElementById('isZoo')?.addEventListener('change', () => {
   const checked = Boolean(document.getElementById('isZoo')?.checked);
@@ -2044,7 +2032,6 @@ async function updateVetAppointmentStatus(idx, status) {
   }
 }
 
-/* --- ЕДИНАЯ ИСТОРИЯ ЗАКАЗОВ И ЗАПИСЕЙ ДЛЯ КЛИЕНТА --- */
 function renderClientHistoryUnified() {
   const box = document.getElementById('clientHistoryUnifiedList');
   if (!box) return;
@@ -2098,7 +2085,6 @@ function renderClientHistoryUnified() {
   box.innerHTML = cards.length ? cards.join('') : '<div class="muted">У вас пока нет оформленных заказов или записей.</div>';
 }
 
-/* --- КОРЗИНА И ЗАКАЗЫ --- */
 function loadCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -2263,7 +2249,6 @@ function closeCartModal(e) {
 document.getElementById('openCartBtn')?.addEventListener('click', openCartModal);
 
 const SUPPORT_AUDI_USER_ID = "8286892848";
-const SUPPORT_AUDI_BOT_ID = "9022361491";
 
 function closeMoreMenu() {
   const dd = document.getElementById('moreMenuDropdown');
@@ -2300,15 +2285,12 @@ document.querySelectorAll('[data-support-topic]').forEach(item => {
   });
 });
 
-
-
 document.addEventListener('click', (e) => {
   const wrap = document.getElementById('moreMenuWrap');
   if (wrap && !wrap.contains(e.target)) {
     closeMoreMenu();
   }
 });
-
 
 document.getElementById('submitOrderBtn')?.addEventListener('click', async () => {
   if (!cartItems.length) {
@@ -3097,8 +3079,6 @@ async function deleteAd(idx) {
   alert('Объявление удалено.');
 }
 
-
-
 function renderVipShowcase(items = allAds) {
   const strip = document.getElementById('vipListings');
   const titleEl = document.getElementById('vipSectionTitle');
@@ -3754,10 +3734,6 @@ document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
   applyFilters();
 });
 
-
-
-
-
 document.querySelectorAll('#myRoleTabs [data-mytab]').forEach(btn => {
   btn.addEventListener('click', () => {
     currentMyTab = btn.dataset.mytab || 'all';
@@ -4307,7 +4283,6 @@ function showMy() {
     : 'Пока нет объявлений.<strong>Создайте первое!</strong>';
 }
 
-/* --- РЕФЕРАЛЫ --- */
 async function loadReferralStats() {
   const tgUser = tg?.initDataUnsafe?.user;
   const uid = tgUser?.id ? String(tgUser.id) : '';
@@ -4358,8 +4333,6 @@ document.getElementById('shareRefLinkBtn')?.addEventListener('click', () => {
   if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
   else window.open(shareUrl, '_blank');
 });
-
-
 
 async function applyDeepLinkStartParam() {
   const startParam =
@@ -4417,12 +4390,11 @@ if (u) {
   if (!profileState.name) {
     profileState.name = [u.first_name, u.last_name].filter(Boolean).join(' ') || '';
   }
-    loadReferralStats();
+  loadReferralStats();
 }
 
-
-let groomScheduleMode = 'multi'; // 'multi' | 'single'
-let vetScheduleMode = 'multi';   // 'multi' | 'single'
+let groomScheduleMode = 'multi';
+let vetScheduleMode = 'multi';
 
 function setGroomScheduleMode(mode) {
   groomScheduleMode = mode === 'single' ? 'single' : 'multi';
