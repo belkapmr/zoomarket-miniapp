@@ -4,6 +4,51 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ЗооМаркет</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  window.ZOOMARKET_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDVIMspuPKPTymZqhFdwRMn7pIT7XTC7CE",
+    authDomain: "zoomarket-121d2.firebaseapp.com",
+    databaseURL: "https://zoomarket-121d2-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "zoomarket-121d2",
+    storageBucket: "zoomarket-121d2.firebasestorage.app",
+    messagingSenderId: "180751817806",
+    appId: "1:180751817806:web:fedd695269e53ee360771f",
+    measurementId: "G-KS7JVBSESX"
+  };
+  window.ZOOMARKET_FIREBASE_COLLECTION = "ads";
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    doc,
+    updateDoc,
+    deleteDoc,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const cfg = window.ZOOMARKET_FIREBASE_CONFIG;
+  if (cfg && cfg.projectId) {
+    const fbApp = initializeApp(cfg);
+    const fbDb = getFirestore(fbApp);
+    window.__ZM_FIRESTORE__ = {
+      db: fbDb,
+      colName: window.ZOOMARKET_FIREBASE_COLLECTION || "ads",
+      collection,
+      getDocs,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy
+    };
+  }
+</script>
 <style>
 :root{--bg:#08111f;--panel:#132238;--panel2:#1b304a;--line:#223b5a;--muted:#9aacc0;--yellow:#ffc900;--green:#36d98a;--purple:#6d52bb;--danger:#e5484d;--white:#f4f7fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
@@ -3128,7 +3173,51 @@ function applyFilters() {
   render(filtered);
 }
 
+async function waitForFirestoreReady(maxWaitMs = 2500) {
+  const start = Date.now();
+  while (!window.__ZM_FIRESTORE__ && (Date.now() - start) < maxWaitMs) {
+    await new Promise(r => setTimeout(r, 50));
+  }
+  return window.__ZM_FIRESTORE__ || null;
+}
+
+function normalizeFirestoreDoc(docSnap) {
+  const raw = docSnap.data() || {};
+  return {
+    id: docSnap.id,
+    ...raw,
+    cat: raw.cat || raw.category || 'Объявление',
+    desc: raw.desc || raw.description || ''
+  };
+}
+
+async function loadAdsFromFirestore() {
+  const fs = await waitForFirestoreReady();
+  if (!fs) return null;
+  const colName = window.ZOOMARKET_FIREBASE_COLLECTION || fs.colName || 'ads';
+  const colRef = fs.collection(fs.db, colName);
+  let snap;
+  try {
+    snap = await fs.getDocs(fs.query(colRef, fs.orderBy('created_at', 'desc')));
+  } catch (_) {
+    snap = await fs.getDocs(colRef);
+  }
+  return snap.docs.map(normalizeFirestoreDoc);
+}
+
 async function loadAds() {
+  try {
+    const fsAds = await loadAdsFromFirestore();
+    if (Array.isArray(fsAds)) {
+      allAds = fsAds;
+      applyFilters();
+      renderSaved();
+      return;
+    }
+  } catch (fsErr) {
+    console.warn('Firestore loadAds error, trying API fallback:', fsErr);
+  }
+
   try {
     const res = await fetch(`${API_URL}/api/ads`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
