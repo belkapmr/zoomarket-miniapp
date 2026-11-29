@@ -108,6 +108,19 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .hidden{display:none!important}.empty{text-align:center;padding:45px 15px;color:var(--muted)}.empty strong{display:block;color:white;font-size:19px;margin:10px}.preview{border-style:dashed}.preview pre{white-space:pre-wrap;color:#c5d0de;font:14px/1.5 inherit;margin:8px 0}
 .photoadd{border:1px dashed #45617f;border-radius:15px;padding:18px;text-align:center;color:var(--muted)}.thumbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.thumbs img{width:68px;height:68px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px}
 
+.pub-mode-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pub-mode-title{font-size:14px;font-weight:800;color:var(--white)}
+.pub-mode-badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,201,0,.15);color:var(--yellow);border:1px solid rgba(255,201,0,.45)}
+.pub-cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pub-mode-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px;border-radius:16px;background:var(--panel);border:1.5px solid var(--line);color:var(--white);transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.pub-mode-card:active{transform:scale(.98)}
+.pub-mode-card-wide{grid-column:1 / -1}
+.pub-mode-icon{font-size:21px;line-height:1;margin-bottom:2px}
+.pub-mode-name{font-size:14px;font-weight:800;color:var(--white);line-height:1.25}
+.pub-mode-desc{font-size:11.5px;line-height:1.3;color:var(--muted)}
+.pub-mode-card.is-selected{background:rgba(255,201,0,.14);border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,201,0,.35)}
+.pub-mode-card.is-selected .pub-mode-desc{color:#f0df9c}
+
 .city-quick-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .city-pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 12px;border-radius:16px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .city-pill.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
@@ -269,18 +282,64 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <h2>Разместить объявление</h2>
 <p class="muted">Выберите раздел — нужные поля и выбор дат/времени появятся сразу под ним, без лишних повторов.</p>
 
-<div class="field">
-  <label for="publishMode">Раздел размещения</label>
-  <select id="publishMode">
-    <option value="standard">🐾 Обычное объявление (животное, товар, услуга, даром)</option>
-    <option value="shop">🏪 Магазин / Товары</option>
-    <option value="urgent">🚨 Срочно нужен врач / помощь</option>
-    <option value="lost_found">🔍 Потерялся / найден питомец</option>
-    <option value="grooming">✂️ Груминг (расписание / одна дата и время)</option>
-    <option value="vet">🩺 Приём ветеринара (расписание / одна дата и время)</option>
-    <option value="zoo">🦁 Зоопарк / контактный зоопарк</option>
-  </select>
+<div class="pub-mode-header">
+  <span class="pub-mode-title">Раздел размещения</span>
+  <span class="pub-mode-badge" id="publishModeBadge">Выбрано: Обычное</span>
 </div>
+
+<div class="pub-cards-grid" id="publishModeCards">
+  <button type="button" class="pub-mode-card is-selected" data-mode="standard" data-badge="Обычное">
+    <span class="pub-mode-icon">🐾</span>
+    <span class="pub-mode-name">Обычное объявление</span>
+    <span class="pub-mode-desc">Животное, товар, услуга, даром</span>
+  </button>
+
+  <button type="button" class="pub-mode-card" data-mode="shop" data-badge="Магазин / Товары">
+    <span class="pub-mode-icon">🏪</span>
+    <span class="pub-mode-name">Магазин / Товары</span>
+    <span class="pub-mode-desc">Корма, клетки, остатки и корзина</span>
+  </button>
+
+  <button type="button" class="pub-mode-card" data-mode="urgent" data-badge="Срочно врач / помощь">
+    <span class="pub-mode-icon">🚨</span>
+    <span class="pub-mode-name">Срочно нужен врач / помощь</span>
+    <span class="pub-mode-desc">Травма, ветврач, срочная помощь</span>
+  </button>
+
+  <button type="button" class="pub-mode-card" data-mode="lost_found" data-badge="Потерялся / найден">
+    <span class="pub-mode-icon">🔍</span>
+    <span class="pub-mode-name">Потерялся / найден питомец</span>
+    <span class="pub-mode-desc">Район, дата, приметы питомца</span>
+  </button>
+
+  <button type="button" class="pub-mode-card" data-mode="grooming" data-badge="Груминг">
+    <span class="pub-mode-icon">✂️</span>
+    <span class="pub-mode-name">Груминг</span>
+    <span class="pub-mode-desc">Расписание или одна дата и время</span>
+  </button>
+
+  <button type="button" class="pub-mode-card" data-mode="vet" data-badge="Приём ветеринара">
+    <span class="pub-mode-icon">🩺</span>
+    <span class="pub-mode-name">Приём ветеринара</span>
+    <span class="pub-mode-desc">Расписание или одна дата и время</span>
+  </button>
+
+  <button type="button" class="pub-mode-card pub-mode-card-wide" data-mode="zoo" data-badge="Зоопарк">
+    <span class="pub-mode-icon">🦁</span>
+    <span class="pub-mode-name">Зоопарк / контактный зоопарк</span>
+    <span class="pub-mode-desc">Обитатели, часы работы, билеты и экскурсии</span>
+  </button>
+</div>
+
+<select id="publishMode" class="hidden" aria-hidden="true">
+  <option value="standard" selected>🐾 Обычное объявление (животное, товар, услуга, даром)</option>
+  <option value="shop">🏪 Магазин / Товары</option>
+  <option value="urgent">🚨 Срочно нужен врач / помощь</option>
+  <option value="lost_found">🔍 Потерялся / найден питомец</option>
+  <option value="grooming">✂️ Груминг (расписание / одна дата и время)</option>
+  <option value="vet">🩺 Приём ветеринара (расписание / одна дата и время)</option>
+  <option value="zoo">🦁 Зоопарк / контактный зоопарк</option>
+</select>
 
 <div id="modeUrgentBox" class="hidden">
   <div class="card" style="background:var(--panel2);border-color:#8a1c24">
@@ -1487,7 +1546,8 @@ function contactPerson({ phone = '', username = '', userId = '', label = 'кон
       navigator.clipboard.writeText(cleanPhone).catch(() => {});
     }
     const telHref = `tel:${cleanPhone.replace(/[^\d+]/g, '')}`;
-    const goCall = confirm(`Связаться (${label}): ${cleanPhone}\nНомер скопирован. Открыть звонок?`);
+    const goCall = confirm(`Связаться (${label}): ${cleanPhone}
+Номер скопирован. Открыть звонок?`);
     if (goCall && telHref.length > 4) {
       window.location.href = telHref;
     }
@@ -1499,7 +1559,8 @@ function contactPerson({ phone = '', username = '', userId = '', label = 'кон
 function parseSlotList(val, fallbackList) {
   const raw = String(val || '').trim();
   if (!raw) return fallbackList;
-  const parts = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+  const parts = raw.split(/[
+,;]+/).map(s => s.trim()).filter(Boolean);
   return parts.length ? [...new Set(parts)] : fallbackList;
 }
 
@@ -3810,17 +3871,21 @@ function updatePreview() {
   if (groomChecked) {
     const customDays = Object.keys(scheduleByDateDraft).filter(d => (scheduleByDateDraft[d] || []).length);
     if (customDays.length) {
-      slotsLine += '\nРасписание груминга: ' + customDays.map(d => `${d} (${scheduleByDateDraft[d].join(', ')})`).join(' | ');
+      slotsLine += '
+Расписание груминга: ' + customDays.map(d => `${d} (${scheduleByDateDraft[d].join(', ')})`).join(' | ');
     } else {
-      slotsLine += `\nСлоты груминга: ${getGroomDates({ grooming_dates: parseSlotList(v('groomDates'), []) }).join(', ')} | ${getGroomTimes({ grooming_times: parseSlotList(v('groomTimes'), []) }).join(', ')}`;
+      slotsLine += `
+Слоты груминга: ${getGroomDates({ grooming_dates: parseSlotList(v('groomDates'), []) }).join(', ')} | ${getGroomTimes({ grooming_times: parseSlotList(v('groomTimes'), []) }).join(', ')}`;
     }
   }
   if (vetChecked) {
     const customVetDays = Object.keys(vetScheduleByDateDraft).filter(d => (vetScheduleByDateDraft[d] || []).length);
     if (customVetDays.length) {
-      slotsLine += '\nРасписание ветврача: ' + customVetDays.map(d => `${d} (${vetScheduleByDateDraft[d].join(', ')})`).join(' | ');
+      slotsLine += '
+Расписание ветврача: ' + customVetDays.map(d => `${d} (${vetScheduleByDateDraft[d].join(', ')})`).join(' | ');
     } else {
-      slotsLine += `\nСлоты ветврача: ${getVetDates({ vet_dates: parseSlotList(v('vetDates'), []) }).join(', ')} | ${getVetTimes({ vet_times: parseSlotList(v('vetTimes'), []) }).join(', ')}`;
+      slotsLine += `
+Слоты ветврача: ${getVetDates({ vet_dates: parseSlotList(v('vetDates'), []) }).join(', ')} | ${getVetTimes({ vet_times: parseSlotList(v('vetTimes'), []) }).join(', ')}`;
     }
   }
   const zooChecked = Boolean(document.getElementById('isZoo')?.checked) || v('category') === 'Зоопарки';
@@ -3831,16 +3896,23 @@ function updatePreview() {
       v('zooHours') && `Часы: ${v('zooHours')}`,
       v('zooTicketPrice') && `Билеты: ${v('zooTicketPrice')}`
     ].filter(Boolean);
-    if (zParts.length) slotsLine += '\n🦁 ' + zParts.join(' · ');
+    if (zParts.length) slotsLine += '
+🦁 ' + zParts.join(' · ');
   }
 
   document.getElementById('preview').textContent =
-    `${v('kind')}${urgentMark}${lostMark}${shopMark}${groomMark}${vetMark}: ${v('title') || 'Название объявления'}\n` +
-    `Категория: ${v('category')}\n` +
-    `Город: ${v('city') || 'не указан'}\n` +
-    `Цена: ${v('price') ? v('price') + ' ' + v('currency') : v('currency')}\n` +
-    `В наличии: ${stockNum} шт.${slotsLine}\n` +
-    `${v('description') || 'Описание'}\n` +
+    `${v('kind')}${urgentMark}${lostMark}${shopMark}${groomMark}${vetMark}: ${v('title') || 'Название объявления'}
+` +
+    `Категория: ${v('category')}
+` +
+    `Город: ${v('city') || 'не указан'}
+` +
+    `Цена: ${v('price') ? v('price') + ' ' + v('currency') : v('currency')}
+` +
+    `В наличии: ${stockNum} шт.${slotsLine}
+` +
+    `${v('description') || 'Описание'}
+` +
     `Связь: ${v('contact')} ${v('phone')}`;
 }
 
@@ -4473,6 +4545,16 @@ function applyPublishModeUI() {
   const isVet = mode === 'vet';
   const isZoo = mode === 'zoo';
 
+  const modeCards = document.querySelectorAll('#publishModeCards .pub-mode-card');
+  const modeBadge = document.getElementById('publishModeBadge');
+  modeCards.forEach(card => {
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
+    if (active && modeBadge && card.dataset.badge) {
+      modeBadge.textContent = `Выбрано: ${card.dataset.badge}`;
+    }
+  });
+
   const cbUrgent = document.getElementById('isUrgent');
   const cbLost = document.getElementById('isLostFound');
   const cbShop = document.getElementById('isShop');
@@ -4518,6 +4600,16 @@ function applyPublishModeUI() {
   updatePreview();
   syncProfileUI();
 }
+
+document.querySelectorAll('#publishModeCards .pub-mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const modeSel = document.getElementById('publishMode');
+    if (modeSel && card.dataset.mode) {
+      modeSel.value = card.dataset.mode;
+      applyPublishModeUI();
+    }
+  });
+});
 
 document.getElementById('publishMode')?.addEventListener('change', applyPublishModeUI);
 document.getElementById('groomModeMultiBtn')?.addEventListener('click', () => setGroomScheduleMode('multi'));
