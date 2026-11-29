@@ -68,7 +68,15 @@
       background-color: rgba(250, 204, 21, 0.14);
       color: #FACC15;
     }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body class="min-h-screen flex items-center justify-center p-0 sm:p-4 md:p-6">
   <div id="app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-[#0B1220] sm:rounded-[34px] shadow-2xl border border-[#1E293B] flex flex-col relative overflow-hidden">
@@ -85,6 +93,9 @@
               <h1 class="text-[17px] font-extrabold tracking-tight text-white truncate">ЗооМаркет</h1>
               <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-[#2A2410] text-[#FACC15] border border-[#524311] shrink-0">
                 MINI APP
+              </span>
+              <span id="fb-sync-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#0F2A24] text-[#34D399] border border-[#194E41] truncate">
+                Firestore
               </span>
             </div>
             <p class="text-[12px] text-[#94A3B8] truncate mt-0.5">
@@ -157,15 +168,6 @@
               <span class="text-base">⭐</span>
               <span>Реклама и баннеры в топе</span>
             </button>
-            <div class="my-1 border-t border-[#223452]"></div>
-            <button
-              type="button"
-              onclick="syncFromFirebaseNow()"
-              class="w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-[#1B2C48] transition text-[13px] text-[#34D399]"
-            >
-              <span class="text-base">🔄</span>
-              <span>Обновить из Firebase</span>
-            </button>
           </div>
         </div>
       </div>
@@ -191,14 +193,14 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 mt-2">
               <span class="px-2.5 py-1 rounded-full bg-[#1C2738] border border-[#334155] text-[12px] font-bold text-[#FACC15] flex items-center gap-1">
-                100 <span>⭐</span>
+                от 100 <span>⭐</span>
               </span>
-              <span class="px-2.5 py-1 rounded-full bg-[#0F2A24] border border-[#194E41] text-[11px] font-semibold text-[#34D399]">
-                Бесплатный промо-доступ активен
+              <span id="promo-access-pill" class="px-2.5 py-1 rounded-full bg-[#1C2738] border border-[#334155] text-[11px] font-semibold text-[#CBD5E1]">
+                Баланс: <strong id="promo-stars-inline" class="text-[#FACC15]">250</strong> ⭐
               </span>
             </div>
             <p class="text-[12.5px] text-[#94A3B8] leading-relaxed mt-2.5">
-              Закрепите акцию клиники, магазина, питомника или зоопарка над каталогом на 1, 3 или 7 дней.
+              Закрепите акцию клиники, магазина, питомника или зоопарка над каталогом на 1, 3 или 7 дней с оплатой ⭐ или Telegram Stars.
             </p>
           </div>
         </div>
@@ -207,7 +209,7 @@
           onclick="openBannerBuilderModal()"
           class="mt-3.5 w-full h-11 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] active:scale-[0.99] transition text-[#0B1220] font-extrabold text-[14px] flex items-center justify-center gap-1.5 shadow-md"
         >
-          <span>Создать баннер</span>
+          <span>Создать и оплатить баннер</span>
           <span aria-hidden="true">→</span>
         </button>
       </section>
@@ -215,7 +217,7 @@
       <!-- Карточка активного «ТОП БАННЕР» -->
       <section id="active-top-banner-card" class="bg-[#121E32] border border-[#263854] rounded-2xl p-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-12 h-12 rounded-xl bg-[#1F241A] border border-[#3C3E24] flex items-center justify-center shrink-0">
+          <div id="top-banner-thumb" class="w-12 h-12 rounded-xl bg-[#1F241A] border border-[#3C3E24] flex items-center justify-center shrink-0 overflow-hidden">
             <span class="text-2xl leading-none">🦒</span>
           </div>
           <div class="min-w-0">
@@ -229,10 +231,10 @@
               </span>
             </div>
             <div id="top-banner-title" class="text-[14px] font-bold text-white truncate mt-1">
-              Открыт сезон в Зоопарке...
+              Открыт сезон в Зоопарке
             </div>
             <div id="top-banner-desc" class="text-[12px] text-[#94A3B8] truncate">
-              Экскурсии по выходным, ...
+              Экскурсии по выходным и кормление животных
             </div>
           </div>
         </div>
@@ -356,7 +358,7 @@
           </div>
 
           <div class="pt-1 flex items-center justify-between text-[13px]">
-            <span id="catalog-count-label" class="font-bold text-[#FACC15]">Загрузка из Firebase...</span>
+            <span id="catalog-count-label" class="font-bold text-[#FACC15]">0 объявлений</span>
             <button
               type="button"
               onclick="resetCatalogFilters()"
@@ -618,6 +620,23 @@
                 файл не выбран
               </span>
             </div>
+            <input
+              id="post-photo-url"
+              type="url"
+              oninput="handlePhotoUrlInput(this.value)"
+              placeholder="Или вставьте прямую ссылку на фото (https://...)"
+              class="mt-2 w-full h-10 px-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] text-[12.5px] text-white placeholder-[#64748B] focus:outline-none focus:border-[#FACC15]"
+            />
+            <div id="post-photo-preview-wrap" class="hidden mt-2 relative rounded-xl overflow-hidden border border-[#253856] bg-[#0B1220] h-32">
+              <img id="post-photo-preview-img" src="" alt="Предпросмотр фото" class="w-full h-full object-cover" />
+              <button
+                type="button"
+                onclick="clearPostPhoto()"
+                class="absolute top-2 right-2 h-7 px-2.5 rounded-lg bg-black/75 text-white text-[11px] font-bold"
+              >
+                Убрать фото
+              </button>
+            </div>
           </div>
 
           <div>
@@ -632,16 +651,22 @@
             ></textarea>
           </div>
 
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] cursor-pointer select-none">
-            <input
-              id="post-vip"
-              type="checkbox"
-              class="w-4 h-4 rounded accent-[#FACC15] cursor-pointer"
-            />
-            <span class="text-[13px] text-[#E2E8F0]">
-              Отметить как <strong class="text-[#FACC15] font-bold">VIP-витрину</strong> в ленте и карусели
-            </span>
-          </label>
+          <div class="p-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] space-y-2">
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                id="post-vip"
+                type="checkbox"
+                onchange="updatePostVipCostHint()"
+                class="w-4 h-4 rounded accent-[#FACC15] cursor-pointer"
+              />
+              <span class="text-[13px] text-[#E2E8F0]">
+                Поднять в <strong class="text-[#FACC15] font-bold">VIP-топ</strong> ленты и витрин
+              </span>
+            </label>
+            <div id="post-vip-cost-hint" class="text-[11.5px] text-[#94A3B8] pl-7">
+              Стоимость поднятия в VIP-топ: <strong class="text-[#FACC15]">50 ⭐</strong> (спишется с баланса при публикации).
+            </div>
+          </div>
 
           <div id="post-feedback" class="hidden text-[12.5px] px-3 py-2 rounded-xl"></div>
 
@@ -700,13 +725,13 @@
             <div class="w-14 h-14 rounded-2xl bg-[#262519] border border-[#474323] flex items-center justify-center shrink-0">
               <span class="text-2xl leading-none">🐶</span>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h2 id="profile-display-name" class="text-[18px] font-extrabold text-white truncate">
-                Алексей Орлов
+                Покупатель ЗооМаркет
               </h2>
-              <div class="mt-1">
-                <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#0E2C25] border border-[#195345] text-[11px] font-semibold text-[#34D399]">
-                  Бесплатные баннеры
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span id="profile-promo-status-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-[#1B2942] border border-[#2D436B] text-[11px] font-semibold text-[#CBD5E1]">
+                  Стандартный тариф ⭐
                 </span>
               </div>
               <p class="text-[12px] text-[#94A3B8] mt-1.5 flex items-center gap-1 flex-wrap">
@@ -714,6 +739,18 @@
                 <strong id="profile-stars-balance" class="text-[#FACC15] font-extrabold">250</strong>
                 <span>⭐</span>
               </p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[12.5px] font-bold text-white">Пополнение баланса звёзд (⭐)</span>
+              <span class="text-[11px] text-[#34D399] font-semibold">Мгновенно</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="topUpStars(100)" class="h-9 rounded-xl bg-[#142238] hover:bg-[#1C304F] border border-[#283E63] text-[12px] font-bold text-[#FACC15] transition">+100 ⭐</button>
+              <button type="button" onclick="topUpStars(250)" class="h-9 rounded-xl bg-[#142238] hover:bg-[#1C304F] border border-[#283E63] text-[12px] font-bold text-[#FACC15] transition">+250 ⭐</button>
+              <button type="button" onclick="topUpStars(500)" class="h-9 rounded-xl bg-[#142238] hover:bg-[#1C304F] border border-[#283E63] text-[12px] font-bold text-[#FACC15] transition">+500 ⭐</button>
             </div>
           </div>
 
@@ -733,11 +770,12 @@
             <input
               id="profile-tg-id-input"
               type="text"
+              oninput="updatePromoUiState()"
               class="w-full h-11 px-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13.5px] text-white focus:outline-none focus:border-[#FACC15]"
             />
             <p class="text-[11.5px] text-[#94A3B8] mt-1.5 leading-relaxed">
-              ID <span class="text-[#FACC15] font-semibold">9022361491</span> и
-              <span class="text-[#FACC15] font-semibold">8286892848</span> активируют бесплатное размещение баннеров.
+              Промо-аккаунты <span class="text-[#FACC15] font-semibold">9022361491</span> и
+              <span class="text-[#FACC15] font-semibold">8286892848</span> имеют бесплатный доступ к баннерам и VIP-поднятию; остальные аккаунты оплачивают размещение звёздами ⭐.
             </p>
           </div>
 
@@ -879,6 +917,14 @@
   </div>
 
   <script>
+    const PROMO_FREE_IDS = new Set(['9022361491', '8286892848']);
+    const VIP_BOOST_COST = 50;
+    const BANNER_PRICES = {
+      1: 100,
+      3: 240,
+      7: 490,
+    };
+
     const state = {
       activeTab: 'catalog',
       selectedCategory: 'Все',
@@ -886,15 +932,18 @@
         visible: true,
         city: 'Кишинёв',
         days: 7,
-        title: 'Открыт сезон в Зоопарке...',
-        desc: 'Экскурсии по выходным, ...',
+        title: 'Открыт сезон в Зоопарке',
+        desc: 'Экскурсии по выходным и кормление животных',
         emoji: '🦒',
+        photoUrl: null,
+        contact: '@savanna_zoo',
+        paidStars: 0,
       },
       profile: {
-        name: 'Алексей Орлов',
-        telegramId: '9022361491',
+        name: 'Покупатель ЗооМаркет',
+        telegramId: '',
         city: 'Бендеры',
-        contact: '@alex_pet_lover',
+        contact: '@zoomarket_user',
         stars: 250,
       },
       listings: [],
@@ -908,7 +957,32 @@
         },
       ],
       uploadedPhotoDataUrl: null,
+      uploadedPhotoUrl: null,
+      bannerBuilderDraft: {
+        title: 'Скидка 20% на корма и витамины',
+        city: 'Тирасполь',
+        days: 3,
+        desc: 'Доставка по городу в день заказа, консультация специалиста.',
+        contact: '@zoomarket_promo',
+        photoUrl: null,
+        paymentMethod: 'stars',
+      },
     };
+
+    function hasFreePromoAccess() {
+      const id = String(state.profile.telegramId || '').trim();
+      return PROMO_FREE_IDS.has(id);
+    }
+
+    function getBannerPriceStars(days) {
+      if (hasFreePromoAccess()) return 0;
+      return BANNER_PRICES[Number(days)] || 100;
+    }
+
+    function getVipBoostPriceStars() {
+      if (hasFreePromoAccess()) return 0;
+      return VIP_BOOST_COST;
+    }
 
     function formatPrice(price) {
       if (Number(price) === 0) return 'Даром / по запросу';
@@ -923,6 +997,115 @@
         'Зоопарки': '🦒',
       };
       return map[category] || '🐾';
+    }
+
+    function resolveListingPhoto(d) {
+      const candidates = [
+        d.photoUrl,
+        d.photo_url,
+        d.photo,
+        d.imageUrl,
+        d.image_url,
+        d.image,
+        Array.isArray(d.photos) ? d.photos[0] : null,
+        Array.isArray(d.images) ? d.images[0] : null,
+      ];
+      for (const raw of candidates) {
+        if (typeof raw !== 'string') continue;
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (
+          trimmed.startsWith('https://') ||
+          trimmed.startsWith('http://') ||
+          trimmed.startsWith('data:image/') ||
+          trimmed.startsWith('/') ||
+          trimmed.startsWith('./')
+        ) {
+          return trimmed;
+        }
+      }
+      return null;
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл изображения'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Некорректный формат изображения'));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updatePromoUiState() {
+      const inputEl = document.getElementById('profile-tg-id-input');
+      if (inputEl) {
+        state.profile.telegramId = inputEl.value.trim();
+      }
+      const free = hasFreePromoAccess();
+      const promoPill = document.getElementById('promo-access-pill');
+      const profBadge = document.getElementById('profile-promo-status-badge');
+      const starsBalanceEl = document.getElementById('profile-stars-balance');
+      const inlineStarsEl = document.getElementById('promo-stars-inline');
+
+      if (starsBalanceEl) starsBalanceEl.textContent = String(state.profile.stars);
+      if (inlineStarsEl) inlineStarsEl.textContent = String(state.profile.stars);
+
+      if (promoPill) {
+        if (free) {
+          promoPill.className = 'px-2.5 py-1 rounded-full bg-[#0F2A24] border border-[#194E41] text-[11px] font-semibold text-[#34D399]';
+          promoPill.innerHTML = 'Промо-доступ: 0 ⭐ активно';
+        } else {
+          promoPill.className = 'px-2.5 py-1 rounded-full bg-[#1C2738] border border-[#334155] text-[11px] font-semibold text-[#CBD5E1]';
+          promoPill.innerHTML = `Баланс: <strong id="promo-stars-inline" class="text-[#FACC15]">${state.profile.stars}</strong> ⭐`;
+        }
+      }
+
+      if (profBadge) {
+        if (free) {
+          profBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-[#0E2C25] border border-[#195345] text-[11px] font-semibold text-[#34D399]';
+          profBadge.textContent = 'Промо-тариф (0 ⭐)';
+        } else {
+          profBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-[#1B2942] border border-[#2D436B] text-[11px] font-semibold text-[#CBD5E1]';
+          profBadge.textContent = `Баланс: ${state.profile.stars} ⭐`;
+        }
+      }
+
+      updatePostVipCostHint();
+    }
+
+    function updatePostVipCostHint() {
+      const hint = document.getElementById('post-vip-cost-hint');
+      if (!hint) return;
+      const cost = getVipBoostPriceStars();
+      if (cost === 0) {
+        hint.innerHTML = 'Для вашего ID поднятие в VIP-топ доступно <strong class="text-[#34D399]">бесплатно (0 ⭐)</strong>.';
+      } else {
+        hint.innerHTML = `Стоимость поднятия в VIP-топ: <strong class="text-[#FACC15]">${cost} ⭐</strong> (на балансе: <strong class="text-white">${state.profile.stars} ⭐</strong>).`;
+      }
+    }
+
+    async function topUpStars(amount) {
+      const addVal = Number(amount) || 0;
+      if (addVal <= 0) return;
+      state.profile.stars = Number(state.profile.stars || 0) + addVal;
+      pushHistory(`Пополнен баланс на +${addVal} ⭐ (итого ${state.profile.stars} ⭐)`);
+      updatePromoUiState();
+      if (typeof window.__fb?.persistProfile === 'function') {
+        await window.__fb.persistProfile();
+      }
     }
 
     function normalizeFirebaseAd(docSnap) {
@@ -979,7 +1162,7 @@
         price,
         contact: String(d.contact || d.phone || d.telegram || d.author_username || state.profile.contact || '@zoomarket_user').trim(),
         emoji: d.emoji || getCategoryEmoji(category),
-        photoUrl: d.photoUrl || d.photo_url || d.image || d.imageUrl || null,
+        photoUrl: resolveListingPhoto(d),
         description: String(d.description || d.text || d.desc || '').trim(),
         isVip: Boolean(d.isVip ?? d.is_vip ?? d.vip ?? d.boosted ?? d.is_boosted ?? false),
         createdAt,
@@ -1102,9 +1285,10 @@
       const vipContainer = document.getElementById('vip-showcase-list');
       if (vipContainer) {
         vipContainer.innerHTML = vipItems.map((item) => {
+          const fallbackEmoji = item.emoji || getCategoryEmoji(item.category);
           const mediaHtml = item.photoUrl
-            ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'" />`
-            : `<span class="text-3xl leading-none">${item.emoji || getCategoryEmoji(item.category)}</span>`;
+            ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className:'text-3xl leading-none', textContent:'${fallbackEmoji}'}))" />`
+            : `<span class="text-3xl leading-none">${fallbackEmoji}</span>`;
           return `
             <div onclick="openListingModal('${item.id}')" class="w-[185px] shrink-0 rounded-2xl bg-[#0D1626] hover:bg-[#121F36] border border-[#243652] p-2.5 cursor-pointer transition flex flex-col justify-between">
               <div class="h-24 w-full rounded-xl bg-[#0B1220] border border-[#1B2B46] flex items-center justify-center overflow-hidden">
@@ -1143,13 +1327,25 @@
           ? 'bg-[#251C3D] text-[#C4B5FD] border border-[#3E2F66]'
           : 'bg-[#0F2A24] text-[#34D399] border border-[#194E41]';
 
+        const fallbackEmoji = item.emoji || getCategoryEmoji(item.category);
         const mediaBlock = item.photoUrl
-          ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
-          : `<span class="text-4xl leading-none select-none">${item.emoji || getCategoryEmoji(item.category)}</span>`;
+          ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className:'text-4xl leading-none select-none', textContent:'${fallbackEmoji}'}))" />`
+          : `<span class="text-4xl leading-none select-none">${fallbackEmoji}</span>`;
+
+        const boostBtnHtml = item.isVip
+          ? `<span class="h-9 px-2.5 rounded-xl bg-[#2A230F] border border-[#524311] text-[#FACC15] font-bold text-[11.5px] flex items-center">VIP ★</span>`
+          : `<button
+              type="button"
+              onclick="openBoostListingModal('${item.id}')"
+              class="h-9 px-2.5 rounded-xl bg-[#1F293D] hover:bg-[#283652] active:scale-95 transition text-[#FACC15] border border-[#3B4D6B] font-bold text-[11.5px]"
+              title="Поднять в топ"
+            >
+              ★ В топ
+            </button>`;
 
         return `
           <article class="rounded-2xl bg-[#121E32] border border-[#1E2E4A] overflow-hidden">
-            <div class="relative h-40 w-full bg-[#0D1626] flex items-center justify-center border-b border-[#1A2942]">
+            <div class="relative h-44 w-full bg-[#0D1626] flex items-center justify-center border-b border-[#1A2942] overflow-hidden">
               <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10">
                 ${item.isVip ? `<span class="px-2.5 py-0.5 rounded-md bg-[#FACC15] text-[#0B1220] text-[11px] font-extrabold uppercase">VIP</span>` : ''}
                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${typeBadgeStyle}">
@@ -1187,22 +1383,23 @@
               </p>
 
               <div class="pt-1 flex items-center justify-between gap-2">
-                <div class="text-[15.5px] font-extrabold text-[#FACC15]">
+                <div class="text-[15px] font-extrabold text-[#FACC15] shrink-0">
                   ${formatPrice(item.price)}
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                  ${boostBtnHtml}
                   <button
                     type="button"
                     onclick="addToCart('${item.id}')"
-                    class="h-9 px-3.5 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] active:scale-95 transition text-[#0B1220] font-extrabold text-[12.5px]"
+                    class="h-9 px-3 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] active:scale-95 transition text-[#0B1220] font-extrabold text-[12px]"
                   >
                     + В корзину
                   </button>
                   <button
                     type="button"
                     onclick="openListingModal('${item.id}')"
-                    class="h-9 px-3.5 rounded-xl bg-[#182740] hover:bg-[#213557] active:scale-95 transition text-white font-semibold text-[12.5px] border border-[#283E63]"
+                    class="h-9 px-3 rounded-xl bg-[#182740] hover:bg-[#213557] active:scale-95 transition text-white font-semibold text-[12px] border border-[#283E63]"
                   >
                     Открыть
                   </button>
@@ -1272,18 +1469,25 @@
     }
 
     function addToCart(listingId) {
+      const item = state.listings.find((i) => i.id === listingId);
+      if (!item) return;
+
       const existing = state.cart.find((c) => c.listingId === listingId);
       if (existing) {
         existing.qty += 1;
       } else {
-        state.cart.push({ listingId, qty: 1 });
+        state.cart.push({
+          listingId,
+          qty: 1,
+          title: item.title,
+          price: Number(item.price) || 0,
+          city: item.city,
+          emoji: item.emoji || getCategoryEmoji(item.category),
+        });
       }
       updateCartBadge();
-      const item = state.listings.find((i) => i.id === listingId);
-      if (item) {
-        pushHistory(`Добавлено в корзину: «${item.title}»`);
-        openCartModal();
-      }
+      pushHistory(`Добавлено в корзину: «${item.title}»`);
+      openCartModal();
     }
 
     function changeCartQty(listingId, delta) {
@@ -1297,17 +1501,60 @@
       openCartModal();
     }
 
-    function checkoutCart() {
+    async function checkoutCart() {
       if (state.cart.length === 0) return;
-      const totalAmount = state.cart.reduce((sum, entry) => {
+
+      const orderItems = state.cart.map((entry) => {
         const item = state.listings.find((i) => i.id === entry.listingId);
-        return sum + (item ? Number(item.price) * entry.qty : 0);
-      }, 0);
-      pushHistory(`Оформлен заказ на сумму ${totalAmount.toLocaleString('ru-RU')} ₽`);
+        return {
+          listingId: entry.listingId,
+          title: item ? item.title : (entry.title || 'Позиция каталога'),
+          price: item ? Number(item.price) || 0 : (Number(entry.price) || 0),
+          qty: entry.qty,
+        };
+      });
+
+      const totalAmount = orderItems.reduce((sum, row) => sum + row.price * row.qty, 0);
+
+      if (window.__fb?.db && window.__fb?.addDoc && window.__fb?.collection) {
+        try {
+          await window.__fb.addDoc(window.__fb.collection(window.__fb.db, 'orders'), {
+            items: orderItems,
+            totalAmount,
+            buyerName: state.profile.name,
+            buyerContact: state.profile.contact,
+            buyerId: state.profile.telegramId || 'guest',
+            city: state.profile.city,
+            status: 'created',
+            createdAt: window.__fb.serverTimestamp(),
+          });
+        } catch (err) {
+          console.error('Ошибка сохранения заказа в Firestore:', err);
+        }
+      }
+
+      pushHistory(`Оформлен заказ (${orderItems.length} поз.) на сумму ${totalAmount.toLocaleString('ru-RU')} ₽`);
       state.cart = [];
       updateCartBadge();
       renderMyListings();
-      openCartModal();
+
+      const card = document.getElementById('detail-modal-card');
+      const modal = document.getElementById('detail-modal');
+      if (card && modal) {
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-[16px] font-extrabold text-white">Заказ оформлен</h3>
+            <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-[#1A2942] text-[#CBD5E1]">✕</button>
+          </div>
+          <div class="py-4 text-center space-y-2">
+            <div class="text-3xl">✅</div>
+            <div class="text-[15px] font-bold text-white">Спасибо за заказ в ЗооМаркет!</div>
+            <p class="text-[12.5px] text-[#94A3B8]">Сумма заказа: <strong class="text-[#FACC15]">${totalAmount.toLocaleString('ru-RU')} ₽</strong>. Запись добавлена в историю раздела «Мои».</p>
+          </div>
+          <button type="button" onclick="closeDetailModal()" class="w-full h-11 rounded-xl bg-[#FACC15] text-[#0B1220] font-extrabold text-[13.5px]">Продолжить покупки</button>
+        `;
+        modal.classList.remove('hidden');
+      }
     }
 
     function openCartModal() {
@@ -1335,19 +1582,20 @@
       let total = 0;
       const rowsHtml = state.cart.map((entry) => {
         const item = state.listings.find((i) => i.id === entry.listingId);
-        if (!item) return '';
-        const lineSum = Number(item.price) * entry.qty;
+        const title = item ? item.title : (entry.title || 'Позиция каталога');
+        const unitPrice = item ? Number(item.price) || 0 : (Number(entry.price) || 0);
+        const lineSum = unitPrice * entry.qty;
         total += lineSum;
         return `
           <div class="p-3 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-between gap-2.5">
             <div class="min-w-0">
-              <div class="text-[13.5px] font-bold text-white truncate">${item.title}</div>
-              <div class="text-[12px] text-[#FACC15] font-bold mt-0.5">${formatPrice(item.price)} · ×${entry.qty}</div>
+              <div class="text-[13.5px] font-bold text-white truncate">${title}</div>
+              <div class="text-[12px] text-[#FACC15] font-bold mt-0.5">${formatPrice(unitPrice)} · ×${entry.qty}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-[#182740] text-white font-bold">−</button>
+              <button type="button" onclick="changeCartQty('${entry.listingId}', -1)" class="w-7 h-7 rounded-lg bg-[#182740] text-white font-bold">−</button>
               <span class="text-[13px] font-bold px-1">${entry.qty}</span>
-              <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-[#182740] text-white font-bold">+</button>
+              <button type="button" onclick="changeCartQty('${entry.listingId}', 1)" class="w-7 h-7 rounded-lg bg-[#182740] text-white font-bold">+</button>
             </div>
           </div>
         `;
@@ -1376,9 +1624,14 @@
       const modal = document.getElementById('detail-modal');
       if (!item || !card || !modal) return;
 
+      const fallbackEmoji = item.emoji || getCategoryEmoji(item.category);
       const mediaHtml = item.photoUrl
-        ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-44 object-cover rounded-xl" onerror="this.style.display='none'" />`
-        : `<div class="h-36 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl">${item.emoji || getCategoryEmoji(item.category)}</div>`;
+        ? `<img src="${item.photoUrl}" alt="${item.title}" class="w-full h-48 object-cover rounded-xl" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'h-36 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl', textContent:'${fallbackEmoji}'}))" />`
+        : `<div class="h-36 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl">${fallbackEmoji}</div>`;
+
+      const boostSection = item.isVip
+        ? `<div class="px-3 py-2 rounded-xl bg-[#2A230F] border border-[#524311] text-[12px] text-[#FACC15] font-semibold">Объявление уже размещено в VIP-топе</div>`
+        : `<button type="button" onclick="openBoostListingModal('${item.id}')" class="w-full h-10 rounded-xl bg-[#1A2942] hover:bg-[#223557] border border-[#2E4670] text-[#FACC15] font-bold text-[12.5px]">★ Поднять объявление в VIP-топ (${getVipBoostPriceStars() === 0 ? '0 ⭐' : getVipBoostPriceStars() + ' ⭐'})</button>`;
 
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -1395,6 +1648,7 @@
         </div>
         <p class="text-[13px] text-[#CBD5E1] leading-relaxed">${item.description}</p>
         <div class="text-[18px] font-extrabold text-[#FACC15]">${formatPrice(item.price)}</div>
+        ${boostSection}
         <div class="flex items-center gap-2.5 pt-1">
           <button type="button" onclick="addToCart('${item.id}')" class="flex-1 h-11 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] text-[#0B1220] font-extrabold text-[13.5px]">
             + В корзину
@@ -1407,26 +1661,172 @@
       modal.classList.remove('hidden');
     }
 
+    function openBoostListingModal(listingId) {
+      const item = state.listings.find((i) => i.id === listingId);
+      const card = document.getElementById('detail-modal-card');
+      const modal = document.getElementById('detail-modal');
+      if (!item || !card || !modal) return;
+
+      const cost = getVipBoostPriceStars();
+      const enoughStars = state.profile.stars >= cost;
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-[16px] font-extrabold text-white">Оплата VIP-поднятия в топ</h3>
+          <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-[#1A2942] text-[#CBD5E1]">✕</button>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0B1322] border border-[#20324F] space-y-1">
+          <div class="text-[11px] font-bold uppercase text-[#FACC15]">Объявление</div>
+          <div class="text-[14px] font-bold text-white">${item.title}</div>
+          <div class="text-[12px] text-[#94A3B8]">📍 ${item.city} · ${formatPrice(item.price)}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#182740] border border-[#2A3E63] space-y-2 text-[12.5px]">
+          <div class="flex items-center justify-between">
+            <span class="text-[#94A3B8]">Тариф VIP-топа:</span>
+            <strong class="text-[#FACC15] font-extrabold">${cost === 0 ? '0 ⭐ (Промо)' : cost + ' ⭐'}</strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#94A3B8]">Ваш баланс:</span>
+            <strong class="text-white font-bold">${state.profile.stars} ⭐</strong>
+          </div>
+        </div>
+        <div id="boost-payment-error" class="hidden text-[12px] text-[#FCA5A5] bg-[#3B1519] border border-[#7F1D1D] rounded-xl px-3 py-2"></div>
+        <div class="space-y-2">
+          <button
+            type="button"
+            onclick="confirmPayVipBoost('${item.id}')"
+            class="w-full h-11 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] text-[#0B1220] font-extrabold text-[13.5px]"
+          >
+            ${cost === 0 ? 'Активировать VIP бесплатно (0 ⭐)' : (enoughStars ? `Оплатить ${cost} ⭐ и поднять в топ` : `Пополнить и оплатить ${cost} ⭐`)}
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="w-full h-10 rounded-xl bg-[#182740] text-[#CBD5E1] font-semibold text-[12.5px]">
+            Отмена
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    async function confirmPayVipBoost(listingId) {
+      const item = state.listings.find((i) => i.id === listingId);
+      const errBox = document.getElementById('boost-payment-error');
+      if (!item) return;
+
+      const cost = getVipBoostPriceStars();
+      if (state.profile.stars < cost) {
+        if (errBox) {
+          errBox.textContent = `Недостаточно звёзд на балансе (нужно ${cost} ⭐, у вас ${state.profile.stars} ⭐). Пополните баланс в Профиле или нажмите оплату после пополнения.`;
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (cost > 0) {
+        state.profile.stars = Number(state.profile.stars) - cost;
+      }
+      item.isVip = true;
+      item.createdAt = Date.now();
+
+      if (window.__fb?.db && window.__fb?.setDoc && window.__fb?.doc) {
+        try {
+          await window.__fb.setDoc(
+            window.__fb.doc(window.__fb.db, 'ads', item.id),
+            {
+              isVip: true,
+              boostedAt: window.__fb.serverTimestamp(),
+              boostPaidStars: cost,
+            },
+            { merge: true }
+          );
+          await window.__fb.addDoc(window.__fb.collection(window.__fb.db, 'payments'), {
+            type: 'vip_boost',
+            listingId: item.id,
+            listingTitle: item.title,
+            amountStars: cost,
+            userId: state.profile.telegramId || 'guest',
+            createdAt: window.__fb.serverTimestamp(),
+          });
+        } catch (err) {
+          console.error('Ошибка записи VIP-оплаты в Firestore:', err);
+        }
+      }
+
+      pushHistory(`Оплачено поднятие в VIP-топ для «${item.title}» (${cost} ⭐)`);
+      updatePromoUiState();
+      refreshAllViews();
+      closeDetailModal();
+    }
+
     function closeDetailModal() {
       const modal = document.getElementById('detail-modal');
       if (modal) modal.classList.add('hidden');
     }
 
-    function handlePhotoSelected(input) {
+    async function handlePhotoSelected(input) {
       const label = document.getElementById('post-photo-label');
       if (!input.files || !input.files[0]) {
         state.uploadedPhotoDataUrl = null;
         if (label) label.textContent = 'файл не выбран';
+        renderPostPhotoPreview();
         return;
       }
       const file = input.files[0];
       if (label) label.textContent = file.name;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.uploadedPhotoDataUrl = reader.result;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await compressImageFile(file, 800, 0.78);
+        state.uploadedPhotoDataUrl = compressed;
+        const urlInput = document.getElementById('post-photo-url');
+        if (urlInput) urlInput.value = '';
+        state.uploadedPhotoUrl = null;
+        renderPostPhotoPreview();
+      } catch (err) {
+        const feedback = document.getElementById('post-feedback');
+        if (feedback) {
+          feedback.className = 'text-[12.5px] text-[#FCA5A5] bg-[#3B1519] border border-[#7F1D1D] rounded-xl px-3 py-2';
+          feedback.textContent = err.message || 'Ошибка обработки фото';
+          feedback.classList.remove('hidden');
+        }
+      }
+    }
+
+    function handlePhotoUrlInput(val) {
+      const clean = String(val || '').trim();
+      state.uploadedPhotoUrl = clean || null;
+      if (clean) {
+        state.uploadedPhotoDataUrl = null;
+        const fileInput = document.getElementById('post-photo-input');
+        const label = document.getElementById('post-photo-label');
+        if (fileInput) fileInput.value = '';
+        if (label) label.textContent = 'используется ссылка';
+      }
+      renderPostPhotoPreview();
+    }
+
+    function clearPostPhoto() {
+      state.uploadedPhotoDataUrl = null;
+      state.uploadedPhotoUrl = null;
+      const fileInput = document.getElementById('post-photo-input');
+      const urlInput = document.getElementById('post-photo-url');
+      const label = document.getElementById('post-photo-label');
+      if (fileInput) fileInput.value = '';
+      if (urlInput) urlInput.value = '';
+      if (label) label.textContent = 'файл не выбран';
+      renderPostPhotoPreview();
+    }
+
+    function renderPostPhotoPreview() {
+      const wrap = document.getElementById('post-photo-preview-wrap');
+      const img = document.getElementById('post-photo-preview-img');
+      const activeSrc = state.uploadedPhotoDataUrl || state.uploadedPhotoUrl;
+      if (!wrap || !img) return;
+      if (activeSrc) {
+        img.src = activeSrc;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
     }
 
     async function submitNewListing() {
@@ -1447,7 +1847,20 @@
         return;
       }
 
+      const vipCost = isVip ? getVipBoostPriceStars() : 0;
+      if (isVip && state.profile.stars < vipCost) {
+        feedback.className = 'text-[12.5px] text-[#FCA5A5] bg-[#3B1519] border border-[#7F1D1D] rounded-xl px-3 py-2';
+        feedback.textContent = `Недостаточно звёзд для VIP-топа (нужно ${vipCost} ⭐, на балансе ${state.profile.stars} ⭐). Пополните баланс в разделе «Профиль».`;
+        feedback.classList.remove('hidden');
+        return;
+      }
+
       feedback.classList.add('hidden');
+      if (isVip && vipCost > 0) {
+        state.profile.stars = Number(state.profile.stars) - vipCost;
+      }
+
+      const resolvedPhoto = state.uploadedPhotoDataUrl || state.uploadedPhotoUrl || null;
 
       const adPayload = {
         title,
@@ -1458,7 +1871,7 @@
         contact,
         description: desc,
         isVip,
-        photoUrl: state.uploadedPhotoDataUrl && !String(state.uploadedPhotoDataUrl).startsWith('data:') ? state.uploadedPhotoDataUrl : null,
+        photoUrl: resolvedPhoto,
         author_id: String(state.profile.telegramId || ''),
         author_name: String(state.profile.name || ''),
         createdAt: Date.now(),
@@ -1472,6 +1885,17 @@
             createdAt: window.__fb.serverTimestamp(),
           });
           docId = refDoc.id;
+
+          if (isVip) {
+            await window.__fb.addDoc(window.__fb.collection(window.__fb.db, 'payments'), {
+              type: 'vip_boost_on_create',
+              listingId: docId,
+              listingTitle: title,
+              amountStars: vipCost,
+              userId: state.profile.telegramId || 'guest',
+              createdAt: window.__fb.serverTimestamp(),
+            });
+          }
         } catch (err) {
           feedback.className = 'text-[12.5px] text-[#FCA5A5] bg-[#3B1519] border border-[#7F1D1D] rounded-xl px-3 py-2';
           feedback.textContent = `Ошибка записи в Firebase: ${err.message || err.code || 'проверьте правила доступа'}`;
@@ -1484,117 +1908,33 @@
         ...adPayload,
         id: docId,
         emoji: getCategoryEmoji(category),
-        photoUrl: state.uploadedPhotoDataUrl,
+        photoUrl: resolvedPhoto,
         isMine: true,
         hidden: false,
       };
 
       state.listings = [createdItem, ...state.listings.filter((i) => i.id !== docId)];
-      pushHistory(`Опубликовано объявление «${title}»`);
+      pushHistory(
+        isVip
+          ? `Опубликовано VIP-объявление «${title}» (оплачено ${vipCost} ⭐)`
+          : `Опубликовано объявление «${title}»`
+      );
 
       document.getElementById('post-title').value = '';
       document.getElementById('post-desc').value = '';
       document.getElementById('post-contact').value = '';
       document.getElementById('post-vip').checked = false;
-      document.getElementById('post-photo-label').textContent = 'файл не выбран';
-      state.uploadedPhotoDataUrl = null;
+      clearPostPhoto();
+      updatePromoUiState();
 
       refreshAllViews();
       switchTab('my');
     }
-
-    function updateMyCountBadge() {
-      const myCount = state.listings.filter((i) => !i.hidden && i.isMine).length;
-      const pillBadge = document.getElementById('pill-my-count');
-      if (pillBadge) pillBadge.textContent = String(myCount);
-    }
-
-    function pushHistory(text) {
-      state.history.unshift({
-        id: `h-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        text,
-        time: 'Сегодня',
-      });
-    }
-
-    function renderMyListings() {
-      updateMyCountBadge();
-      const myItems = state.listings.filter((i) => !i.hidden && i.isMine);
-      const container = document.getElementById('my-listings-container');
-      const historyContainer = document.getElementById('my-history-container');
-
-      if (container) {
-        if (myItems.length === 0) {
-          container.innerHTML = `
-            <div class="rounded-2xl bg-[#121E32] border border-[#1E2E4A] p-6 text-center space-y-1.5">
-              <div class="text-[14.5px] font-bold text-white leading-snug">
-                Вы ещё не создали объявлений в этом сеансе
-              </div>
-              <p class="text-[12.5px] text-[#94A3B8]">
-                Нажмите «+ Новое объявление», чтобы добавить товар, питомца, услугу или билет.
-              </p>
-            </div>
-          `;
-        } else {
-          container.innerHTML = myItems.map((item) => `
-            <div class="rounded-2xl bg-[#121E32] border border-[#1E2E4A] p-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded bg-[#0F2A24] text-[#34D399] text-[10.5px] font-semibold">Активно</span>
-                  ${item.isVip ? `<span class="px-2 py-0.5 rounded bg-[#FACC15] text-[#0B1220] text-[10.5px] font-extrabold">VIP</span>` : ''}
-                </div>
-                <div class="text-[14px] font-bold text-white truncate mt-1">${item.title}</div>
-                <div class="text-[12px] text-[#94A3B8]">${item.city} · <span class="text-[#FACC15] font-bold">${formatPrice(item.price)}</span></div>
-              </div>
-              <button
-                type="button"
-                onclick="deleteMyListing('${item.id}')"
-                class="h-9 px-3 rounded-xl bg-[#271822] hover:bg-[#3A1F2E] text-[#FCA5A5] text-[12px] font-semibold shrink-0"
-              >
-                Удалить
-              </button>
-            </div>
-          `).join('');
-        }
-      }
-
-      if (historyContainer) {
-        historyContainer.innerHTML = state.history.map((h) => `
-          <div class="rounded-2xl bg-[#121E32] border border-[#1E2E4A] px-3.5 py-3 flex items-center justify-between gap-3">
-            <span class="text-[13px] text-[#E2E8F0]">${h.text}</span>
-            <span class="text-[12px] text-[#94A3B8] shrink-0">${h.time}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    async function deleteMyListing(id) {
-      const item = state.listings.find((i) => i.id === id);
-      if (window.__fb?.db && window.__fb?.deleteDoc && window.__fb?.doc && id) {
-        try {
-          await window.__fb.deleteDoc(window.__fb.doc(window.__fb.db, 'ads', id));
-        } catch (_) {}
-      }
-      state.listings = state.listings.filter((i) => i.id !== id);
-      state.favorites = state.favorites.filter((fid) => fid !== id);
-      if (item) pushHistory(`Удалено объявление «${item.title}»`);
-      refreshAllViews();
-    }
-
-    function syncProfileForm() {
-      document.getElementById('profile-display-name').textContent = state.profile.name;
-      document.getElementById('profile-stars-balance').textContent = String(state.profile.stars);
-      document.getElementById('profile-name-input').value = state.profile.name;
-      document.getElementById('profile-tg-id-input').value = state.profile.telegramId;
-      document.getElementById('profile-city-select').value = state.profile.city;
-      document.getElementById('profile-contact-input').value = state.profile.contact;
-    }
-
-    function saveProfileSettings() {
-      const name = document.getElementById('profile-name-input').value.trim() || 'Алексей Орлов';
-      const telegramId = document.getElementById('profile-tg-id-input').value.trim() || '9022361491';
+    async function saveProfileSettings() {
+      const name = document.getElementById('profile-name-input').value.trim() || 'Покупатель ЗооМаркет';
+      const telegramId = document.getElementById('profile-tg-id-input').value.trim();
       const city = document.getElementById('profile-city-select').value;
-      const contact = document.getElementById('profile-contact-input').value.trim() || '@alex_pet_lover';
+      const contact = document.getElementById('profile-contact-input').value.trim() || '@zoomarket_user';
 
       state.profile.name = name;
       state.profile.telegramId = telegramId;
@@ -1602,7 +1942,12 @@
       state.profile.contact = contact;
 
       document.getElementById('profile-display-name').textContent = name;
+      updatePromoUiState();
       pushHistory('Обновлены настройки профиля');
+
+      if (typeof window.__fb?.persistProfile === 'function') {
+        await window.__fb.persistProfile();
+      }
 
       const toast = document.getElementById('profile-saved-toast');
       if (toast) {
@@ -1617,18 +1962,44 @@
       if (card) card.classList.add('hidden');
     }
 
+    function renderTopBannerCard() {
+      const card = document.getElementById('active-top-banner-card');
+      const thumb = document.getElementById('top-banner-thumb');
+      const metaEl = document.getElementById('top-banner-meta');
+      const titleEl = document.getElementById('top-banner-title');
+      const descEl = document.getElementById('top-banner-desc');
+      const b = state.topBanner;
+
+      if (card) card.classList.toggle('hidden', b.visible === false);
+      if (metaEl) metaEl.textContent = `${b.city} · ${b.days} дн.`;
+      if (titleEl) titleEl.textContent = b.title;
+      if (descEl) descEl.textContent = b.desc;
+
+      if (thumb) {
+        if (b.photoUrl) {
+          thumb.innerHTML = `<img src="${b.photoUrl}" alt="${b.title}" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className:'text-2xl leading-none', textContent:'${b.emoji || '🦒'}'}))" />`;
+        } else {
+          thumb.innerHTML = `<span class="text-2xl leading-none">${b.emoji || '🦒'}</span>`;
+        }
+      }
+    }
+
     function openBannerPreviewModal() {
       const b = state.topBanner;
       const card = document.getElementById('detail-modal-card');
       const modal = document.getElementById('detail-modal');
+      const mediaHtml = b.photoUrl
+        ? `<img src="${b.photoUrl}" alt="${b.title}" class="w-full h-40 object-cover rounded-xl" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'h-32 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl', textContent:'${b.emoji || '🦒'}'}))" />`
+        : `<div class="h-32 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl">${b.emoji || '🦒'}</div>`;
+
       card.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="px-2.5 py-0.5 rounded bg-[#FACC15] text-[#0B1220] text-[11px] font-extrabold">ТОП БАННЕР</span>
           <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-[#1A2942] text-[#CBD5E1]">✕</button>
         </div>
-        <div class="h-32 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-center text-5xl">${b.emoji}</div>
+        ${mediaHtml}
         <div>
-          <div class="text-[12px] text-[#94A3B8]">📍 ${b.city} · Срок: ${b.days} дн.</div>
+          <div class="text-[12px] text-[#94A3B8]">📍 ${b.city} · Срок: ${b.days} дн. · Контакт: <span class="text-white font-semibold">${b.contact || '@zoomarket'}</span></div>
           <h3 class="text-[16px] font-extrabold text-white mt-1">${b.title}</h3>
           <p class="text-[13px] text-[#CBD5E1] mt-1.5">${b.desc}</p>
         </div>
@@ -1640,49 +2011,122 @@
     function openBannerBuilderModal() {
       const card = document.getElementById('detail-modal-card');
       const modal = document.getElementById('detail-modal');
+      const draft = state.bannerBuilderDraft;
+      const selectedDays = Number(draft.days) || 3;
+      const priceStars = getBannerPriceStars(selectedDays);
+
       card.innerHTML = `
         <div class="flex items-center justify-between">
-          <h3 class="text-[16px] font-extrabold text-white">Конструктор ТОП-баннера</h3>
+          <h3 class="text-[16px] font-extrabold text-white">Оплата и размещение ТОП-баннера</h3>
           <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-[#1A2942] text-[#CBD5E1]">✕</button>
         </div>
-        <div class="px-3 py-2 rounded-xl bg-[#0E2C25] border border-[#195345] text-[12px] text-[#34D399] font-medium">
-          Бесплатный промо-доступ активен для вашего аккаунта
+        <div class="p-3 rounded-xl bg-[#0B1322] border border-[#20324F] flex items-center justify-between text-[12px]">
+          <span class="text-[#94A3B8]">Баланс звёзд: <strong class="text-[#FACC15]">${state.profile.stars} ⭐</strong></span>
+          <span id="banner-builder-price-badge" class="px-2.5 py-0.5 rounded-md bg-[#2A230F] text-[#FACC15] font-extrabold">
+            ${priceStars === 0 ? '0 ⭐ (Промо)' : priceStars + ' ⭐'}
+          </span>
         </div>
         <div>
           <label class="block text-[12.5px] font-semibold text-[#E2E8F0] mb-1">Заголовок акции</label>
-          <input id="banner-input-title" type="text" value="Открыт сезон в Зоопарке..." class="w-full h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white" />
+          <input id="banner-input-title" type="text" value="${draft.title}" class="w-full h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white" />
         </div>
         <div>
-          <label class="block text-[12.5px] font-semibold text-[#E2E8F0] mb-1">Город и срок</label>
+          <label class="block text-[12.5px] font-semibold text-[#E2E8F0] mb-1">Город и срок размещения</label>
           <div class="grid grid-cols-2 gap-2">
             <select id="banner-input-city" class="tma-select h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white">
-              <option value="Кишинёв" selected>Кишинёв</option>
-              <option value="Тирасполь">Тирасполь</option>
-              <option value="Бендеры">Бендеры</option>
+              <option value="Кишинёв" ${draft.city === 'Кишинёв' ? 'selected' : ''}>Кишинёв</option>
+              <option value="Тирасполь" ${draft.city === 'Тирасполь' ? 'selected' : ''}>Тирасполь</option>
+              <option value="Бендеры" ${draft.city === 'Бендеры' ? 'selected' : ''}>Бендеры</option>
+              <option value="Рыбница" ${draft.city === 'Рыбница' ? 'selected' : ''}>Рыбница</option>
+              <option value="Бельцы" ${draft.city === 'Бельцы' ? 'selected' : ''}>Бельцы</option>
             </select>
-            <select id="banner-input-days" class="tma-select h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white">
-              <option value="1">1 день</option>
-              <option value="3">3 дня</option>
-              <option value="7" selected>7 дн.</option>
+            <select id="banner-input-days" onchange="updateBannerBuilderPricePreview()" class="tma-select h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white">
+              <option value="1" ${selectedDays === 1 ? 'selected' : ''}>1 день (${getBannerPriceStars(1)} ⭐)</option>
+              <option value="3" ${selectedDays === 3 ? 'selected' : ''}>3 дня (${getBannerPriceStars(3)} ⭐)</option>
+              <option value="7" ${selectedDays === 7 ? 'selected' : ''}>7 дн. (${getBannerPriceStars(7)} ⭐)</option>
             </select>
           </div>
         </div>
         <div>
           <label class="block text-[12.5px] font-semibold text-[#E2E8F0] mb-1">Короткое описание</label>
-          <input id="banner-input-desc" type="text" value="Экскурсии по выходным, ..." class="w-full h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white" />
+          <input id="banner-input-desc" type="text" value="${draft.desc}" class="w-full h-10 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[13px] text-white" />
         </div>
-        <button type="button" onclick="applyTopBannerFromBuilder()" class="w-full h-11 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] text-[#0B1220] font-extrabold text-[13.5px]">
-          Закрепить баннер в топе
+        <div>
+          <label class="block text-[12.5px] font-semibold text-[#E2E8F0] mb-1">Фото баннера (файл или ссылка)</label>
+          <div class="flex items-center gap-2">
+            <label class="h-9 px-3 rounded-xl bg-[#182740] hover:bg-[#213557] text-[#FACC15] text-[12px] font-bold flex items-center cursor-pointer shrink-0">
+              <span>Файл</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleBannerBuilderFile(this)" />
+            </label>
+            <input id="banner-input-photo-url" type="url" value="${draft.photoUrl && !draft.photoUrl.startsWith('data:') ? draft.photoUrl : ''}" placeholder="https://..." class="w-full h-9 px-3 rounded-xl bg-[#0B1322] border border-[#20324F] text-[12.5px] text-white" />
+          </div>
+        </div>
+        <div id="banner-builder-error" class="hidden text-[12px] text-[#FCA5A5] bg-[#3B1519] border border-[#7F1D1D] rounded-xl px-3 py-2"></div>
+        <button id="banner-pay-submit-btn" type="button" onclick="applyTopBannerFromBuilder()" class="w-full h-11 rounded-xl bg-[#FACC15] hover:bg-[#F5C400] text-[#0B1220] font-extrabold text-[13.5px]">
+          ${priceStars === 0 ? 'Закрепить баннер (0 ⭐)' : `Оплатить ${priceStars} ⭐ и закрепить в топе`}
         </button>
       `;
       modal.classList.remove('hidden');
     }
 
-    function applyTopBannerFromBuilder() {
-      const title = document.getElementById('banner-input-title').value.trim() || 'Открыт сезон в Зоопарке...';
+    function updateBannerBuilderPricePreview() {
+      const days = Number(document.getElementById('banner-input-days')?.value || 3);
+      const priceStars = getBannerPriceStars(days);
+      const badge = document.getElementById('banner-builder-price-badge');
+      const btn = document.getElementById('banner-pay-submit-btn');
+      if (badge) badge.textContent = priceStars === 0 ? '0 ⭐ (Промо)' : `${priceStars} ⭐`;
+      if (btn) btn.textContent = priceStars === 0 ? 'Закрепить баннер (0 ⭐)' : `Оплатить ${priceStars} ⭐ и закрепить в топе`;
+    }
+
+    async function handleBannerBuilderFile(input) {
+      if (!input.files || !input.files[0]) return;
+      try {
+        const compressed = await compressImageFile(input.files[0], 800, 0.78);
+        state.bannerBuilderDraft.photoUrl = compressed;
+        const urlInput = document.getElementById('banner-input-photo-url');
+        if (urlInput) urlInput.value = '';
+      } catch (_) {}
+    }
+
+    async function applyTopBannerFromBuilder() {
+      const title = document.getElementById('banner-input-title').value.trim();
       const city = document.getElementById('banner-input-city').value;
-      const days = Number(document.getElementById('banner-input-days').value || 7);
-      const desc = document.getElementById('banner-input-desc').value.trim() || 'Экскурсии по выходным, ...';
+      const days = Number(document.getElementById('banner-input-days').value || 3);
+      const desc = document.getElementById('banner-input-desc').value.trim();
+      const photoUrlField = (document.getElementById('banner-input-photo-url')?.value || '').trim();
+      const errBox = document.getElementById('banner-builder-error');
+
+      if (!title || !desc) {
+        if (errBox) {
+          errBox.textContent = 'Заполните заголовок и описание баннера.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const cost = getBannerPriceStars(days);
+      if (state.profile.stars < cost) {
+        if (errBox) {
+          errBox.textContent = `Недостаточно звёзд (требуется ${cost} ⭐, ваш баланс ${state.profile.stars} ⭐). Пополните баланс в разделе «Профиль».`;
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (cost > 0) {
+        state.profile.stars = Number(state.profile.stars) - cost;
+      }
+
+      const finalPhoto = photoUrlField || state.bannerBuilderDraft.photoUrl || null;
+
+      state.bannerBuilderDraft = {
+        ...state.bannerBuilderDraft,
+        title,
+        city,
+        days,
+        desc,
+        photoUrl: finalPhoto,
+      };
 
       state.topBanner = {
         visible: true,
@@ -1690,15 +2134,40 @@
         city,
         days,
         desc,
-        emoji: '🦒',
+        emoji: '📣',
+        photoUrl: finalPhoto,
+        contact: state.profile.contact,
+        paidStars: cost,
       };
 
-      document.getElementById('top-banner-meta').textContent = `${city} · ${days} дн.`;
-      document.getElementById('top-banner-title').textContent = title;
-      document.getElementById('top-banner-desc').textContent = desc;
-      document.getElementById('active-top-banner-card').classList.remove('hidden');
+      if (window.__fb?.db && window.__fb?.setDoc && window.__fb?.doc) {
+        try {
+          await window.__fb.setDoc(
+            window.__fb.doc(window.__fb.db, 'banners', 'top_banner'),
+            {
+              ...state.topBanner,
+              updatedAt: window.__fb.serverTimestamp(),
+            },
+            { merge: true }
+          );
+          await window.__fb.addDoc(window.__fb.collection(window.__fb.db, 'payments'), {
+            type: 'top_banner',
+            title,
+            city,
+            days,
+            amountStars: cost,
+            userId: state.profile.telegramId || 'guest',
+            createdAt: window.__fb.serverTimestamp(),
+          });
+        } catch (err) {
+          console.error('Ошибка записи баннера/оплаты в Firestore:', err);
+        }
+      }
 
-      pushHistory(`Закреплён ТОП-баннер: «${title}»`);
+      renderTopBannerCard();
+      updatePromoUiState();
+      pushHistory(`Оплачен и закреплён ТОП-баннер «${title}» (${days} дн., ${cost} ⭐)`);
+      renderMyListings();
       closeDetailModal();
     }
 
@@ -1753,18 +2222,13 @@
     }
 
     function refreshAllViews() {
+      updatePromoUiState();
+      renderTopBannerCard();
       updateCartBadge();
       updateMyCountBadge();
       renderCatalog();
       renderMyListings();
       renderFavorites();
-    }
-
-    async function syncFromFirebaseNow() {
-      document.getElementById('more-dropdown').classList.add('hidden');
-      if (window.__fb?.loadAdsOnce) {
-        await window.__fb.loadAdsOnce();
-      }
     }
 
     (function initApp() {
@@ -1779,7 +2243,9 @@
       getFirestore,
       collection,
       getDocs,
+      getDoc,
       addDoc,
+      setDoc,
       deleteDoc,
       doc,
       onSnapshot,
@@ -1801,6 +2267,23 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
       const adsCol = collection(db, 'ads');
+      const badge = document.getElementById('fb-sync-badge');
+
+      if (window.Telegram?.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+          const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+          if (tgUser && tgUser.id) {
+            state.profile.telegramId = String(tgUser.id);
+            const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
+            if (fullName) state.profile.name = fullName;
+            if (tgUser.username) state.profile.contact = `@${tgUser.username}`;
+            syncProfileForm();
+            refreshAllViews();
+          }
+        } catch (_) {}
+      }
 
       const applyFirebaseAds = (docs) => {
         state.listings = docs
@@ -1809,20 +2292,101 @@
         refreshAllViews();
       };
 
+      const loadBannerFromFirestore = async () => {
+        try {
+          const bSnap = await getDoc(doc(db, 'banners', 'top_banner'));
+          if (bSnap.exists()) {
+            const bData = bSnap.data();
+            state.topBanner = {
+              ...state.topBanner,
+              ...bData,
+              photoUrl: resolveListingPhoto(bData) || bData.photoUrl || null,
+            };
+            renderTopBannerCard();
+          }
+        } catch (_) {}
+      };
+
+      const persistProfile = async () => {
+        const docKey = String(state.profile.telegramId || 'default_user');
+        try {
+          await setDoc(
+            doc(db, 'users', docKey),
+            {
+              name: state.profile.name,
+              telegramId: state.profile.telegramId,
+              city: state.profile.city,
+              contact: state.profile.contact,
+              stars: Number(state.profile.stars) || 0,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        } catch (_) {}
+      };
+
+      const loadProfileFromFirestore = async () => {
+        if (!state.profile.telegramId) return;
+        try {
+          const uSnap = await getDoc(doc(db, 'users', String(state.profile.telegramId)));
+          if (uSnap.exists()) {
+            const uData = uSnap.data();
+            state.profile = {
+              ...state.profile,
+              name: uData.name || state.profile.name,
+              city: uData.city || state.profile.city,
+              contact: uData.contact || state.profile.contact,
+              stars: typeof uData.stars === 'number' ? uData.stars : state.profile.stars,
+            };
+            syncProfileForm();
+            refreshAllViews();
+          }
+        } catch (_) {}
+      };
+
       const loadAdsOnce = async () => {
         const snap = await getDocs(adsCol);
         applyFirebaseAds(snap.docs);
       };
 
-      window.__fb = { db, collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp, loadAdsOnce };
+      window.__fb = {
+        db,
+        collection,
+        getDocs,
+        getDoc,
+        addDoc,
+        setDoc,
+        deleteDoc,
+        doc,
+        serverTimestamp,
+        loadAdsOnce,
+        persistProfile,
+      };
 
+      await loadProfileFromFirestore();
+      await loadBannerFromFirestore();
       await loadAdsOnce();
+      if (badge) badge.textContent = 'Firestore · live';
 
       onSnapshot(adsCol, (snapshot) => {
         applyFirebaseAds(snapshot.docs);
       });
+
+      onSnapshot(doc(db, 'banners', 'top_banner'), (snap) => {
+        if (snap.exists()) {
+          const bData = snap.data();
+          state.topBanner = {
+            ...state.topBanner,
+            ...bData,
+            photoUrl: resolveListingPhoto(bData) || bData.photoUrl || null,
+          };
+          renderTopBannerCard();
+        }
+      });
     } catch (err) {
-      console.error('Ошибка загрузки объявлений из Firebase:', err);
+      console.error('Ошибка подключения к Firebase:', err);
+      const badge = document.getElementById('fb-sync-badge');
+      if (badge) badge.textContent = 'Offline';
       refreshAllViews();
     }
   </script>
