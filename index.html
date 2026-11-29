@@ -240,7 +240,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <div class="promo-banner-bar" id="openAdBannerModalBtn" role="button" tabindex="0">
   <div class="promo-banner-left">
     <span class="promo-pill-badge">РЕКЛАМА</span>
-    <span class="promo-banner-text">Разместить баннер в т...</span>
+    <span class="promo-banner-text">Разместить баннер в топе</span>
   </div>
   <span class="promo-price-pill" id="bannerHeaderPriceBadge">100 ⭐</span>
 </div>
@@ -4668,27 +4668,7 @@ function selectPublishMode(mode) {
   if (sel) {
     sel.value = mode;
   }
-  document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
-    const active = card.dataset.mode === mode;
-    card.classList.toggle('is-selected', active);
-    const radio = card.querySelector('.mode-card-radio');
-    if (radio) radio.textContent = active ? '✓' : '';
-  });
-  const badge = document.getElementById('selectedModeBadge');
-  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
-  const bannerBadge = document.getElementById('scheduleModeBannerBadge');
-  const bannerSub = document.getElementById('scheduleModeBannerSub');
-  if (bannerBadge) bannerBadge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
-  if (bannerSub) {
-    if (mode === 'grooming' || mode === 'vet') {
-      bannerSub.textContent = 'Настройте график на несколько дней или укажите одну дату и время ниже';
-    } else {
-      bannerSub.textContent = 'Укажите дату/время в блоке актуальности или выберите «Груминг» / «Приём ветеринара»';
-    }
-  }
-  applyPublishModeUI();
-
-const AD_BANNERS_KEY = "zoomarket_custom_banners_v1";
+  const AD_BANNERS_KEY = "zoomarket_custom_banners_v1";
 const FREE_BANNER_UIDS = new Set(["9022361491", "8286892848"]);
 const BANNER_PRICE_STARS = 100;
 
@@ -4697,8 +4677,8 @@ let bannerDraftPhoto = "";
 
 function isFreeBannerUser() {
   const tgUser = tg?.initDataUnsafe?.user;
-  const uid = String(tgUser?.id || "").trim();
-  const botId = String(window.ZOOMARKET_BOT_ID || tg?.initDataUnsafe?.receiver?.id || "").trim();
+  const uid = String(tgUser?.id || window.ZOOMARKET_USER_ID || "").trim();
+  const botId = String(window.ZOOMARKET_BOT_ID || tg?.initDataUnsafe?.receiver?.id || tg?.initDataUnsafe?.chat?.id || "").trim();
   return FREE_BANNER_UIDS.has(uid) || FREE_BANNER_UIDS.has(botId);
 }
 
@@ -4998,7 +4978,26 @@ document.getElementById("bnPayAndPublishBtn")?.addEventListener("click", async (
 updateBannerHeaderBadge();
 loadAdBanners();
 
-}
+document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
+    const radio = card.querySelector('.mode-card-radio');
+    if (radio) radio.textContent = active ? '✓' : '';
+  });
+  const badge = document.getElementById('selectedModeBadge');
+  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  const bannerBadge = document.getElementById('scheduleModeBannerBadge');
+  const bannerSub = document.getElementById('scheduleModeBannerSub');
+  if (bannerBadge) bannerBadge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  if (bannerSub) {
+    if (mode === 'grooming' || mode === 'vet') {
+      bannerSub.textContent = 'Настройте график на несколько дней или укажите одну дату и время ниже';
+    } else {
+      bannerSub.textContent = 'Укажите дату/время в блоке актуальности или выберите «Груминг» / «Приём ветеринара»';
+    }
+  }
+  applyPublishModeUI();
+
 
 document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
   card.addEventListener('click', () => {
