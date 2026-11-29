@@ -13,7 +13,7 @@ header{padding:18px 18px 10px;position:sticky;top:0;background:rgba(8,17,31,.96)
 main{padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0 12px}.chip{border:1px solid var(--line);background:var(--panel);color:#bdc9d8;padding:10px 15px;border-radius:24px;white-space:nowrap;font-weight:600;cursor:pointer}.chip.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
 .searchbox,.card,.field,.preview{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:13px}.searchbox input{background:none;border:0;color:white;font-size:16px;width:100%;outline:0}.sectiontitle{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:22px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.category{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;text-align:center;cursor:pointer}.category .emoji{font-size:30px}.category b{display:block;margin-top:7px}.listing{display:flex;gap:12px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;position:relative}.listing.is-boosted{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(255,201,0,.22)}.listing.is-vip{border-color:#ff9f1c;box-shadow:0 0 14px rgba(255,159,28,.28);background:linear-gradient(145deg,#182942,#132238)}
-.promo-banner-card.is-free-vip .promo-banner-card.is-free-vip .vip-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scroll-snap-type:x mandatory}
+.vip-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scroll-snap-type:x mandatory}
 .vip-card-tile{min-width:176px;max-width:188px;flex-shrink:0;scroll-snap-align:start;background:linear-gradient(150deg,#1a2c47,#111d30);border:1.5px solid #ff9f1c;border-radius:18px;padding:11px;cursor:pointer;box-shadow:0 6px 18px rgba(255,159,28,.16);display:flex;flex-direction:column;justify-content:space-between}
 .vip-card-tile.hot-pink{border-color:#ff3b8d;box-shadow:0 6px 18px rgba(255,59,141,.2)}
 .vip-card-top{position:relative;width:100%;height:112px;border-radius:13px;overflow:hidden;background:#213852;display:grid;place-items:center;font-size:38px;margin-bottom:8px}
@@ -136,6 +136,9 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 .more-menu-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:transparent;color:var(--white);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
 .more-menu-item:hover{background:var(--panel2)}
 .more-menu-divider{height:1px;background:var(--line);margin:4px 6px}
+.bottom .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;line-height:1.15}
+.nav-icon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:3px}
+.nav-badge{position:absolute;top:-5px;right:-10px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--yellow);color:#111;font-style:normal;font-size:10px;font-weight:900;line-height:16px;text-align:center;box-shadow:0 0 0 2px #0b1728}
 </style></head>
 <body>
 <header>
@@ -149,8 +152,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
       <button type="button" class="more-menu-item" data-support-topic="Оплата Telegram Stars / Топ">⭐ Оплата Stars / Топ</button>
       <button type="button" class="more-menu-item" data-support-topic="Заказы и запись к врачу/грумеру">🩺 Заказы и запись</button>
       <button type="button" class="more-menu-item" data-support-topic="Срочная помощь / Потерялся питомец">🚨 Срочная помощь / Потеряшки</button>
-      <div class="more-menu-divider"></div>
-      <button type="button" class="more-menu-item" id="menuOpenCartBtn">🛒 Корзина (<span id="menuCartCount">0</span>)</button>
+
     </div>
   </div>
 </header>
@@ -759,43 +761,13 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
     </div>
   </div>
 </div>
-
-<div class="field" id="bPlanField">
-      <label for="bPlanSelect">Срок и стоимость размещения</label>
-      <select id="bPlanSelect">
-        <option value="banner_1d">1 сутки — 20 ⭐</option>
-        <option value="banner_7d">7 дней — 50 ⭐</option>
-        <option value="banner_14d">14 дней — 70 ⭐</option>
-        <option value="banner_30d">30 дней — 100 ⭐</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="bTargetCatInput">Открывать раздел / категорию при клике (необязательно)</label>
-      <select id="bTargetCatInput">
-        <option value="">Не менять раздел</option>
-        <option value="Товары">Товары (Зоотовары)</option>
-        <option value="Животные">Животные</option>
-        <option value="Услуги">Услуги (Ветуслуги / Груминг)</option>
-        <option value="Зоопарки">🦁 Зоопарки</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="bLinkUrlInput">Ссылка при клике (необязательно, https://... или t.me/...)</label>
-      <input id="bLinkUrlInput" placeholder="https://t.me/MarketZOO_bot">
-    </div>
-    <div class="photoadd">🖼️ Картинка баннера (необязательно, до 1 фото)<input id="bPhotoInput" type="file" accept="image/*" style="display:block;margin:10px auto 0;max-width:100%"><div class="thumbs" id="bPhotoPreview"></div></div>
-    <div class="modal-btns">
-      <button type="button" class="secondary" onclick="closeBannerModal()">Отмена</button>
-      <button type="button" class="primary" id="publishBannerBtn">🚀 Опубликовать баннер</button>
-    </div>
-  </div>
 </div>
 
 <nav class="bottom">
 <button class="nav active" data-page="home"><span>🔎</span>Поиск</button>
 <button class="nav" data-page="create"><span>📣</span>Разместить</button>
 <button class="nav" data-page="my"><span>📋</span>Мои</button>
-<button type="button" class="nav" id="openCartBtn"><span>🛒</span>Корзина (<span id="cartCount">0</span>)</button>
+<button type="button" class="nav" id="openCartBtn"><span class="nav-icon-wrap">🛒<i class="nav-badge" id="cartCount">0</i></span>Корзина</button>
 <button class="nav" data-page="saved"><span>❤️</span>Избранное</button>
 <button class="nav" data-page="profile"><span>👤</span>Профиль</button>
 </nav>
@@ -2050,8 +2022,6 @@ function updateCartBadge() {
   const totalQty = cartItems.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
   const el = document.getElementById('cartCount');
   if (el) el.textContent = String(totalQty);
-  const menuEl = document.getElementById('menuCartCount');
-  if (menuEl) menuEl.textContent = String(totalQty);
 }
 
 function addAdToCart(ad, qtyToAdd = 1, openCheckoutAfter = false) {
@@ -2193,8 +2163,8 @@ function closeCartModal(e) {
 
 document.getElementById('openCartBtn')?.addEventListener('click', openCartModal);
 
-const SUPPORT_AUDI_CHAT_URL = "https://t.me/MarketZOO_bot?start=support_audi";
 const SUPPORT_AUDI_USER_ID = "8286892848";
+const SUPPORT_AUDI_BOT_ID = "9022361491";
 
 function closeMoreMenu() {
   const dd = document.getElementById('moreMenuDropdown');
@@ -2205,14 +2175,13 @@ function closeMoreMenu() {
 
 function openAudiSupportChat(topic = 'Общий вопрос') {
   closeMoreMenu();
-  const text = encodeURIComponent(`Здравствуйте, техподдержка (Ауди)! Раздел: ${topic}`);
-  const botUrl = `${SUPPORT_AUDI_CHAT_URL}&text=${text}`;
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(botUrl);
-  } else if (tg?.openLink) {
-    tg.openLink(`tg://user?id=${SUPPORT_AUDI_USER_ID}`);
+  const directChatUrl = `tg://user?id=${SUPPORT_AUDI_USER_ID}`;
+  if (tg?.openLink) {
+    tg.openLink(directChatUrl);
+  } else if (tg?.openTelegramLink) {
+    tg.openTelegramLink(`https://t.me/user?id=${SUPPORT_AUDI_USER_ID}`);
   } else {
-    window.open(botUrl, '_blank');
+    window.location.href = directChatUrl;
   }
 }
 
@@ -2232,11 +2201,7 @@ document.querySelectorAll('[data-support-topic]').forEach(item => {
   });
 });
 
-document.getElementById('menuOpenCartBtn')?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  closeMoreMenu();
-  openCartModal();
-});
+
 
 document.addEventListener('click', (e) => {
   const wrap = document.getElementById('moreMenuWrap');
@@ -3172,8 +3137,16 @@ async function loadAds() {
     applyFilters();
     renderSaved();
   } catch (err) {
-    document.getElementById('listings').innerHTML =
-      `<div class="empty">Не удалось загрузить объявления с сервера.<br><small>${esc(err.message)}</small></div>`;
+    console.warn('Ошибка загрузки объявлений:', err);
+    if (!Array.isArray(allAds) || !allAds.length) {
+      allAds = [];
+    }
+    applyFilters();
+    renderSaved();
+    const listEl = document.getElementById('listings');
+    if (listEl && !allAds.length) {
+      listEl.innerHTML = `<div class="empty"><strong>Объявления временно недоступны</strong><div class="muted" style="margin-top:6px">Проверьте подключение к сети или обновите страницу чуть позже.</div><button type="button" class="secondary small-btn" style="margin-top:12px" onclick="loadAds()">🔄 Повторить</button></div>`;
+    }
   }
 }
 
@@ -4256,7 +4229,7 @@ if (u) {
   }
     loadReferralStats();
 }
-loadPromoBanners();
+
 loadAds().then(() => applyDeepLinkStartParam());
 setInterval(() => {
   const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
