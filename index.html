@@ -3206,25 +3206,37 @@ async function loadAdsFromFirestore() {
 }
 
 async function loadAds() {
+  let fsErrMsg = '';
   try {
     const fsAds = await loadAdsFromFirestore();
-    if (Array.isArray(fsAds)) {
+    if (Array.isArray(fsAds) && fsAds.length > 0) {
       allAds = fsAds;
       applyFilters();
       renderSaved();
       return;
     }
+    if (Array.isArray(fsAds) && fsAds.length === 0) {
+      fsErrMsg = 'Firestore (ads): 0 документов';
+    }
   } catch (fsErr) {
     console.warn('Firestore loadAds error, trying API fallback:', fsErr);
+    fsErrMsg = `Firestore: ${fsErr?.code || fsErr?.message || 'ошибка доступа'}`;
   }
 
   try {
     const res = await fetch(`${API_URL}/api/ads`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`API HTTP ${res.status}`);
     const data = await res.json();
-    allAds = Array.isArray(data) ? data : (data.items || []);
+    const apiAds = Array.isArray(data) ? data : (data.items || []);
+    allAds = apiAds;
     applyFilters();
     renderSaved();
+    if (!allAds.length) {
+      const listEl = document.getElementById('listings');
+      if (listEl) {
+        listEl.innerHTML = `<div class="empty"><strong>Объявления временно недоступны</strong><div class="muted" style="margin-top:6px">База объявлений сейчас пуста или недоступна${fsErrMsg ? ' (' + esc(fsErrMsg) + ')' : ''}.</div><button type="button" class="secondary small-btn" style="margin-top:12px" onclick="loadAds()">🔄 Повторить</button></div>`;
+      }
+    }
   } catch (err) {
     console.warn('Ошибка загрузки объявлений:', err);
     if (!Array.isArray(allAds) || !allAds.length) {
@@ -3234,7 +3246,8 @@ async function loadAds() {
     renderSaved();
     const listEl = document.getElementById('listings');
     if (listEl && !allAds.length) {
-      listEl.innerHTML = `<div class="empty"><strong>Объявления временно недоступны</strong><div class="muted" style="margin-top:6px">Проверьте подключение к сети или обновите страницу чуть позже.</div><button type="button" class="secondary small-btn" style="margin-top:12px" onclick="loadAds()">🔄 Повторить</button></div>`;
+      const detail = [fsErrMsg, `API: ${err?.message || 'сеть недоступна'}`].filter(Boolean).join(' · ');
+      listEl.innerHTML = `<div class="empty"><strong>Объявления временно недоступны</strong><div class="muted" style="margin-top:6px">Проверьте подключение к сети или обновите страницу чуть позже.</div><div class="muted" style="margin-top:6px;font-size:11px;opacity:.8">${esc(detail)}</div><button type="button" class="secondary small-btn" style="margin-top:12px" onclick="loadAds()">🔄 Повторить</button></div>`;
     }
   }
 }
