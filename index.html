@@ -240,7 +240,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 <div class="promo-banner-bar" id="openAdBannerModalBtn" role="button" tabindex="0">
   <div class="promo-banner-left">
     <span class="promo-pill-badge">РЕКЛАМА</span>
-    <span class="promo-banner-text">Разместить баннер в топе</span>
+    <span class="promo-banner-text">Разместить баннер в т...</span>
   </div>
   <span class="promo-price-pill" id="bannerHeaderPriceBadge">100 ⭐</span>
 </div>
@@ -1037,7 +1037,7 @@ button{border:0;border-radius:15px;padding:14px 16px;font-size:16px;font-weight:
 
     <div class="modal-btns">
       <button type="button" class="secondary" onclick="closeAdBannerModal()">Отмена</button>
-      <button type="button" class="primary" id="bnPayAndPublishBtn">⭐ Оплатить 100 ⭐ и разместить</button>
+      <button type="button" class="primary" id="bnPayAndPublishBtn">⭐ Оплатить и разместить</button>
     </div>
   </div>
 </div>
@@ -3899,7 +3899,7 @@ async function loadMyAds() {
 function page(p) {
   document.querySelectorAll('main>section').forEach(s => s.classList.toggle('hidden', s.id !== p));
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === p));
-  if (p === 'home') { loadAds(); loadAdBanners(); }
+  if (p === 'home') { loadAds(); }
   if (p === 'my') loadMyAds();
   if (p === 'saved') renderSaved();
   if (p === 'profile') {
@@ -4653,89 +4653,415 @@ function resolveVetSchedule() {
   return { dates, times, scheduleByDate: {}, isSingle: false };
 }
 
-document.getElementById('groomModeMultiBtn')?.addEventListener('click', () => setGroomScheduleMode('multi'));
-document.getElementById('groomModeSingleBtn')?.addEventListener('click', () => setGroomScheduleMode('single'));
-document.getElementById('vetModeMultiBtn')?.addEventListener('click', () => setVetScheduleMode('multi'));
-document.getElementById('vetModeSingleBtn')?.addEventListener('click', () => setVetScheduleMode('single'));
-
-
-const PUBLISH_MODE_META = {
-  standard: { label: 'Обычное объявление', bannerBadge: 'Режим: Обычный', bannerSub: 'Стандартные поля объявления; дата и время при необходимости задаются ниже' },
-  shop: { label: 'Магазин / Товары', bannerBadge: 'Режим: Магазин', bannerSub: 'Укажите количество в наличии и порог остатка для уведомлений' },
-  urgent: { label: 'Срочно нужен врач / помощь', bannerBadge: 'Режим: Срочно', bannerSub: 'Экстренная карточка с быстрым выделением в ленте' },
-  lost_found: { label: 'Потерялся / найден питомец', bannerBadge: 'Режим: Потеряшки', bannerSub: 'Укажите район, приметы и дату/время находки или пропажи' },
-  grooming: { label: 'Груминг', bannerBadge: 'Режим: Груминг', bannerSub: 'Настройте график на неделю/несколько дней или выберите одну свободную дату и время' },
-  vet: { label: 'Приём ветеринара', bannerBadge: 'Режим: Ветеринар', bannerSub: 'Настройте график приёма на несколько дней или выберите одну свободную дату и время' },
-  zoo: { label: 'Зоопарк / контактный зоопарк', bannerBadge: 'Режим: Зоопарк', bannerSub: 'Укажите название, животных, часы работы и стоимость билетов' }
+const MODE_LABELS = {
+  standard: 'Обычное объявление',
+  shop: 'Магазин / Товары',
+  urgent: 'Срочно нужен врач / помощь',
+  lost_found: 'Потерялся / найден питомец',
+  grooming: 'Груминг',
+  vet: 'Приём ветеринара',
+  zoo: 'Зоопарк / контактный зоопарк'
 };
 
-function applyPublishMode(mode) {
-  const validMode = PUBLISH_MODE_META[mode] ? mode : 'standard';
-  const selectEl = document.getElementById('publishMode');
-  if (selectEl) selectEl.value = validMode;
-
+function selectPublishMode(mode) {
+  const sel = document.getElementById('publishMode');
+  if (sel) {
+    sel.value = mode;
+  }
   document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
-    const isSel = card.dataset.mode === validMode;
-    card.classList.toggle('is-selected', isSel);
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
     const radio = card.querySelector('.mode-card-radio');
-    if (radio) radio.textContent = isSel ? '✓' : '';
+    if (radio) radio.textContent = active ? '✓' : '';
   });
+  const badge = document.getElementById('selectedModeBadge');
+  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  const bannerBadge = document.getElementById('scheduleModeBannerBadge');
+  const bannerSub = document.getElementById('scheduleModeBannerSub');
+  if (bannerBadge) bannerBadge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  if (bannerSub) {
+    if (mode === 'grooming' || mode === 'vet') {
+      bannerSub.textContent = 'Настройте график на несколько дней или укажите одну дату и время ниже';
+    } else {
+      bannerSub.textContent = 'Укажите дату/время в блоке актуальности или выберите «Груминг» / «Приём ветеринара»';
+    }
+  }
+  applyPublishModeUI();
 
-  const meta = PUBLISH_MODE_META[validMode];
-  const badgeEl = document.getElementById('selectedModeBadge');
-  if (badgeEl) badgeEl.textContent = `Выбрано: ${meta.label}`;
+const AD_BANNERS_KEY = "zoomarket_custom_banners_v1";
+const FREE_BANNER_UIDS = new Set(["9022361491", "8286892848"]);
+const BANNER_PRICE_STARS = 100;
 
-  const bannerBadgeEl = document.getElementById('scheduleModeBannerBadge');
-  const bannerSubEl = document.getElementById('scheduleModeBannerSub');
-  if (bannerBadgeEl) bannerBadgeEl.textContent = meta.bannerBadge;
-  if (bannerSubEl) bannerSubEl.textContent = meta.bannerSub;
+let activeAdBanners = [];
+let bannerDraftPhoto = "";
 
-  const isShop = validMode === 'shop';
-  const isUrgent = validMode === 'urgent';
-  const isLostFound = validMode === 'lost_found';
-  const isGrooming = validMode === 'grooming';
-  const isVet = validMode === 'vet';
-  const isZoo = validMode === 'zoo';
+function isFreeBannerUser() {
+  const tgUser = tg?.initDataUnsafe?.user;
+  const uid = String(tgUser?.id || "").trim();
+  const botId = String(window.ZOOMARKET_BOT_ID || tg?.initDataUnsafe?.receiver?.id || "").trim();
+  return FREE_BANNER_UIDS.has(uid) || FREE_BANNER_UIDS.has(botId);
+}
 
-  const isShopCb = document.getElementById('isShop');
-  const isUrgentCb = document.getElementById('isUrgent');
-  const isLostFoundCb = document.getElementById('isLostFound');
-  const isGroomingCb = document.getElementById('isGrooming');
-  const isVetCb = document.getElementById('isVet');
-  const isZooCb = document.getElementById('isZoo');
+function updateBannerHeaderBadge() {
+  const badge = document.getElementById("bannerHeaderPriceBadge");
+  const costInfo = document.getElementById("bannerCostInfo");
+  const payBtn = document.getElementById("bnPayAndPublishBtn");
+  const isFree = isFreeBannerUser();
+  if (badge) {
+    if (isFree) {
+      badge.textContent = "БЕСПЛАТНО";
+      badge.classList.add("is-free");
+    } else {
+      badge.textContent = `${BANNER_PRICE_STARS} ⭐`;
+      badge.classList.remove("is-free");
+    }
+  }
+  if (costInfo) {
+    costInfo.innerHTML = isFree
+      ? 'Для вашего аккаунта / ID размещение баннера: <b>БЕСПЛАТНО</b>'
+      : `Стоимость размещения баннера: <b>${BANNER_PRICE_STARS} ⭐</b> (Telegram Stars)`;
+  }
+  if (payBtn) {
+    payBtn.textContent = isFree
+      ? "🚀 Разместить баннер бесплатно"
+      : `⭐ Оплатить ${BANNER_PRICE_STARS} ⭐ и разместить`;
+  }
+}
 
-  if (isShopCb) isShopCb.checked = isShop;
-  if (isUrgentCb) isUrgentCb.checked = isUrgent;
-  if (isLostFoundCb) isLostFoundCb.checked = isLostFound;
-  if (isGroomingCb) isGroomingCb.checked = isGrooming;
-  if (isVetCb) isVetCb.checked = isVet;
-  if (isZooCb) isZooCb.checked = isZoo;
+function loadLocalBanners() {
+  try {
+    const raw = localStorage.getItem(AD_BANNERS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveLocalBanners(list) {
+  try {
+    localStorage.setItem(AD_BANNERS_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+function renderActiveAdBanners() {
+  const strip = document.getElementById("activeAdBannersStrip");
+  if (!strip) return;
+  const now = Date.now();
+  const valid = activeAdBanners.filter(b => {
+    const exp = parseTimestampMs(b.expires_at);
+    return !exp || exp > now;
+  });
+  if (!valid.length) {
+    strip.classList.add("hidden");
+    strip.innerHTML = "";
+    return;
+  }
+  strip.classList.remove("hidden");
+  strip.innerHTML = valid.map(b => {
+    const imgSrc = safeImgSrc(b.photo || "");
+    const mediaHtml = imgSrc
+      ? `<img src="${esc(imgSrc)}" alt="">`
+      : `<div class="ad-banner-emoji">📣</div>`;
+    return `<div class="ad-banner-card" onclick="openBannerTarget(${JSON.stringify(b.link_or_contact || "")})">
+      ${mediaHtml}
+      <div class="ad-banner-card-body">
+        <span class="ad-banner-tag">РЕКЛАМА</span>
+        <div class="ad-banner-title">${esc(b.title || "Рекламное предложение")}</div>
+        <div class="ad-banner-sub">${esc(b.description || "")}</div>
+        <div class="muted" style="font-size:11px;margin-top:4px">${esc([b.city, b.link_or_contact].filter(Boolean).join(" · "))}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openBannerTarget(target) {
+  const val = String(target || "").trim();
+  if (!val) return;
+  if (val.startsWith("https://") || val.startsWith("http://")) {
+    if (tg?.openLink) tg.openLink(val);
+    else window.open(val, "_blank");
+    return;
+  }
+  if (val.startsWith("@")) {
+    const uname = val.slice(1);
+    const url = `https://t.me/${encodeURIComponent(uname)}`;
+    if (tg?.openTelegramLink) tg.openTelegramLink(url);
+    else window.open(url, "_blank");
+    return;
+  }
+  contactPerson({ phone: val, label: "рекламодатель" });
+}
+
+async function loadAdBanners() {
+  const localList = loadLocalBanners();
+  try {
+    const res = await fetch(`${API_URL}/api/banners`);
+    if (res.ok) {
+      const data = await res.json();
+      const serverList = Array.isArray(data) ? data : (data.items || []);
+      const merged = [...serverList];
+      for (const loc of localList) {
+        if (!merged.some(s => String(s.id) === String(loc.id))) {
+          merged.unshift(loc);
+        }
+      }
+      activeAdBanners = merged;
+      renderActiveAdBanners();
+      return;
+    }
+  } catch (_) {}
+  activeAdBanners = localList;
+  renderActiveAdBanners();
+}
+
+function updateBannerPreview() {
+  const title = (document.getElementById("bnTitle")?.value || "").trim() || "Заголовок вашего баннера";
+  const desc = (document.getElementById("bnDesc")?.value || "").trim() || "Краткий текст предложения, акция или ссылка";
+  const city = (document.getElementById("bnCity")?.value || "").trim();
+  const contact = (document.getElementById("bnLinkOrContact")?.value || "").trim();
+  const mediaBox = document.getElementById("bnPrevMedia");
+
+  if (mediaBox) {
+    const safe = safeImgSrc(bannerDraftPhoto);
+    if (safe) {
+      mediaBox.className = "";
+      mediaBox.innerHTML = `<img src="${esc(safe)}" alt="" style="width:74px;height:74px;border-radius:14px;object-fit:cover;display:block;flex-shrink:0">`;
+    } else {
+      mediaBox.className = "banner-live-emoji";
+      mediaBox.textContent = "📣";
+    }
+  }
+  const tEl = document.getElementById("bnPrevTitle");
+  const dEl = document.getElementById("bnPrevDesc");
+  const mEl = document.getElementById("bnPrevMeta");
+  if (tEl) tEl.textContent = title;
+  if (dEl) dEl.textContent = desc;
+  if (mEl) mEl.textContent = [city || "Все города", contact || "Контакт не указан"].join(" · ");
+}
+
+function openAdBannerModal() {
+  updateBannerHeaderBadge();
+  const bnCity = document.getElementById("bnCity");
+  if (bnCity && !bnCity.value.trim() && currentCity) {
+    bnCity.value = currentCity;
+  }
+  const bnContact = document.getElementById("bnLinkOrContact");
+  if (bnContact && !bnContact.value.trim()) {
+    bnContact.value = profileState?.phone || (tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "");
+  }
+  updateBannerPreview();
+  document.getElementById("adBannerModal")?.classList.add("open");
+}
+
+function closeAdBannerModal(e) {
+  if (!e || e.target.id === "adBannerModal") {
+    document.getElementById("adBannerModal")?.classList.remove("open");
+  }
+}
+
+document.getElementById("openAdBannerModalBtn")?.addEventListener("click", openAdBannerModal);
+document.getElementById("openAdBannerModalBtn")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    openAdBannerModal();
+  }
+});
+
+["bnTitle", "bnDesc", "bnCity", "bnLinkOrContact"].forEach(id => {
+  document.getElementById(id)?.addEventListener("input", updateBannerPreview);
+});
+
+document.getElementById("bnPhotoInput")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) {
+    bannerDraftPhoto = "";
+    updateBannerPreview();
+    return;
+  }
+  try {
+    bannerDraftPhoto = await compressImage(file, 800, 0.72);
+  } catch (_) {
+    bannerDraftPhoto = "";
+  }
+  updateBannerPreview();
+});
+
+let bannerPublishBusy = false;
+document.getElementById("bnPayAndPublishBtn")?.addEventListener("click", async () => {
+  if (bannerPublishBusy) return;
+  const title = (document.getElementById("bnTitle")?.value || "").trim();
+  const description = (document.getElementById("bnDesc")?.value || "").trim();
+  const city = (document.getElementById("bnCity")?.value || "").trim();
+  const days = Math.max(1, Number(document.getElementById("bnDays")?.value || 1));
+  const linkOrContact = (document.getElementById("bnLinkOrContact")?.value || "").trim();
+
+  if (!title) {
+    alert("Введите заголовок баннера");
+    return;
+  }
+
+  const isFree = isFreeBannerUser();
+  const tgUser = tg?.initDataUnsafe?.user;
+  let starsChargeId = "";
+
+  bannerPublishBusy = true;
+  try {
+    if (!isFree) {
+      if (!tg || typeof tg.openInvoice !== "function") {
+        alert("Оплата 100 ⭐ доступна внутри Telegram Mini App.");
+        return;
+      }
+      const invRes = await fetch(`${API_URL}/api/banners/stars-invoice`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          stars: BANNER_PRICE_STARS,
+          days,
+          title
+        })
+      });
+      const invData = await invRes.json().catch(() => ({}));
+      if (!invRes.ok || !invData.invoice_link) {
+        alert(invData.detail || "Не удалось создать счёт на 100 ⭐.");
+        return;
+      }
+      const status = await new Promise((resolve) => {
+        tg.openInvoice(invData.invoice_link, (st) => resolve(st));
+      });
+      if (status !== "paid") {
+        if (status !== "cancelled") {
+          alert(`Оплата не завершена (${status}).`);
+        }
+        return;
+      }
+      starsChargeId = `bn_stars_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    const nowMs = Date.now();
+    const expiresAtIso = new Date(nowMs + days * 24 * 60 * 60 * 1000).toISOString();
+    const bannerPayload = {
+      id: `bn_${nowMs}`,
+      title,
+      description,
+      city,
+      days,
+      link_or_contact: linkOrContact,
+      photo: bannerDraftPhoto,
+      stars_paid: isFree ? 0 : BANNER_PRICE_STARS,
+      is_free: isFree,
+      stars_payment_charge_id: starsChargeId || null,
+      author_id: tgUser?.id ? String(tgUser.id) : "",
+      author_username: tgUser?.username || "",
+      created_at: new Date(nowMs).toISOString(),
+      expires_at: expiresAtIso
+    };
+
+    try {
+      const res = await fetch(`${API_URL}/api/banners`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(bannerPayload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && (data.item || data.id)) {
+        Object.assign(bannerPayload, data.item || {}, { id: data.id || data.item?.id || bannerPayload.id });
+      }
+    } catch (_) {}
+
+    const currentLocal = loadLocalBanners();
+    currentLocal.unshift(bannerPayload);
+    saveLocalBanners(currentLocal);
+    activeAdBanners.unshift(bannerPayload);
+    renderActiveAdBanners();
+
+    await sendTelegramNotification("banner_published", {
+      banner_id: bannerPayload.id,
+      title,
+      days,
+      stars: isFree ? 0 : BANNER_PRICE_STARS
+    });
+
+    document.getElementById("bnTitle").value = "";
+    document.getElementById("bnDesc").value = "";
+    document.getElementById("bnLinkOrContact").value = "";
+    document.getElementById("bnPhotoInput").value = "";
+    bannerDraftPhoto = "";
+    updateBannerPreview();
+    closeAdBannerModal();
+    alert(isFree ? "Рекламный баннер бесплатно размещён!" : "Оплата 100 ⭐ прошла! Баннер размещён.");
+  } finally {
+    bannerPublishBusy = false;
+  }
+});
+
+updateBannerHeaderBadge();
+loadAdBanners();
+
+}
+
+document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const mode = card.dataset.mode || 'standard';
+    selectPublishMode(mode);
+  });
+});
+
+function applyPublishModeUI() {
+  const mode = document.getElementById('publishMode')?.value || 'standard';
+  document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
+    const active = card.dataset.mode === mode;
+    card.classList.toggle('is-selected', active);
+    const radio = card.querySelector('.mode-card-radio');
+    if (radio) radio.textContent = active ? '✓' : '';
+  });
+  const badge = document.getElementById('selectedModeBadge');
+  if (badge) badge.textContent = `Выбрано: ${MODE_LABELS[mode] || 'Обычное объявление'}`;
+  const isUrgent = mode === 'urgent';
+  const isLostFound = mode === 'lost_found';
+  const isShop = mode === 'shop';
+  const isGrooming = mode === 'grooming';
+  const isVet = mode === 'vet';
+  const isZoo = mode === 'zoo';
+
+  const cbUrgent = document.getElementById('isUrgent');
+  const cbLost = document.getElementById('isLostFound');
+  const cbShop = document.getElementById('isShop');
+  const cbGroom = document.getElementById('isGrooming');
+  const cbVet = document.getElementById('isVet');
+  const cbZoo = document.getElementById('isZoo');
+  const kindEl = document.getElementById('kind');
+  const catEl = document.getElementById('category');
+
+  if (cbUrgent) cbUrgent.checked = isUrgent;
+  if (cbLost) cbLost.checked = isLostFound;
+  if (cbShop) cbShop.checked = isShop;
+  if (cbGroom) cbGroom.checked = isGrooming;
+  if (cbVet) cbVet.checked = isVet;
+  if (cbZoo) cbZoo.checked = isZoo;
 
   document.getElementById('modeUrgentBox')?.classList.toggle('hidden', !isUrgent);
   document.getElementById('modeLostFoundBox')?.classList.toggle('hidden', !isLostFound);
   document.getElementById('groomingMasterBox')?.classList.toggle('hidden', !isGrooming);
   document.getElementById('vetDoctorBox')?.classList.toggle('hidden', !isVet);
   document.getElementById('zooDetailsBox')?.classList.toggle('hidden', !isZoo);
-  document.getElementById('stockFieldsRow')?.classList.toggle('hidden', !isShop);
-  document.getElementById('standardScheduleBox')?.classList.toggle('hidden', isGrooming || isVet || isUrgent || isLostFound);
+  document.getElementById('standardScheduleBox')?.classList.toggle('hidden', isGrooming || isVet);
+  document.getElementById('stockFieldsRow')?.classList.toggle('hidden', isGrooming || isVet);
 
-  const kindEl = document.getElementById('kind');
-  const catEl = document.getElementById('category');
-  if (isUrgent) {
-    if (kindEl) kindEl.value = 'Срочно нужен врач / помощь';
-    if (catEl) catEl.value = 'Услуги';
-  } else if (isLostFound) {
-    if (kindEl) kindEl.value = 'Потерялся / найден питомец';
-    if (catEl) catEl.value = 'Животные';
-  } else if (isZoo) {
-    if (kindEl) kindEl.value = 'Зоопарк';
-    if (catEl) catEl.value = 'Зоопарки';
-  } else if (isShop) {
-    if (kindEl) kindEl.value = 'Зоотовар';
-    if (catEl) catEl.value = 'Товары';
-  } else if (isGrooming || isVet) {
-    if (kindEl) kindEl.value = 'Услуга';
-    if (catEl) catEl.value = 'Услуги';
+  if (kindEl) {
+    if (isUrgent) kindEl.value = 'Срочно нужен врач / помощь';
+    else if (isLostFound) kindEl.value = 'Потерялся / найден питомец';
+    else if (isShop) kindEl.value = 'Зоотовар';
+    else if (isGrooming || isVet) kindEl.value = 'Услуга';
+    else if (isZoo) kindEl.value = 'Зоопарк';
+    else kindEl.value = 'Животное';
+  }
+
+  if (catEl) {
+    if (isShop) catEl.value = 'Товары';
+    else if (isGrooming || isVet || isUrgent) catEl.value = 'Услуги';
+    else if (isZoo) catEl.value = 'Зоопарки';
+    else if (isLostFound) catEl.value = 'Животные';
   }
 
   if (isGrooming) renderScheduleDraft();
@@ -4744,313 +5070,24 @@ function applyPublishMode(mode) {
   syncProfileUI();
 }
 
-document.querySelectorAll('#publishModeCards .mode-select-card').forEach(card => {
-  card.addEventListener('click', () => {
-    applyPublishMode(card.dataset.mode || 'standard');
-  });
+document.getElementById('publishMode')?.addEventListener('change', applyPublishModeUI);
+document.getElementById('groomModeMultiBtn')?.addEventListener('click', () => setGroomScheduleMode('multi'));
+document.getElementById('groomModeSingleBtn')?.addEventListener('click', () => setGroomScheduleMode('single'));
+document.getElementById('vetModeMultiBtn')?.addEventListener('click', () => setVetScheduleMode('multi'));
+document.getElementById('vetModeSingleBtn')?.addEventListener('click', () => setVetScheduleMode('single'));
+['groomSingleDate', 'groomSingleTime', 'vetSingleDate', 'vetSingleTime', 'urgentDate', 'urgentTime', 'lostFoundDate', 'lostFoundTime', 'commonDate', 'commonTime'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updatePreview);
+  document.getElementById(id)?.addEventListener('change', updatePreview);
 });
 
-document.getElementById('publishMode')?.addEventListener('change', (e) => {
-  applyPublishMode(e.target.value);
-});
-
-
-const AD_BANNERS_KEY = "zoomarket_active_ad_banners_v1";
-let activeAdBanners = [];
-let bannerPhotoDataUrl = '';
-let bannerPayInFlight = false;
-
-function getBannerPriceStars() {
-  return 100;
-}
-
-function syncBannerPriceBadges() {
-  const priceStars = getBannerPriceStars();
-  const headerBadge = document.getElementById('bannerHeaderPriceBadge');
-  const infoEl = document.getElementById('bannerCostInfo');
-  const payBtn = document.getElementById('bnPayAndPublishBtn');
-
-  if (headerBadge) {
-    headerBadge.textContent = `${priceStars} ⭐`;
-    headerBadge.classList.remove('is-free');
+applyPublishModeUI();
+loadAds().then(() => applyDeepLinkStartParam());
+setInterval(() => {
+  const homeVisible = !document.getElementById('home')?.classList.contains('hidden');
+  if (homeVisible && !document.querySelector('.modal-bg.open')) {
+    loadAds();
   }
-  if (infoEl) {
-    infoEl.innerHTML = `Стоимость размещения баннера: <b>${priceStars} ⭐</b>`;
-  }
-  if (payBtn) {
-    payBtn.textContent = `⭐ Оплатить ${priceStars} ⭐ и разместить`;
-  }
-}
-
-function loadLocalAdBanners() {
-  try {
-    const raw = localStorage.getItem(AD_BANNERS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    activeAdBanners = Array.isArray(parsed) ? parsed : [];
-  } catch (_) {
-    activeAdBanners = [];
-  }
-}
-
-function saveLocalAdBanners() {
-  try {
-    localStorage.setItem(AD_BANNERS_KEY, JSON.stringify(activeAdBanners));
-  } catch (_) {}
-}
-
-function isBannerActive(b) {
-  if (!b) return false;
-  const untilMs = parseTimestampMs(b.expires_at || b.boosted_until);
-  if (untilMs > 0) return untilMs > Date.now();
-  return true;
-}
-
-function renderAdBannersStrip() {
-  const strip = document.getElementById('activeAdBannersStrip');
-  if (!strip) return;
-  const visible = activeAdBanners.filter(isBannerActive);
-  if (!visible.length) {
-    strip.classList.add('hidden');
-    strip.innerHTML = '';
-    return;
-  }
-  strip.classList.remove('hidden');
-  strip.innerHTML = visible.map((b, idx) => {
-    const imgSrc = safeImgSrc(b.photo || '');
-    const mediaHtml = imgSrc
-      ? `<img src="${esc(imgSrc)}" alt="">`
-      : `<div class="ad-banner-emoji">📣</div>`;
-    const meta = [b.city, b.contact_or_link].filter(Boolean).join(' · ');
-    return `<div class="ad-banner-card" onclick="openBannerAction(${idx})">
-      ${mediaHtml}
-      <div class="ad-banner-card-body">
-        <span class="ad-banner-tag">РЕКЛАМА</span>
-        <div class="ad-banner-title">${esc(b.title || 'Рекламный баннер')}</div>
-        <div class="ad-banner-sub">${esc(b.description || '')}</div>
-        ${meta ? `<div class="muted" style="font-size:11px;margin-top:4px">${esc(meta)}</div>` : ''}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function openBannerAction(idx) {
-  const visible = activeAdBanners.filter(isBannerActive);
-  const b = visible[idx];
-  if (!b) return;
-  const target = String(b.contact_or_link || b.phone || '').trim();
-  if (!target) {
-    alert(`${b.title || 'Баннер'}\n\n${b.description || ''}`);
-    return;
-  }
-  if (/^https?:\/\//i.test(target)) {
-    if (tg?.openLink) tg.openLink(target);
-    else window.open(target, '_blank');
-    return;
-  }
-  if (target.startsWith('@')) {
-    const uname = target.replace(/^@/, '');
-    const url = `https://t.me/${encodeURIComponent(uname)}`;
-    if (tg?.openTelegramLink) tg.openTelegramLink(url);
-    else window.open(url, '_blank');
-    return;
-  }
-  contactPerson({ phone: target, label: b.title || 'Рекламодатель' });
-}
-
-async function loadAdBanners() {
-  syncBannerPriceBadges();
-  loadLocalAdBanners();
-  renderAdBannersStrip();
-  try {
-    const res = await fetch(`${API_URL}/api/ad-banners`);
-    if (res.ok) {
-      const data = await res.json();
-      const serverBanners = Array.isArray(data) ? data : (data.items || []);
-      if (serverBanners.length) {
-        activeAdBanners = serverBanners;
-        saveLocalAdBanners();
-      }
-    }
-  } catch (_) {}
-  renderAdBannersStrip();
-}
-
-function updateBannerLivePreview() {
-  const title = (document.getElementById('bnTitle')?.value || '').trim() || 'Заголовок вашего баннера';
-  const desc = (document.getElementById('bnDesc')?.value || '').trim() || 'Краткий текст предложения, акция или ссылка';
-  const city = (document.getElementById('bnCity')?.value || '').trim();
-  const contact = (document.getElementById('bnLinkOrContact')?.value || '').trim();
-  const days = Number(document.getElementById('bnDays')?.value || 1);
-
-  const prevTitle = document.getElementById('bnPrevTitle');
-  const prevDesc = document.getElementById('bnPrevDesc');
-  const prevMeta = document.getElementById('bnPrevMeta');
-  const prevMedia = document.getElementById('bnPrevMedia');
-
-  if (prevTitle) prevTitle.textContent = title;
-  if (prevDesc) prevDesc.textContent = desc;
-  if (prevMeta) {
-    prevMeta.textContent = [city || 'Все города', contact || 'Контакт не указан', `${days} дн.`].join(' · ');
-  }
-  if (prevMedia) {
-    const safeSrc = safeImgSrc(bannerPhotoDataUrl);
-    if (safeSrc) {
-      prevMedia.outerHTML = `<img id="bnPrevMedia" src="${esc(safeSrc)}" alt="">`;
-    } else if (prevMedia.tagName === 'IMG') {
-      prevMedia.outerHTML = `<div class="banner-live-emoji" id="bnPrevMedia">📣</div>`;
-    }
-  }
-}
-
-function openAdBannerModal() {
-  syncBannerPriceBadges();
-  updateBannerLivePreview();
-  document.getElementById('adBannerModal')?.classList.add('open');
-}
-
-function closeAdBannerModal(e) {
-  if (!e || e.target.id === 'adBannerModal') {
-    document.getElementById('adBannerModal')?.classList.remove('open');
-  }
-}
-
-document.getElementById('openAdBannerModalBtn')?.addEventListener('click', openAdBannerModal);
-document.getElementById('openAdBannerModalBtn')?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    openAdBannerModal();
-  }
-});
-
-['bnTitle', 'bnDesc', 'bnCity', 'bnDays', 'bnLinkOrContact'].forEach(id => {
-  document.getElementById(id)?.addEventListener('input', updateBannerLivePreview);
-  document.getElementById(id)?.addEventListener('change', updateBannerLivePreview);
-});
-
-document.getElementById('bnPhotoInput')?.addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) {
-    bannerPhotoDataUrl = '';
-    updateBannerLivePreview();
-    return;
-  }
-  try {
-    bannerPhotoDataUrl = await compressImage(file, 800, 0.72);
-  } catch (_) {
-    bannerPhotoDataUrl = '';
-  }
-  updateBannerLivePreview();
-});
-
-document.getElementById('bnPayAndPublishBtn')?.addEventListener('click', async () => {
-  if (bannerPayInFlight) return;
-  const title = (document.getElementById('bnTitle')?.value || '').trim();
-  const description = (document.getElementById('bnDesc')?.value || '').trim();
-  const city = (document.getElementById('bnCity')?.value || '').trim();
-  const days = Math.max(1, Math.min(30, Number(document.getElementById('bnDays')?.value || 1)));
-  const contactOrLink = (document.getElementById('bnLinkOrContact')?.value || '').trim();
-
-  if (!title) {
-    alert('Введите заголовок рекламного баннера');
-    return;
-  }
-  if (!description) {
-    alert('Введите текст рекламного баннера');
-    return;
-  }
-
-  const priceStars = getBannerPriceStars();
-  const isPaid = priceStars > 0;
-  bannerPayInFlight = true;
-
-  try {
-    let chargeId = '';
-    if (isPaid) {
-      if (!tg || typeof tg.openInvoice !== 'function') {
-        alert('Оплата Telegram Stars работает внутри Telegram Mini App.');
-        return;
-      }
-      const invRes = await fetch(`${API_URL}/api/ad-banners/stars-invoice`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ days, stars: priceStars, title })
-      });
-      const invData = await invRes.json().catch(() => ({}));
-      if (!invRes.ok || !invData.invoice_link) {
-        alert(invData.detail || 'Не удалось создать счёт Telegram Stars для баннера.');
-        return;
-      }
-
-      const invoiceStatus = await new Promise((resolve) => {
-        tg.openInvoice(invData.invoice_link, (status) => resolve(status));
-      });
-      if (invoiceStatus !== 'paid') {
-        if (invoiceStatus !== 'cancelled') {
-          alert(`Оплата не завершена (статус: ${invoiceStatus}).`);
-        }
-        return;
-      }
-      chargeId = `banner_stars_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    const nowMs = Date.now();
-    const expiresAtIso = new Date(nowMs + days * 24 * 60 * 60 * 1000).toISOString();
-    const tgUser = tg?.initDataUnsafe?.user;
-    const bannerPayload = {
-      title,
-      description,
-      city,
-      days,
-      stars_paid: isPaid ? priceStars : 0,
-      is_free_promo: !isPaid,
-      contact_or_link: contactOrLink,
-      photo: bannerPhotoDataUrl || '',
-      expires_at: expiresAtIso,
-      created_at: new Date(nowMs).toISOString(),
-      owner_id: tgUser?.id ? String(tgUser.id) : '',
-      owner_username: tgUser?.username || '',
-      stars_payment_charge_id: chargeId || null
-    };
-
-    let createdBanner = { id: `bn_${nowMs}`, ...bannerPayload };
-    try {
-      const res = await fetch(`${API_URL}/api/ad-banners`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify(bannerPayload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        createdBanner = { ...bannerPayload, ...(data.item || {}), id: data.id || data.item?.id || createdBanner.id };
-      }
-    } catch (_) {}
-
-    activeAdBanners.unshift(createdBanner);
-    saveLocalAdBanners();
-    renderAdBannersStrip();
-
-    document.getElementById('bnTitle').value = '';
-    document.getElementById('bnDesc').value = '';
-    document.getElementById('bnLinkOrContact').value = '';
-    document.getElementById('bnPhotoInput').value = '';
-    bannerPhotoDataUrl = '';
-    updateBannerLivePreview();
-    closeAdBannerModal();
-    alert('Рекламный баннер размещён в топе!');
-  } catch (err) {
-    alert(`Ошибка при размещении баннера: ${err.message}`);
-  } finally {
-    bannerPayInFlight = false;
-  }
-}
-
-syncBannerPriceBadges();
-applyPublishMode('standard');
-applyProfileToCreateForm();
-syncProfileUI();
-updatePreview();
-loadAds();
-loadAdBanners().then(() => applyDeepLinkStartParam());
+}, 45000);
 </script>
 </body>
 </html>
